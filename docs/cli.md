@@ -49,8 +49,9 @@ the first argument of a normal run.
 
 ## Tests
 
-`npm test` runs every `tests/*.test.ts`, including a browser scroll test of a generated list. Without a
-browser or One available, skip it: `S2A_SKIP_BROWSER=1 npm test` (the skip prints its reason).
+`bun run test` runs every `tests/*.test.ts`, including a browser scroll test of a generated list; `node --test
+"tests/*.test.ts"` runs the same files. `npm test` needs Bun; Node users run `npm run test:node`. Without a
+browser or One available, skip it: `S2A_SKIP_BROWSER=1 bun run test` (the skip prints its reason).
 
 ## Exit codes
 

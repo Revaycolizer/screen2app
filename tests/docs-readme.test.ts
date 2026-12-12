@@ -21,7 +21,8 @@ test("flags.ts still lists the flags this test reads", () => {
 test("README.md is under 100 lines and covers the required topics", () => {
   const md = read("README.md");
   assert.ok(lines("README.md") <= 99, `${lines("README.md")} lines`);
-  for (const re of [/Canvas design/, /One/, /npm install/, /npm run install:one/, /npm run example -- pantry/, /scripts\/one\.sh build/,
+  for (const re of [/Canvas design/, /One/, /bun install/, /bun run install:one/, /bun run example pantry/, /npm install/, /npm run install:one/,
+    /npm run example -- pantry/, /scripts\/one\.sh build/,
     /CLI flags/, /builtin/, /Zod/, /Valibot/, /ArkType/, /Merge on regenerate/, /web only/, /part types roughly checked/, /no asset fetching/,
     /`\.ts` file and Node refuses `\.ts` under `node_modules`/, /engines/, /\.one-version/]) assert.match(md, re, String(re));
 });
@@ -29,7 +30,8 @@ test("README.md is under 100 lines and covers the required topics", () => {
 test("the quickstart is one command, with the step list kept below", () => {
   const md = read("README.md");
   assert.ok(md.includes("npm install && npm run quickstart"));
-  assert.ok(md.indexOf("npm install && npm run quickstart") < md.indexOf("npm run install:one"));
+  assert.ok(md.includes("bun install && bun run quickstart"));
+  assert.ok(md.indexOf("bun install && bun run quickstart") < md.indexOf("bun run install:one"));
   assert.match(md, /one\.sh dev/);
 });
 
@@ -81,6 +83,7 @@ test("each example README gives its screen count, name and command", () => {
     const d = JSON.parse(read(`examples/${name}/design.json`));
     const md = read(`examples/${name}/README.md`);
     assert.ok(md.includes(`${d.frames.length} screens`), `${name}: ${d.frames.length} screens`);
+    assert.ok(md.includes(`bun run example ${name}`), name);
     assert.ok(md.includes(`npm run example -- ${name}`), name);
     for (const f of d.frames as { name: string }[]) assert.ok(md.includes(f.name), `${name}: screen ${f.name}`);
   }

@@ -16,7 +16,7 @@ const walk = (dir: string): string[] =>
     const f = join(dir, n);
     return statSync(f).isDirectory() ? walk(f) : [f];
   });
-const all = walk(root).filter((f) => !/\.(png|jpg|gif|webp)$/.test(f) && !f.endsWith("package-lock.json"));
+const all = walk(root).filter((f) => !/\.(png|jpg|gif|webp)$/.test(f) && !/(^|\/)(package-lock\.json|bun\.lock)$/.test(f));
 
 test("LICENSE is MIT with the repository holder", () => {
   const l = read("LICENSE").split("\n");

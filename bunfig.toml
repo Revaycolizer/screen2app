@@ -1,0 +1,12 @@
+# Read by Bun only; Node ignores this file.
+[install]
+# only install versions published at least 7 days ago (seconds)
+minimumReleaseAge = 604800
+# arktype 3.0.6 was published 2026-12-09; delete this line from 2026-12-16
+minimumReleaseAgeExcludes = ["arktype@3.0.6"]
+
+[install.security]
+scanner = "@socketsecurity/bun-security-scanner"
+
+[fmt]
+printWidth = 100

@@ -42,8 +42,8 @@ What the generator does not do today. Each line holds for the current code.
 
 ## The One installer
 
-`npm run install:one` downloads the installer script, then checks its sha256 against the committed
-pin in `.one-installer.sha256` before it runs anything. A mismatch stops with a message and runs nothing.
+`bun run install:one` (Node: `npm run install:one`) downloads the installer script, then checks its
+sha256 against the committed pin in `.one-installer.sha256` before it runs anything. A mismatch stops with a message and runs nothing.
 Re-pin on a version bump (after reading the new installer): put the new number in `.one-version`, then
 
 ```sh

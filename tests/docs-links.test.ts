@@ -51,7 +51,7 @@ test("paths in shell blocks exist", () => {
 
 test("package scripts named in the README exist", () => {
   const scripts = JSON.parse(text("package.json")).scripts;
-  for (const m of text("README.md").matchAll(/npm run ([\w:-]+)/g)) assert.ok(scripts[m[1]], m[1]);
+  for (const m of text("README.md").matchAll(/(?:bun|npm) run ([\w:-]+)/g)) assert.ok(scripts[m[1]], m[1]);
 });
 
 const credit = ["thanks", "inspired " + "by", "powered " + "by", "built " + "with", "credits"];

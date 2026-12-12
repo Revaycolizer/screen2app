@@ -5,7 +5,8 @@ import { attach, colorEnabled, createProgress, pickMode } from "../packages/prog
 const fakeTty = (color: boolean) => {
   const chunks: string[] = [];
   const p = createProgress({ clock: { now: () => 0 } });
-  const r = attach(p, { write: (s: string) => chunks.push(s), columns: 80 }, { mode: "tty", color });
+  const out = { write: (s: string) => chunks.push(s), columns: 80 };
+  const r = attach(p, out, { mode: "tty", color });
   p.start("generate", "generating");
   p.success("generate");
   p.start("copy", "copying files");

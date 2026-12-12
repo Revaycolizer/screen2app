@@ -43,7 +43,7 @@ test("generated list component wraps Feed in ListScroll (ledger app)", () => {
 const one = `${root}.cache/one/bin/one`;
 const chrome = spawnSync("which", ["google-chrome"]).status === 0;
 const optOut = process.env.S2A_SKIP_BROWSER === "1";
-const skip = optOut ? "S2A_SKIP_BROWSER=1: browser probe skipped" : !(existsSync(one) && chrome) && "needs google-chrome and the pinned One (npm run install:one)";
+const skip = optOut ? "S2A_SKIP_BROWSER=1: browser probe skipped" : !(existsSync(one) && chrome) && "needs google-chrome and the pinned One (bun run install:one (or: npm run install:one))";
 if (skip) console.log(`# skip: ${skip}`);
 const env = { ...process.env, ONE_HOME_DIR: `${root}.cache/one-home`, DO_NOT_TRACK: "1", ONE_TELEMETRY_DISABLED: "1" };
 

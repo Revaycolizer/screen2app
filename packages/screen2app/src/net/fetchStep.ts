@@ -18,7 +18,7 @@ export type FetchStepOptions = {
 export function createFetchStep(o: FetchStepOptions) {
   const limiter = createLimiter({ capacity: o.burst ?? 5, refillPerSecond: o.perSecond ?? 5, maxWaitMs: 60_000 }, o.clock);
   const doFetch = o.fetch ?? ((u: string, i: RequestInit) => fetch(u, i));
-  return (url: string): Promise<Response> => runStep(`fetch ${url}`, async (signal) => {
+  return (url: string): Promise<Response> => runStep<Response>(`fetch ${url}`, async (signal) => {
     let res: Response;
     try { res = await doFetch(url, { signal }); } catch (e) {
       if (signal.aborted) throw e;

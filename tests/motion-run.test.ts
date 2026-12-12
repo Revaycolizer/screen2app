@@ -75,7 +75,7 @@ test("the update callback waits for the new screen before the capture", async ()
   const nav = createNavigator({
     navigate: () => setTimeout(() => (screen = {}), 20), back: () => {}, current: () => screen, reduced: () => false,
     frame: () => new Promise((res) => (waited++, setTimeout(res, 4))),
-    start: (update) => { const p = update(); order.push("start"); return { ready: p.then(() => order.push("ready")), finished: p }; },
+    start: (update) => { const p = Promise.resolve(update()); order.push("start"); return { ready: p.then(() => order.push("ready")), finished: p }; },
   });
   let screen = {};
   const first = screen;

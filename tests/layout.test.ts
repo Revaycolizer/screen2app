@@ -20,7 +20,7 @@ function walk(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
-const files = walk(root).filter((f) => !f.endsWith("package-lock.json"));
+const files = walk(root).filter((f) => !/(^|\/)(package-lock\.json|bun\.lock)$/.test(f));
 const rel = (f: string) => f.slice(root.length + 1);
 const hits = (re: RegExp, skipContent = /\.sha256$/) =>
   files.filter((f) => re.test(rel(f)) || (!skipContent.test(f) && re.test(readFileSync(f, "utf8"))));
@@ -63,14 +63,14 @@ test("no absolute home paths", () => {
   assert.deepEqual(hits(re).map(rel), []);
 });
 
-test("check-loc flags 101-line clock.ts and lock.ts, ignores package-lock.json", () => {
+test("check-loc flags 101-line clock.ts and lock.ts, ignores package-lock.json and bun.lock", () => {
   const big = "x\n".repeat(101);
-  for (const name of ["clock.ts", "lock.ts", "package-lock.json"]) {
+  for (const name of ["clock.ts", "lock.ts", "package-lock.json", "bun.lock"]) {
     const d = mkTmp(join(tmpdir(), "loc-"));
     writeFileSync(join(d, name), big);
     copyFileSync(join(root, "check-loc.sh"), join(d, "check-loc.sh"));
     const r = spawnSync("bash", ["check-loc.sh"], { cwd: d, encoding: "utf8" });
-    assert.equal(r.status, name === "package-lock.json" ? 0 : 1, name);
+    assert.equal(r.status, name.endsWith(".ts") ? 1 : 0, name);
   }
 });
 

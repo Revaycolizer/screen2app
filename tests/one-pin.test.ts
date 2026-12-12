@@ -25,10 +25,10 @@ test("one.sh without the binary exits 1 and says how to install it", () => {
   copyFileSync(join(root, "scripts/one.sh"), join(d, "scripts/one.sh"));
   const r = spawnSync("bash", ["scripts/one.sh", "--version"], { cwd: d, encoding: "utf8" });
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /run: npm run install:one/);
+  assert.match(r.stderr, /run: bun run install:one/);
 });
 
-test("the installed binary reports the pinned version", { skip: !existsSync(join(root, ".cache/one/bin/one")) && "One not installed: npm run install:one" }, () => {
+test("the installed binary reports the pinned version", { skip: !existsSync(join(root, ".cache/one/bin/one")) && "One not installed: bun run install:one" }, () => {
   const r = spawnSync("bash", [join(root, "scripts/one.sh"), "--version"], { encoding: "utf8" });
   assert.equal(r.stdout.trim(), `one v${pin}`);
 });

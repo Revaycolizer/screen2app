@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One command from a fresh clone: pinned One, the pantry example, and a build of it.
-# Usage: npm install && npm run quickstart
+# Usage: bun install && bun run quickstart   (Node: npm install && npm run quickstart)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 S="$(cd "$(dirname "$0")" && pwd)"

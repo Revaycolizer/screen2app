@@ -12,8 +12,8 @@ export class Interrupted extends Error {
   constructor() { super("interrupted"); this.name = "Interrupted"; }
 }
 export class StepError extends Error {
-  kind: "permanent" | "exhausted" | "breaker";
-  code?: string; attempts: number; hint: string; exit: number;
+  declare kind: "permanent" | "exhausted" | "breaker";
+  declare code?: string; declare attempts: number; declare hint: string; declare exit: number;
   constructor(kind: StepError["kind"], message: string, o: { code?: string; attempts: number; hint: string }) {
     super(message);
     this.name = "StepError";

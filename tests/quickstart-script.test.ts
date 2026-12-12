@@ -49,7 +49,7 @@ test("the root manifest wires `quickstart` to the script", () => {
   assert.equal(p.scripts.quickstart, "bash scripts/quickstart.sh");
 });
 
-test("quickstart stops before building when the install step fails", () => {
+test("quickstart stops before building when the install step fails", { timeout: 60_000 }, () => {
   const d = fakeRepo();
   writeFileSync(join(d, ".one-version"), "0.0.0\n");   // stub no longer matches: the installer must run, and cannot
   const r = spawnSync("bash", [join(d, "scripts/quickstart.sh")], { cwd: d, encoding: "utf8", env: { ...process.env, PATH: "/nonexistent:/usr/bin:/bin", HTTPS_PROXY: "http://127.0.0.1:9", https_proxy: "http://127.0.0.1:9" } });

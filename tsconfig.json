@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "types": ["bun", "react"],
+    "rootDirs": ["packages/screen2app/src/targets/one/runtime", "tests/typestubs", "packages"]
+  },
+  "include": ["packages", "tests", "scripts"],
+  "exclude": ["node_modules"]
+}
