@@ -1,0 +1,39 @@
+{
+  "title": "Trailhead",
+  "brief": "Find, save and record hikes.",
+  "frame": "phone",
+  "platform": "web",
+  "paletteKey": "amber",
+  "theme": {"dark":false,"bothModes":true,"contrast":"medium","shape":"full","font":"robotoSerif","emphasized":true,"motion":"expressive"},
+  "frames": [
+    {"id":"explore","name":"Explore","x":0,"y":0,"note":"Find trails nearby."},
+    {"id":"trail-detail","name":"Trail","x":492,"y":0,"note":"One trail with its map and stats.","length":1100},
+    {"id":"record","name":"Record","x":984,"y":0,"note":"Records the current hike.","bg":"surfaceContainerLow"}
+  ],
+  "groups": [
+    {"id":"tg-bar","x":0,"y":0,"axis":"x","items":[{"id":"t-bar","kind":"topAppBar","label":"Trailhead","icon":null,"variant":"filled","icon2":"account_circle"}]},
+    {"id":"tg-search","x":16,"y":104,"axis":"x","items":[{"id":"t-search","kind":"searchBar","label":"Search trails","icon":"search","variant":"filled"}]},
+    {"id":"tg-chips","x":16,"y":176,"axis":"x","items":[{"id":"t-easy","kind":"chip","label":"Easy","icon":null,"variant":"filled","checked":true},{"id":"t-mod","kind":"chip","label":"Moderate","icon":null,"variant":"filled"},{"id":"t-hard","kind":"chip","label":"Hard","icon":null,"variant":"filled"}]},
+    {"id":"tg-c-eagle","x":16,"y":224,"axis":"x","items":[{"id":"c-eagle","kind":"card","label":"Eagle Ridge Loop","icon":"landscape","variant":"filled","supporting":"7.4 km · moderate","size":182,"size2":200,"action":{"to":"trail-detail","transition":"expand"}}]},
+    {"id":"tg-c-lake","x":214,"y":224,"axis":"x","items":[{"id":"c-lake","kind":"card","label":"Silver Lake","icon":"water","variant":"filled","supporting":"3.1 km · easy","size":182,"size2":200,"action":{"to":"trail-detail","transition":"expand"}}]},
+    {"id":"tg-c-pine","x":16,"y":440,"axis":"x","items":[{"id":"c-pine","kind":"card","label":"Pine Hollow","icon":"forest","variant":"filled","supporting":"5.8 km · easy","size":182,"size2":200,"action":{"to":"trail-detail","transition":"expand"}}]},
+    {"id":"tg-c-summit","x":214,"y":440,"axis":"x","items":[{"id":"c-summit","kind":"card","label":"Granite Summit","icon":"terrain","variant":"filled","supporting":"11.2 km · hard","size":182,"size2":200,"action":{"to":"trail-detail","transition":"expand"}}]},
+    {"id":"tg-efab","x":248,"y":700,"axis":"x","items":[{"id":"t-rec","kind":"extendedFab","label":"Record","icon":"route","variant":"filled","action":{"to":"record","transition":"slideUp"}}]},
+    {"id":"tg-nav","x":0,"y":788,"axis":"x","items":[{"id":"tnav-0","kind":"bottomNav","label":"","icon":null,"variant":"filled","tabs":[{"icon":"explore","label":"Explore"},{"icon":"bookmark","label":"Saved"},{"icon":"radio_button_checked","label":"Record"}],"selected":0,"actions":{"tab:2":{"to":"record","transition":"fade"}}}]},
+    {"id":"dg-bar","x":492,"y":0,"axis":"x","items":[{"id":"d-bar","kind":"topAppBar","label":"Eagle Ridge Loop","icon":"arrow_back","variant":"filled","icon2":"share","actions":{"icon":{"to":"back","transition":"slide"}}}]},
+    {"id":"dg-img","x":598,"y":104,"axis":"x","items":[{"id":"d-img","kind":"image","label":"","icon":null,"variant":"filled","size":200}]},
+    {"id":"dg-title","x":508,"y":320,"axis":"x","items":[{"id":"d-title","kind":"text","label":"Eagle Ridge Loop","icon":null,"variant":"filled","size":24,"bold":true}]},
+    {"id":"dg-prog","x":508,"y":368,"axis":"x","items":[{"id":"d-prog","kind":"linearProgress","label":"Elevation climbed","icon":null,"variant":"filled","value":60}]},
+    {"id":"dg-map","x":508,"y":408,"axis":"x","items":[{"id":"d-map","kind":"map","label":"Route map","icon":null,"variant":"filled","size":380,"size2":240}]},
+    {"id":"dg-icons","x":508,"y":664,"axis":"x","items":[{"id":"d-fav","kind":"iconButton","label":"","icon":"favorite","variant":"tonal"},{"id":"d-dl","kind":"iconButton","label":"","icon":"download","variant":"tonal"},{"id":"d-more","kind":"iconButton","label":"","icon":"more_horiz","variant":"tonal"}]},
+    {"id":"dg-start","x":508,"y":728,"axis":"x","items":[{"id":"d-start","kind":"button","label":"Start hike","icon":"play_arrow","variant":"filled","size":380,"action":{"to":"record","transition":"slideUp"}}]},
+    {"id":"dg-snack","x":526,"y":1000,"axis":"x","items":[{"id":"d-snack","kind":"snackbar","label":"Saved for offline use","icon":null,"variant":"filled","supporting":"Undo"}]},
+    {"id":"rg-bar","x":984,"y":0,"axis":"x","items":[{"id":"r-bar","kind":"topAppBar","label":"Recording","icon":"close","variant":"filled","actions":{"icon":{"to":"back","transition":"slideDown"}}}]},
+    {"id":"rg-ring","x":1142,"y":120,"axis":"x","items":[{"id":"r-ring","kind":"circularProgress","label":"Daily goal","icon":null,"variant":"filled","size":96,"value":35}]},
+    {"id":"rg-dist","x":1134,"y":232,"axis":"x","items":[{"id":"r-dist","kind":"text","label":"3.2 km","icon":null,"variant":"filled","size":36,"bold":true}]},
+    {"id":"rg-cam","x":1000,"y":300,"axis":"x","items":[{"id":"r-cam","kind":"camera","label":"Trail photo","icon":null,"variant":"filled","size":380,"size2":280}]},
+    {"id":"rg-load","x":1166,"y":600,"axis":"x","items":[{"id":"r-load","kind":"loadingIndicator","label":"","icon":null,"variant":"filled"}]},
+    {"id":"rg-tools","x":1030,"y":668,"axis":"x","items":[{"id":"r-tools","kind":"toolbar","label":"","icon":null,"variant":"tonal","tabs":[{"icon":"pause","label":""},{"icon":"flag","label":""},{"icon":"photo_camera","label":""},{"icon":"stop","label":""}]}]},
+    {"id":"rg-nav","x":984,"y":788,"axis":"x","items":[{"id":"tnav-2","kind":"bottomNav","label":"","icon":null,"variant":"filled","tabs":[{"icon":"explore","label":"Explore"},{"icon":"bookmark","label":"Saved"},{"icon":"radio_button_checked","label":"Record"}],"selected":2,"actions":{"tab:0":{"to":"explore","transition":"fade"}}}]}
+  ]
+}

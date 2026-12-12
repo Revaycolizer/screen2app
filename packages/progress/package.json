@@ -1,0 +1,16 @@
+{
+  "name": "@screen2app/progress",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Phase progress events plus TTY, plain and JSON renderers. No dependencies.",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "exports": {
+    ".": "./index.ts",
+    "./emitter": "./emitter.ts",
+    "./types": "./types.ts"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@screen2app/resilience",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Retry with backoff, circuit breaker and token-bucket rate limiting around fetch.",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "exports": {
+    ".": "./client.ts",
+    "./client": "./client.ts",
+    "./retry": "./retry.ts",
+    "./breaker": "./breaker.ts",
+    "./limiter": "./limiter.ts",
+    "./clock": "./clock.ts",
+    "./errors": "./errors.ts"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

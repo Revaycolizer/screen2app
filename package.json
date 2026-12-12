@@ -1,0 +1,29 @@
+{
+  "name": "screen2app-workspace",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --test \"tests/*.test.ts\"",
+    "install:one": "bash scripts/install-one.sh",
+    "example": "bash scripts/example.sh",
+    "quickstart": "bash scripts/quickstart.sh",
+    "loc": "bash check-loc.sh",
+    "licenses": "bash scripts/licenses.sh"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "arktype": "3.0.6",
+    "react": "19.3.1",
+    "valibot": "1.6.0",
+    "zod": "4.6.7"
+  }
+}

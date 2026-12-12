@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+out/
+dist/
+.one/
+.next/
+*.log
+.screen2app/
+.env
+.env.*

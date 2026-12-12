@@ -1,0 +1,18 @@
+{
+  "name": "@screen2app/motion",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Slide, fade and expand route transitions on View Transitions, tokenized, reduced-motion safe.",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "exports": {
+    ".": "./index.ts",
+    "./css": "./css.ts",
+    "./run": "./run.ts",
+    "./spec": "./spec.ts",
+    "./spring": "./spring.ts"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

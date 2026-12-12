@@ -1,0 +1,27 @@
+{
+  "title": "Builtin rules",
+  "brief": "Two text fields with builtin rules: required, length, range, pattern, messages and a server-only limit.",
+  "frame": "phone",
+  "platform": "web",
+  "paletteKey": "amber",
+  "theme": {
+    "dark": false,
+    "bothModes": true,
+    "contrast": "standard",
+    "shape": "rounded",
+    "font": "roboto",
+    "emphasized": false,
+    "motion": "standard"
+  },
+  "frames": [
+    {"id": "signup", "name": "Sign up", "x": 0, "y": 0, "note": "Collects a name and a number."},
+    {"id": "done", "name": "Done", "x": 500, "y": 0}
+  ],
+  "groups": [
+    {"id": "g-bar", "x": 0, "y": 0, "axis": "x", "items": [{"id": "bar", "kind": "topAppBar", "label": "Sign up", "icon": null, "variant": "filled"}]},
+    {"id": "g-name", "x": 16, "y": 104, "axis": "x", "items": [{"id": "name", "kind": "textField", "label": "Name", "icon": "person", "variant": "outlined", "supporting": "Required", "x-validate": {"required": true, "minLength": 2, "maxLength": 40, "pattern": "^[A-Za-z][A-Za-z '-]*$", "messages": {"minLength": "Use at least 2 letters", "pattern": "Letters only"}}}]},
+    {"id": "g-qty", "x": 16, "y": 192, "axis": "x", "items": [{"id": "seats", "kind": "textField", "label": "Seats", "icon": "group", "variant": "outlined", "supporting": "1 to 20", "x-validate": {"required": true, "type": "integer", "minimum": 1, "maximum": 20, "messages": {"minimum": "At least one seat"}, "server": {"maximum": 8}}}]},
+    {"id": "g-go", "x": 16, "y": 616, "axis": "x", "items": [{"id": "go", "kind": "button", "label": "Continue", "icon": null, "variant": "filled", "size": 380, "action": {"to": "done", "transition": "slide"}}]},
+    {"id": "g-bar2", "x": 500, "y": 0, "axis": "x", "items": [{"id": "bar2", "kind": "topAppBar", "label": "Done", "icon": null, "variant": "filled"}]}
+  ]
+}

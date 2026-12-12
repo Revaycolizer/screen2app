@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A Canvas part",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "label",
+    "icon",
+    "variant"
+  ],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["button", "iconButton", "fab", "extendedFab", "splitButton", "fabMenu", "chip", "topAppBar", "bottomNav", "navRail", "toolbar", "tabs", "searchBar", "card", "listItem", "box", "bottomSheet", "dialog", "snackbar", "textField", "select", "switch", "checkbox", "radio", "slider", "datePicker", "timePicker", "text", "image", "carousel", "camera", "map", "divider", "loadingIndicator", "linearProgress", "circularProgress"]},
+    "label": {"type": "string"},
+    "icon": {"type": ["string", "null"]},
+    "icon2": {"type": ["string", "null"]},
+    "variant": {"enum": ["filled", "tonal", "elevated", "outlined", "text"]},
+    "supporting": {"type": "string"},
+    "note": {"type": "string"},
+    "src": {"type": "string"},
+    "fill": {"type": "string"},
+    "iconFill": {"type": "string"},
+    "layout": {"type": "string"},
+    "size": {"type": "number"},
+    "size2": {"type": "number"},
+    "radiusTop": {"type": "number"},
+    "radiusBottom": {"type": "number"},
+    "value": {"type": "number"},
+    "count": {"type": "number"},
+    "selected": {"type": "number"},
+    "trackThickness": {"type": "number"},
+    "imageSize": {"type": "number", "exclusiveMinimum": 0},
+    "bold": {"type": "boolean"},
+    "checked": {"type": "boolean"},
+    "switch": {"type": "boolean"},
+    "noImage": {"type": "boolean"},
+    "wavy": {"type": "boolean"},
+    "contained": {"type": "boolean"},
+    "railExpanded": {"type": "boolean"},
+    "railModal": {"type": "boolean"},
+    "collapseOnScroll": {"type": "boolean"},
+    "hideOnScroll": {"type": "boolean"},
+    "clock24": {"type": "boolean"},
+    "inline": {"type": "boolean"},
+    "horizontal": {"type": "boolean"},
+    "imagePos": {"enum": ["top", "bottom", "leading", "trailing", "background"]},
+    "contentAlign": {"enum": ["start", "center", "end"]},
+    "textAlign": {"enum": ["start", "center", "end"]},
+    "textColor": {"enum": ["primary", "secondary", "onSurface", "onSurfaceVariant", "onPrimaryContainer", "onSecondaryContainer", "onTertiaryContainer", "inverseOnSurface"]},
+    "noteHistory": {"type": "array", "items": {"type": "string"}},
+    "tabs": {"type": "array", "items": {"type": "object", "required": ["label"], "properties": {"label": {"type": "string"}, "icon": {"type": ["string", "null"]}, "src": {"type": "string"}}}},
+    "corners": {"type": "object", "required": ["tl", "tr", "bl", "br"], "properties": {"tl": {"type": "number"}, "tr": {"type": "number"}, "bl": {"type": "number"}, "br": {"type": "number"}}},
+    "toggle": {"type": "object", "properties": {"icon": {"type": ["string", "null"]}, "variant": {"enum": ["filled", "tonal", "elevated", "outlined", "text"]}, "label": {"type": "string"}}},
+    "action": {"$ref": "#/definitions/action"},
+    "actions": {"type": "object", "additionalProperties": {"$ref": "#/definitions/action"}},
+    "x-validate": {"$ref": "x-validate.schema.json"}
+  },
+  "if": {
+    "properties": {"kind": {"const": "textField"}}
+  },
+  "else": {
+    "properties": {"x-validate": false}
+  },
+  "definitions": {
+    "action": {"type": "object", "required": ["to", "transition"], "properties": {"to": {"type": "string", "minLength": 1}, "transition": {"enum": ["slide", "slideLeft", "slideUp", "slideDown", "fade", "expand", "none"]}, "url": {"type": "string"}}}
+  }
+}

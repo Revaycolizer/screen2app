@@ -1,0 +1,19 @@
+{
+  "name": "@screen2app/validation",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Validator interface, zero-dependency builtin rules, Standard Schema adapter, RFC 9457 422 helpers.",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "exports": {
+    ".": "./index.ts",
+    "./builtin": "./builtin.ts",
+    "./standard": "./standard.ts",
+    "./problem": "./problem.ts",
+    "./server": "./server.ts",
+    "./tap": "./tap.ts"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "title": "Pantry",
+  "brief": "Track what is in the kitchen and what runs out.",
+  "frame": "phone",
+  "platform": "web",
+  "paletteKey": "custom",
+  "customPalette": {
+    "key": "custom",
+    "label": "Custom",
+    "seed": "#00695C",
+    "primary": "#116A5E",
+    "onPrimary": "#FDFFFF",
+    "primaryContainer": "#89F5E1",
+    "onPrimaryContainer": "#01201B",
+    "inversePrimary": "#6CD9C5",
+    "secondary": "#47645E",
+    "secondaryContainer": "#C9E9E2",
+    "onSecondaryContainer": "#04201B",
+    "tertiaryContainer": "#C3E8FC",
+    "onTertiaryContainer": "#011E2A",
+    "surface": "#F3FBF9",
+    "surfaceContainerLow": "#EDF5F3",
+    "surfaceContainer": "#E8F0EE",
+    "surfaceContainerHigh": "#E2EAE8",
+    "surfaceContainerHighest": "#DCE4E2",
+    "onSurface": "#171D1B",
+    "onSurfaceVariant": "#3A4A46",
+    "outline": "#6A7B77",
+    "outlineVariant": "#B8CAC6",
+    "inverseSurface": "#2B3230",
+    "inverseOnSurface": "#EAF2F0",
+    "error": "#B3261E",
+    "onError": "#FFFFFF",
+    "errorContainer": "#F9DEDC",
+    "onErrorContainer": "#410E0B"
+  },
+  "theme": {
+    "dark": false,
+    "bothModes": true,
+    "contrast": "standard",
+    "shape": "rounded",
+    "font": "roboto",
+    "emphasized": false,
+    "motion": "expressive"
+  },
+  "frames": [
+    {"id": "home", "name": "Pantry", "x": 0, "y": 0, "note": "Lists what is in the pantry, by storage place."},
+    {"id": "detail", "name": "Item", "x": 492, "y": 0, "note": "One pantry item with its stock and tags."},
+    {"id": "add", "name": "Add item", "x": 984, "y": 0, "note": "Form to add a new item to the pantry."},
+    {"id": "settings", "name": "Settings", "x": 1476, "y": 0, "note": "Reminders, household and export."}
+  ],
+  "groups": {}
+}

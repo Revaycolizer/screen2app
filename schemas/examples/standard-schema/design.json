@@ -1,0 +1,27 @@
+{
+  "title": "Standard Schema",
+  "brief": "Two text fields that name Standard Schema entries; the rules live in schemas.ts.",
+  "frame": "phone",
+  "platform": "web",
+  "paletteKey": "amber",
+  "theme": {
+    "dark": false,
+    "bothModes": true,
+    "contrast": "standard",
+    "shape": "rounded",
+    "font": "roboto",
+    "emphasized": false,
+    "motion": "standard"
+  },
+  "frames": [
+    {"id": "signup", "name": "Sign up", "x": 0, "y": 0, "note": "Collects a name and a number."},
+    {"id": "done", "name": "Done", "x": 500, "y": 0}
+  ],
+  "groups": [
+    {"id": "g-bar", "x": 0, "y": 0, "axis": "x", "items": [{"id": "bar", "kind": "topAppBar", "label": "Sign up", "icon": null, "variant": "filled"}]},
+    {"id": "g-name", "x": 16, "y": 104, "axis": "x", "items": [{"id": "name", "kind": "textField", "label": "Name", "icon": "person", "variant": "outlined", "supporting": "Required", "x-validate": {"schema": "user.name", "serverSchema": "user.name.server", "examples": {"valid": "Amina", "invalid": ["", "A"]}}}]},
+    {"id": "g-qty", "x": 16, "y": 192, "axis": "x", "items": [{"id": "seats", "kind": "textField", "label": "Seats", "icon": "group", "variant": "outlined", "supporting": "1 to 20", "x-validate": {"schema": "user.seats", "examples": {"valid": "4", "invalid": ["0", "abc"]}}}]},
+    {"id": "g-go", "x": 16, "y": 616, "axis": "x", "items": [{"id": "go", "kind": "button", "label": "Continue", "icon": null, "variant": "filled", "size": 380, "action": {"to": "done", "transition": "slide"}}]},
+    {"id": "g-bar2", "x": 500, "y": 0, "axis": "x", "items": [{"id": "bar2", "kind": "topAppBar", "label": "Done", "icon": null, "variant": "filled"}]}
+  ]
+}

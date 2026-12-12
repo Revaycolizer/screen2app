@@ -1,0 +1,11 @@
+{
+  "loading": "Loading…",
+  "error": "Could not load more.",
+  "retry": "Try again",
+  "more": "Load more",
+  "empty": "Nothing here yet.",
+  "paused": "Service paused. Retrying shortly.",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "submitError": "Could not save. Try again."
+}

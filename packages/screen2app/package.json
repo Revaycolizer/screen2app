@@ -1,0 +1,19 @@
+{
+  "name": "screen2app",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Turn a Canvas design file into a One web app.",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "bin": {
+    "screen2app": "bin/screen2app.ts"
+  },
+  "files": [
+    "bin",
+    "src",
+    "labels"
+  ],
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

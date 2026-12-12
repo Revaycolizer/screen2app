@@ -1,0 +1,97 @@
+{
+  "missing-frames": {
+    "path": "",
+    "keyword": "required",
+    "generator": true
+  },
+  "empty-frames": {
+    "path": "/frames",
+    "keyword": "minItems",
+    "generator": true
+  },
+  "groups-not-array": {
+    "path": "/groups",
+    "keyword": "type",
+    "generator": true
+  },
+  "item-without-id": {
+    "path": "/groups/2/items/0",
+    "keyword": "required",
+    "generator": true
+  },
+  "unknown-kind": {
+    "path": "/groups/2/items/0/kind",
+    "keyword": "enum",
+    "generator": true
+  },
+  "variant-neon": {
+    "path": "/groups/3/items/0/variant",
+    "keyword": "enum",
+    "generator": false
+  },
+  "axis-z": {
+    "path": "/groups/2/axis",
+    "keyword": "enum",
+    "generator": false
+  },
+  "transition-spin": {
+    "path": "/groups/3/items/0/action/transition",
+    "keyword": "enum",
+    "generator": false
+  },
+  "xvalidate-on-box": {
+    "path": "/groups/24/items/0/x-validate",
+    "keyword": "false schema",
+    "generator": true
+  },
+  "minlength-as-text": {
+    "path": "/groups/12/items/0/x-validate/minLength",
+    "keyword": "type",
+    "generator": true
+  },
+  "minimum-as-text": {
+    "path": "/groups/12/items/0/x-validate/minimum",
+    "keyword": "type",
+    "generator": true
+  },
+  "format-email": {
+    "path": "/groups/12/items/0/x-validate/format",
+    "keyword": "enum",
+    "generator": true
+  },
+  "type-decimal": {
+    "path": "/groups/12/items/0/x-validate/type",
+    "keyword": "enum",
+    "generator": true
+  },
+  "messages-number": {
+    "path": "/groups/12/items/0/x-validate/messages/minLength",
+    "keyword": "type",
+    "generator": true
+  },
+  "schema-mixed-with-builtin": {
+    "path": "/groups/12/items/0/x-validate",
+    "keyword": "additionalProperties",
+    "generator": true
+  },
+  "pattern-open-paren": {
+    "path": "/groups/12/items/0/x-validate/pattern",
+    "keyword": "format",
+    "generator": true
+  },
+  "unknown-keyword-maxlen": {
+    "path": "/groups/12/items/0/x-validate",
+    "keyword": "additionalProperties",
+    "generator": true
+  },
+  "server-inside-server": {
+    "path": "/groups/12/items/0/x-validate/server",
+    "keyword": "additionalProperties",
+    "generator": true
+  },
+  "schema-ref-empty-name": {
+    "path": "/groups/12/items/0/x-validate/schema",
+    "keyword": "minLength",
+    "generator": true
+  }
+}

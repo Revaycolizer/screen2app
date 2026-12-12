@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "x-validate: the rules of one textField",
+  "type": "object",
+  "if": {
+    "anyOf": [
+      {"properties": {"schema": true}, "required": ["schema"]},
+      {"properties": {"serverSchema": true}, "required": ["serverSchema"]}
+    ]
+  },
+  "then": {
+    "$ref": "#/definitions/schemaRef"
+  },
+  "else": {
+    "$ref": "#/definitions/builtin"
+  },
+  "definitions": {
+    "builtin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"required": {"type": "boolean"}, "type": {"enum": ["number", "integer", "string"]}, "minLength": {"type": "integer", "minimum": 0}, "maxLength": {"type": "integer", "minimum": 0}, "minimum": {"type": "number"}, "maximum": {"type": "number"}, "pattern": {"type": "string", "format": "regex"}, "format": {"enum": ["date"]}, "enum": {"type": "array"}, "messages": {"type": "object", "additionalProperties": {"type": "string"}}, "server": {"$ref": "#/definitions/serverRules"}}
+    },
+    "serverRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"required": {"type": "boolean"}, "type": {"enum": ["number", "integer", "string"]}, "minLength": {"type": "integer", "minimum": 0}, "maxLength": {"type": "integer", "minimum": 0}, "minimum": {"type": "number"}, "maximum": {"type": "number"}, "pattern": {"type": "string", "format": "regex"}, "format": {"enum": ["date"]}, "enum": {"type": "array"}, "messages": {"type": "object", "additionalProperties": {"type": "string"}}}
+    },
+    "schemaRef": {
+      "type": "object",
+      "required": ["schema"],
+      "additionalProperties": false,
+      "properties": {"schema": {"type": "string", "minLength": 1}, "serverSchema": {"type": "string"}, "examples": {"type": "object", "additionalProperties": false, "properties": {"valid": {"type": "string"}, "invalid": {"type": "array", "items": {"type": "string"}}}}}
+    }
+  }
+}
