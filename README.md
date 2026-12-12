@@ -87,7 +87,7 @@ Conflicts get `<<<<<<<` markers and exit 1: [docs/merge.md](docs/merge.md).
 ## Limits
 
 Full list: [docs/limits.md](docs/limits.md).
-- verified on web only: One also targets iOS, Android, macOS and Linux, but the generated apps have not been built or checked there
+- verified on web only: One also lists iOS, Android and macOS targets; the generated apps have not been built or checked there
 - part types roughly checked: kind name, label, ids and links are validated; sizes, variants and icons are not
 - six kinds render as a labelled `Unsupported` box (split button, FAB menu, nav rail, carousel, pickers)
 - no asset fetching: images are not downloaded, fonts load from Google Fonts in the browser
