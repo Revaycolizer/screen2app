@@ -4,7 +4,7 @@ What the generator does not do today. Each line holds for the current code.
 
 ## Targets and platforms
 
-- Web only. The one target is `one` (a One web app). No iOS, Android or desktop output.
+- Verified on web only. The one target is `one`. One also targets iOS, Android, macOS and Linux, but the generated apps have not been built or checked on those yet.
 - Phone frames only: a design with `frame` other than `phone` is rejected.
 
 ## Parts

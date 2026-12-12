@@ -1,7 +1,7 @@
 # screen2app
 
-Turns a Canvas design (a Canvas JSON document) into an app. The web target
-uses One and is deterministic: same design and flags, same bytes. The generator makes no network call;
+Turns a Canvas design (a Canvas JSON document) into an app. It generates for One, and web is the
+target verified so far. Output is deterministic: same design and flags, same bytes. The generator makes no network call;
 only `npm install` in a generated folder does, and only if it has a `package.json`.
 
 ## Requirements
@@ -87,7 +87,7 @@ Conflicts get `<<<<<<<` markers and exit 1: [docs/merge.md](docs/merge.md).
 ## Limits
 
 Full list: [docs/limits.md](docs/limits.md).
-- web only: One is the single target; no iOS, Android or desktop output
+- verified on web only: One also targets iOS, Android, macOS and Linux, but the generated apps have not been built or checked there
 - part types roughly checked: kind name, label, ids and links are validated; sizes, variants and icons are not
 - six kinds render as a labelled `Unsupported` box (split button, FAB menu, nav rail, carousel, pickers)
 - no asset fetching: images are not downloaded, fonts load from Google Fonts in the browser
