@@ -70,7 +70,7 @@ test("wheel scroll loads >= 5 pages, one request per cursor (ledger, 240 rows)",
       await new Promise((r) => setTimeout(r, 200));
     }
     assert.ok(up, server.exitCode === null ? "server did not answer in time" : `server exited early: ${server.exitCode}`);
-    const p = await probe(url, 240, 12);
+    const p = await probe(url, 240, 60, 9336, 6);
     assert.ok(p.pages >= 5, `pages loaded: ${p.pages}`);
     assert.equal(p.sentinelDupes, 0, "no cursor was requested twice");
     assert.ok(p.listScrollTop > 0, "the list scrolled");

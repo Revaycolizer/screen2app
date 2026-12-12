@@ -7,7 +7,7 @@ export type Probe = { requests: { cursor: string | null; limit: number }[]; rows
 const enc = (i: number) => Buffer.from("k:" + String(i).padStart(4, "0")).toString("base64url");
 const row = (i: number) => ({ id: "r" + i, seq: String(i).padStart(4, "0"), label: "Row " + i, supporting: "s", icon: null, icon2: null, variant: "", to: null, t: null, height: null, noImage: false, src: null, fill: null });
 
-export async function probe(base: string, total = 240, wheels = 40, port = 9336): Promise<Probe> {
+export async function probe(base: string, total = 240, wheels = 40, port = 9336, want = Infinity): Promise<Probe> {
   const s = await launch(port);
   const requests: Probe["requests"] = [];
   try {
@@ -26,7 +26,9 @@ export async function probe(base: string, total = 240, wheels = 40, port = 9336)
     for (let i = 0; i < wheels; i++) {
       await s.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 200, y: 450, deltaX: 0, deltaY: 300 });
       await sleep(250);
+      if (requests.length >= want) break; // enough pages: slow machines need more wheels, not a longer fixed run
     }
+    await sleep(500); // let a duplicate cursor request show up
     const st = await evaluate(s, `(() => { const l = document.querySelector('[data-scroll=list]') ?? document.querySelector('main[data-screen]'); return { rows: document.querySelectorAll('[data-list] [data-part]').length, top: l.scrollTop }; })()`);
     const seen = new Set<string | null>();
     let dupes = 0;
