@@ -4,7 +4,7 @@ What the generator does not do today. Each line holds for the current code.
 
 ## Targets and platforms
 
-- Verified on web only. The one target is `one`. One also lists iOS, Android and macOS targets, but the generated apps have not been built or checked on those yet. The pinned One release reports no Linux build support, although `--target linux` appears in its help.
+- Verified on web only. The one target is `one`. One also builds for iOS, Android and macOS, and for Windows on a Windows host, but the generated apps have not been built or checked on those yet. Linux is not available: the pinned One release reports no Linux build support, although `--target linux` appears in its help.
 - Phone frames only: a design with `frame` other than `phone` is rejected.
 
 ## Parts
