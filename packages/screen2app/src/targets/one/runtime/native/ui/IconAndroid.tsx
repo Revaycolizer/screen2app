@@ -2,7 +2,7 @@
 import { Android } from "one/android";
 import { palette, scheme } from "../native/palette.ts";
 import { IconGuard } from "./IconGuard.tsx";
-import { resolveColor, useDark } from "./iconColor.tsx";
+import { resolveColor, useDark } from "./iconColor.ts";
 
 export type IconProps = { name: string | null | undefined; size?: number; fill?: boolean; color?: string };
 

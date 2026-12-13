@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { generate } from "../packages/screen2app/src/index.ts";
 import { iconNames } from "../packages/screen2app/src/targets/one/fonts.ts";
-import { resolveColor } from "../packages/screen2app/src/targets/one/runtime/native/ui/iconColor.tsx";
+import { resolveColor } from "../packages/screen2app/src/targets/one/runtime/native/ui/iconColor.ts";
 import { example, withNative } from "./helpers/native.ts";
 
 const UI = "../packages/screen2app/src/targets/one/runtime/";
@@ -27,7 +27,7 @@ test("resolveColor: a light-only or dark-only theme ignores the system", () => {
 
 test("a native tree carries the icon files and they fetch nothing", () => {
   const files = withNative(example("pantry"));
-  for (const f of ["ui/IconAndroid.tsx", "ui/IconGuard.tsx", "ui/iconColor.tsx"]) {
+  for (const f of ["ui/IconAndroid.tsx", "ui/IconGuard.tsx", "ui/iconColor.ts"]) {
     assert.ok(files.has(f), f);
     assert.doesNotMatch(files.get(f)!, /https?:|fetch\(/, f);
   }

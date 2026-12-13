@@ -12,7 +12,7 @@ import { mkTmp } from "./helpers/tmp.ts";
 const NAMES = ["pantry", "trailhead", "ledger"];
 const REPLACED = new Set(["one.config.ts", "net.ts", "ui/Icon.tsx"]);
 const replaceSources = () => [...copyNative().keys(), ...copyNativeForms().keys()];
-const ADDED = /^(native\/.+|routes\/_layout\.native\.tsx|ui\/IconWeb\.tsx|ui\/IconAndroid\.tsx|ui\/[A-Za-z0-9]+\.tsx)$/;
+const ADDED = /^(native\/.+|routes\/_layout\.native\.tsx|ui\/IconWeb\.tsx|ui\/IconAndroid\.tsx|ui\/[A-Za-z0-9]+\.tsx?)$/;
 
 test("flag on: every flag-off file is kept byte for byte except the replaced ones", () => {
   const replaced = new Set([...REPLACED, ...replaceSources()]);
