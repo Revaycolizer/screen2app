@@ -12,6 +12,7 @@ import { generate, getTarget, parseDesign } from "../src/index.ts";
 import { Interrupted } from "../src/net/index.ts";
 import { buildPhase, checkInterrupt, installPhase, type Ctx, type Io } from "./stages.ts";
 import { validationExtra, type Flags } from "./flags.ts";
+import { nativeExtra } from "./nativeflags.ts";
 import { CliError, explain, stage } from "./phases.ts";
 import { closeState, openState, resumable, saveState, type State } from "./state.ts";
 import { extraFiles, pauseHook } from "./testhooks.ts";
@@ -49,8 +50,9 @@ export async function runGenerate(f: Flags, io: Io): Promise<number> {
         target: f.val.target, pageSize: f.val["page-size"] ? Number(f.val["page-size"]) : undefined,
         labels: f.val.labels ? JSON.parse(readFileSync(f.val.labels, "utf8")) : undefined,
         iconFontCss: f.val["icon-font-css"], iconFontFamily: f.val["icon-font-family"], fontCss: f.val["font-css"],
-        extra: { ...(f.val.client ? { client: JSON.parse(readFileSync(f.val.client, "utf8")) } : {}), ...(v ? { validation: v } : {}) },
+        extra: { ...(f.val.client ? { client: JSON.parse(readFileSync(f.val.client, "utf8")) } : {}), ...(v ? { validation: v } : {}), ...nativeExtra(f, design) },
       });
+      for (const w of r.warnings) io.stderr.write("screen2app: " + w + "\n");
       return { model: r.model, files: extraFiles(r.files, io.env) };
     });
     const inputHash = hashOf(g.files);

@@ -11,6 +11,9 @@ function rowOf(r: ListSource["rows"][number]) {
   return { id: r.id, seq: r.seq, label: r.label, supporting: r.supporting, icon: r.icon, icon2: r.icon2, variant: r.variant, to, t: r.action ? r.action.transition : null, height: r.size2, noImage: r.noImage, src: r.src, fill: r.fill };
 }
 
+/** the options of every list backend: the +api.ts route and the native sample data share them */
+export const BACKEND_OPTS = "{ key: (r) => r.seq, maxLimit: 50 }";
+
 const ROW_TYPE = "export type Row = { id: string; seq: string; label: string; supporting: string | null; icon: string | null; icon2: string | null; variant: string; to: string | null; t: string | null; height: number | null; noImage: boolean; src: string | null; fill: string | null };";
 
 const TEMPLATES = {
@@ -33,7 +36,7 @@ export function emitList(model: Model, l: ListSource, pageSize: number, labels: 
     `import { createAPIRoute } from "one";`,
     `import { createMockBackend } from "../../../pagination/mockBackend.ts";`,
     `import { rows } from "../../../data/${id}.ts";`, "",
-    "const backend = createMockBackend(rows, { key: (r) => r.seq, maxLimit: 50 });", "",
+    `const backend = createMockBackend(rows, ${BACKEND_OPTS});`, "",
     "export const GET = createAPIRoute((request) => {",
     "  const r = backend.serve(new URL(request.url));",
     "  return Response.json(r.body, { status: r.status });", "});",

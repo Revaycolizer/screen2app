@@ -58,3 +58,8 @@ The Apache License 2.0 text is in licenses/Apache-2.0.1.txt, licenses/Apache-2.0
 licenses/Apache-2.0.3.txt (the three parts, in order, make the file at
 https://www.apache.org/licenses/LICENSE-2.0.txt; sha256 of the joined text
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30).
+
+== Material Symbols icon names ==
+Licence: Apache-2.0 (text in licenses/Apache-2.0.1.txt, .2 and .3, as above)
+The icon names in packages/screen2app/src/targets/one/native/iconnames-1.ts to iconnames-4.ts
+are the names of the Material Symbols font (Copyright (C) Google LLC), used to warn about unknown names.

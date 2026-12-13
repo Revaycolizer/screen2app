@@ -16,8 +16,8 @@ table, or a value flag with no value, exits 1 with `unknown flag` / `needs a val
 | `--target` | name | required | `one` (the only target) |
 | `--force` | | off | replace a non-empty folder without this tool's marker; the working and home folders are always refused |
 | `--page-size` | N | 20 | items per page of generated lists |
-| `--labels` | file | `labels/en.json` | JSON with the runtime UI text |
-| `--icon-font-css` | URL | none | icon font stylesheet (only the icons a design uses are requested) |
+| `--labels` | file | `packages/screen2app/labels/en.json` | JSON with the runtime UI text |
+| `--icon-font-css` | URL | none | icon font stylesheet (only the icons a design uses are requested, for a Google Fonts `css2` Material Symbols URL) |
 | `--icon-font-family` | name | none | family name the icon font registers |
 | `--font-css` | URL | none | text font stylesheet |
 | `--client` | file | built-in | JSON tuning written into the app's `net.ts`: `timeoutMs`, `retry`, `breaker`, `limiter` |
@@ -25,15 +25,22 @@ table, or a value flag with no value, exits 1 with `unknown flag` / `needs a val
 | `--schemas` | file | none | schema module for `standard-schema` (must exist) |
 | `--deps` | `name@ver,...` | none | packages the schema module imports, exact versions, added to the app's `package.json` |
 | `--offline` | | off | skip `npm install` and print `cd <out> && npm install` |
-| `--attempts` | N >= 1 | 5 | install attempts |
-| `--install-timeout` | seconds >= 1 | 120 | per install attempt |
+| `--attempts` | N | 5 | install attempts (>= 1 is enforced only when an install runs) |
+| `--install-timeout` | seconds | 120 | per install attempt (>= 1 is enforced only when an install runs) |
 | `--fetch-timeout` | seconds >= 1 | 15 | for the generic fetch step of `packages/resilience`; the generator has no fetch of its own |
+| `--native` | `android` | none | also emits the app name and Android id into `one.config.ts`, the native layout and the native data files; web output is unchanged when absent |
+| `--app-name` | text | the design title | name of the Android app; needs `--native` |
+| `--android-id` | package id | `dev.screen2app.<slug>` | Java-style package (`<slug>` as in [android.md](android.md)): at least two segments, each starts with a letter, no Java keyword; needs `--native` |
+| `--data-url` | `http(s)` URL | none | base URL (no credentials, query or fragment) the app calls; none means bundled sample rows; needs `--native` |
 | `--build` | | off | run `one build` in the output (15 minute cap) |
 | `--verify` | | off | run `one verify` in the output: it runs the generated app's own tests and audits |
 | `--fresh` | | off | ignore the saved state of an unfinished run |
 | `--quiet` | | off | only failures and the final line |
 | `--json` | | off | newline-delimited events on stdout |
 | `--plain` | | off | one text line per event, no control codes |
+
+The design may also carry `"native": { "dataUrl": "..." }`; the flag wins, and the field is ignored without
+`--native`. Validated forms work with a native flag: see [android-forms.md](android-forms.md) and [android.md](android.md).
 
 `--build` and `--verify` start `one` from your `PATH`, not the copy in `.cache/one`. To use the pinned
 binary, put it first on `PATH` for the run:
@@ -68,7 +75,7 @@ browser or One available, skip it: `S2A_SKIP_BROWSER=1 bun run test` (the skip p
 
 ## Progress modes
 
-Phases: validate, generate, init, copy, install, build, done. Output goes to stderr (`--json`:
+Phases: validate, generate, init, copy, install, build, done. Progress goes to stderr and the final line to stdout (`--json`:
 events to stdout, the headline is not printed). `--json` wins over `--plain`; a terminal gets a live
 checklist; anything else gets plain lines. Colour needs a terminal and an unset or empty `NO_COLOR`.
 Event schema: [packages/progress](../packages/progress/README.md).

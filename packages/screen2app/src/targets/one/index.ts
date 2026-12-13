@@ -7,8 +7,11 @@ import { emitFlowMotion } from "./flowmotion.ts";
 import { emitMotion } from "./motion.ts";
 import { emitList } from "./lists.ts";
 import { emitProject, type ClientTuning } from "./project.ts";
+import { emitNative } from "./native/emit.ts";
 import { copyRuntime, defaultRuntime, type RuntimeDirs } from "./runtime.ts";
 import { oneMerge } from "./merge.ts";
+import { resolveNative } from "./native/config.ts";
+import { iconWarnings } from "./native/icons.ts";
 import { emitScreen } from "./screen.ts";
 import type { ValidationOptions } from "./validation.ts";
 import { emitValidationFiles } from "./validationrt.ts";
@@ -35,7 +38,8 @@ export const oneTarget: Target = {
     const add = (m: Map<string, string>) => m.forEach((v, k) => files.set(k, v));
     const tuning = (o.extra.client as ClientTuning | undefined) ?? DEFAULT_TUNING;
     const runtime = { ...defaultRuntime(), ...((o.extra.runtime as Partial<RuntimeDirs> | undefined) ?? {}) };
-    add(emitProject(model, o, tuning));
+    const native = resolveNative(model.title, o.extra.native);
+    add(emitProject(model, o, tuning, native));
     files.set("theme/theme.css", themeCss(model, o.iconFontFamily));
     for (const s of model.screens) add(emitScreen(model, s, o.labels));
     for (const l of model.lists) add(emitList(model, l, o.pageSize, o.labels));
@@ -45,6 +49,10 @@ export const oneTarget: Target = {
     if (motionTest) files.set("tests/motion.one.test.ts", motionTest);
     add(copyRuntime(runtime));
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
+    if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);
     return files;
+  },
+  warnings(model: Model, o: GenerateOptions): string[] {
+    return resolveNative(model.title, o.extra.native) ? iconWarnings(model) : [];
   },
 };

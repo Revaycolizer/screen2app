@@ -24,6 +24,8 @@ export type Target = {
   name: string;
   description: string;
   emit(model: Model, options: GenerateOptions): FileMap;
+  /** notes for the caller about the design or options (not errors); none = no method */
+  warnings?(model: Model, options: GenerateOptions): string[];
   /** how this target's files split into keyed parts for `screen2app merge`; none = plain text merge */
   mergeAdapter?: Adapter;
 };

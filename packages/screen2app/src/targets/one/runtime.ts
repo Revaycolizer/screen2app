@@ -1,6 +1,6 @@
 // Copies the runtime folders verbatim into the app: the UI kit (this target's own asset) and
 // the standalone resilience, pagination and motion packages. Byte-identical on every regeneration.
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,5 +33,30 @@ export function copyRuntime(dirs: Record<string, string>): Map<string, string> {
   for (const [dest, src] of Object.entries(dirs).sort(([a], [b]) => a.localeCompare(b))) {
     for (const file of walk(src)) out.set(`${dest}/${relative(src, file).split("\\").join("/")}`, readFileSync(file, "utf8"));
   }
+  return out;
+}
+
+export type NativeDirs = { ui: string; lib: string };
+export const defaultNative = (): NativeDirs => ({ ui: here("./runtime/native/ui/"), lib: here("./runtime/native/lib/") });
+
+/** native-only files, copied only when the native flag is on: `ui/` -> app `ui/`, `lib/` -> app `native/`.
+ * A source named `<N>.replace.tsx` is written as `ui/<N>.tsx` (the way to change a file the app imports by its exact name). */
+export function copyNative(dirs: NativeDirs = defaultNative()): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [dest, src] of [["ui", dirs.ui], ["native", dirs.lib]] as const) {
+    if (!existsSync(src)) continue;
+    for (const file of walk(src)) {
+      const rel = relative(src, file).split("\\").join("/");
+      out.set(`${dest}/${dest === "ui" ? rel.replace(/\.replace(\.tsx?)$/, "$1") : rel}`, readFileSync(file, "utf8"));
+    }
+  }
+  return out;
+}
+
+/** the native replacements for files under the web `forms/` folder, keyed `forms/<name>` (same `.replace` rule) */
+export function copyNativeForms(dir = here("./runtime/native/forms/")): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!existsSync(dir)) return out;
+  for (const file of walk(dir)) out.set(`forms/${relative(dir, file).split("\\").join("/").replace(/\.replace(\.tsx?)$/, "$1")}`, readFileSync(file, "utf8"));
   return out;
 }

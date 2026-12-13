@@ -4,8 +4,30 @@ What the generator does not do today. Each line holds for the current code.
 
 ## Targets and platforms
 
-- Verified on web only. The one target is `one`. One also builds for iOS, Android and macOS, and for Windows on a Windows host, but the generated apps have not been built or checked on those yet. Linux is not available: the pinned One release reports no Linux build support, although `--target linux` appears in its help.
+- The one target is `one`. No automated test runs the app on Android. Android: Pantry, Trailhead and Ledger build with the ARM64 `--target android` and run on an x86_64 emulator, checked by hand with screenshots; no real device. iOS, macOS and Windows are not checked. Linux is not available: the pinned One release reports no Linux build support, although `--target linux` appears in its help.
+- Android: see [docs/android.md](android.md).
 - Phone frames only: a design with `frame` other than `phone` is rejected.
+
+## Android
+
+- Validated forms work: see [android-forms.md](android-forms.md). URL data mode is not
+  device-checked; the busy look of the submit button was not captured; `aria-invalid` and `aria-required` are not
+  confirmed in the accessibility tree and TalkBack was not run.
+- Not faithful yet: none of the shadow spellings tried draws on Android (CSS box-shadow, filter drop-shadow, React Native shadow props, elevation), though One's styling reference lists box-shadow as supported; the loading indicator is static; web's focus ring on the dialog's
+  first button (`:focus-visible`) and most likely on the settings sheet is missing, as Android has no focus-visible state (a focus ring may or may not show; not explained); the select caret is a filled arrow, not a chevron;
+  the search placeholder and the checkbox, switch and radio labels use the inherited sans face (source-read, not observed).
+- View Transitions: `document.startViewTransition` exists and resolves, but no intermediate frame showed in
+  screenshots about 0.4 s apart, so the swap looks instant (a shorter animation is not excluded).
+- Tabs do not scroll on Android: more tabs than fit the frame are clipped (web still scrolls). The top bar of a
+  long screen scrolls away instead of staying pinned.
+- Bottom anchoring on a taller phone: three-button navigation, rotation and short phones are not measured on a device; see [android.md](android.md).
+- Glyph colours drew correctly in the Trailhead and Ledger screens that were checked.
+- An icon name that is not a Material Symbols name warns at generate time (stderr, exit 0) and draws nothing visible.
+- State is not kept after a force stop.
+- Pantry, Trailhead and Ledger were built and checked on the emulator (Pantry on the final runtime: 6 re-checked rows, 2 faithful, 4 close, 0 wrong); their screens are close to web, see [android.md](android.md).
+- arm64 is the device default (`--target android`) until One fixes its android-x86_64 runtime. x86_64 was seen to abort at launch on the tested image (16 KB pages); not checked on a 4 KB image or a real device.
+- Cleartext `http` worked through `adb reverse` on one image; other hosts and devices may block it: prefer `https`.
+- Nothing is checked on iOS, macOS or Windows.
 
 ## Parts
 
@@ -22,6 +44,7 @@ What the generator does not do today. Each line holds for the current code.
 ## Assets and fonts
 
 - No asset fetching. Images are not downloaded or embedded; an `image` part keeps its `src` as given.
+- On Android the icons come from the font One bundles; the Google Fonts links are web only.
 - Icon and text fonts are loaded from the stylesheets you pass (`--icon-font-css`, `--font-css`; the
   examples use Google Fonts) by the browser at run time, so an offline browser falls back to system fonts.
 
@@ -36,7 +59,7 @@ What the generator does not do today. Each line holds for the current code.
 
 - The bin is a `.ts` file. Node runs `.ts` only outside `node_modules`, and this needs the Node in
   `engines`. An install of `screen2app` from a registry would not run: clone the repository.
-- The lists use an in-memory mock backend (`+api.ts`), not a real service.
+- The lists: web uses an in-memory mock backend (`+api.ts`), not a real service. Android uses bundled sample rows, or `--data-url`.
 - Merge: an element whose `part=` is not on the first line merges as plain text.
 - Two runs on one `--out` at once are not supported.
 
