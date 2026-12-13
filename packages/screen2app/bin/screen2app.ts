@@ -3,6 +3,7 @@
 // screen2app <design.json> --out <dir> --target one [--page-size N] [--labels file.json]
 //   [--icon-font-css URL --icon-font-family NAME] [--font-css URL] [--client tuning.json] [--force]
 //   [--validator builtin|standard-schema] [--schemas file] [--deps name@ver,...]
+//   [--native android [--app-name NAME] [--android-id ID] [--data-url URL]]
 //   [--offline] [--attempts N] [--install-timeout S] [--fetch-timeout S] [--build] [--verify] [--fresh]
 //   [--quiet] [--json] [--plain]
 // Progress goes to stderr (--json: events to stdout). Exit: 0 ok, 1 usage/design error, 3 permanent
@@ -14,7 +15,7 @@ import { parseArgs, UsageError, validationExtra } from "./flags.ts";
 import { runMerge } from "./merge-cmd.ts";
 import { runGenerate } from "./run.ts";
 
-const USAGE = `usage: screen2app <design.json> --out <dir> --target <${targetNames().join("|")}> [--page-size N] [--labels file.json] [--icon-font-css URL --icon-font-family NAME] [--font-css URL] [--client tuning.json] [--force] [--validator builtin|standard-schema] [--schemas file] [--deps name@ver,...] [--offline] [--attempts N] [--install-timeout S] [--build|--verify] [--fresh] [--quiet|--json|--plain]`;
+const USAGE = `usage: screen2app <design.json> --out <dir> --target <${targetNames().join("|")}> [--page-size N] [--labels file.json] [--icon-font-css URL --icon-font-family NAME] [--font-css URL] [--client tuning.json] [--force] [--validator builtin|standard-schema] [--schemas file] [--deps name@ver,...] [--native android [--app-name NAME] [--android-id ID] [--data-url URL]] [--offline] [--attempts N] [--install-timeout S] [--build|--verify] [--fresh] [--quiet|--json|--plain]`;
 
 async function main(): Promise<number> {
   try {

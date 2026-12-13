@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 export class UsageError extends Error {}
 const BOOL = ["force", "offline", "quiet", "json", "plain", "build", "verify", "fresh"];
-const VALUE = ["out", "target", "page-size", "labels", "icon-font-css", "icon-font-family", "font-css", "client", "validator", "schemas", "deps", "attempts", "install-timeout", "fetch-timeout"];
+const VALUE = ["out", "target", "page-size", "labels", "icon-font-css", "icon-font-family", "font-css", "client", "validator", "schemas", "deps", "attempts", "install-timeout", "fetch-timeout", "native", "app-name", "android-id", "data-url"];
 const DEP = /^(@[\w.-]+\/)?[\w.-]+@[\w.^~<>=*|-]+$/;
 
 export type Flags = { bool: Record<string, boolean>; val: Record<string, string>; rest: string[] };

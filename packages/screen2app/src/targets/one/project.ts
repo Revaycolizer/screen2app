@@ -6,13 +6,14 @@ import { CAPPED_PATH, cappedSource, hasForms } from "./formcap.ts";
 import { fontLinks } from "./fonts.ts";
 import { header, lit } from "./jsx.ts";
 import { navSource } from "./motion.ts";
+import { oneConfig, type ResolvedNative } from "./native/config.ts";
 import { isValidated, validatedEndpoint, validatedNet, validatedParts } from "./netvalid.ts";
 
 export type ClientTuning = Record<string, unknown>;
 
-export function emitProject(model: Model, o: GenerateOptions, tuning: ClientTuning): Map<string, string> {
+export function emitProject(model: Model, o: GenerateOptions, tuning: ClientTuning, native?: ResolvedNative): Map<string, string> {
   const f = new Map<string, string>();
-  f.set("one.config.ts", `${header("One config", model.title)}\nexport default {\n  web: { defaultRenderMode: 'ssg' },\n}`);
+  f.set("one.config.ts", oneConfig(model.title, native));
   f.set("tsconfig.json", `{\n  "extends": "./.one/types/tsconfig/app.json"\n}`);
   f.set(".gitignore", "/.one/\n/dist/\n/generated/\n/node_modules/");
   f.set("routes/_layout.web.tsx", [

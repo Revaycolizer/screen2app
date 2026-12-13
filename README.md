@@ -1,7 +1,7 @@
 # screen2app
 
-Turns a Canvas design (a Canvas JSON document) into an app. It generates for One, and web is the
-target verified so far. Output is deterministic: same design and flags, same bytes. The generator makes no network call;
+Turns a Canvas design (a Canvas JSON document) into an app. It generates for One; web is the
+verified target, Android is checked by hand. Output is deterministic: same design and flags, same bytes. The generator makes no network call;
 only `npm install` in a generated folder does, and only if it has a `package.json`.
 
 ## Requirements
@@ -43,9 +43,8 @@ node packages/screen2app/bin/screen2app.ts my.json --out apps/my --target one
 
 ## Security
 
-Installs go through Socket's scanner (free mode, no token, `bunfig.toml`); versions younger than 7 days
-are refused; run `bun audit`. Details: [docs/security.md](docs/security.md). Dev tooling:
-[docs/development.md](docs/development.md).
+Installs go through Socket's scanner (free mode, no token, `bunfig.toml`); versions younger than 7 days are refused; run `bun audit`.
+Details: [docs/security.md](docs/security.md). Dev tooling: [docs/development.md](docs/development.md).
 
 ## CLI flags
 
@@ -59,6 +58,7 @@ Defaults and exit codes: [docs/cli.md](docs/cli.md).
 | `--labels` | file | JSON with the runtime UI text |
 | `--icon-font-css` / `--icon-font-family` / `--font-css` | URL / name | icon and text font stylesheets, icon family |
 | `--client` | file | JSON tuning for the retry, breaker and limiter of the app |
+| `--native` / `--app-name` / `--android-id` / `--data-url` | `android` / text / id / URL | Android build, see [docs/android.md](docs/android.md) |
 | `--validator` | `builtin` or `standard-schema` | form validation engine |
 | `--schemas` / `--deps` | file / `name@ver,...` | schema module and the packages it needs |
 | `--offline` | | skip `npm install`, print the command |
@@ -87,7 +87,7 @@ Conflicts get `<<<<<<<` markers and exit 1: [docs/merge.md](docs/merge.md).
 ## Limits
 
 Full list: [docs/limits.md](docs/limits.md).
-- verified on web only: One also builds for iOS, Android and macOS (and Windows, on a Windows host), but the generated apps have not been built or checked there
+- no automated test runs the app on Android; arm64 (`--target android`) is the device default, x86_64 was seen to abort at launch on the tested image; no shadow spelling tried draws on Android; see [docs/android.md](docs/android.md) and [docs/android-forms.md](docs/android-forms.md); iOS, macOS and Windows are unchecked
 - part types roughly checked: kind name, label, ids and links are validated; sizes, variants and icons are not
 - six kinds render as a labelled `Unsupported` box (split button, FAB menu, nav rail, carousel, pickers)
 - no asset fetching: images are not downloaded, fonts load from Google Fonts in the browser
@@ -95,5 +95,5 @@ Full list: [docs/limits.md](docs/limits.md).
 
 ## More
 
-[docs/architecture.md](docs/architecture.md), `examples/*/README.md`, `packages/*/README.md` (standalone:
+[docs/architecture.md](docs/architecture.md), [docs/android.md](docs/android.md), `examples/*/README.md`, `packages/*/README.md` (standalone:
 resilience, pagination, validation, progress, motion). [LICENSE](LICENSE), [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).

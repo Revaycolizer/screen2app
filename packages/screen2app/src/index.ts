@@ -31,16 +31,18 @@ export function resolveOptions(o: Options): GenerateOptions {
 }
 
 /** design JSON (parsed) -> files for the target, deterministic and line-limited */
-export function generate(design: unknown, options: Options): { model: Model; files: FileMap } {
+export function generate(design: unknown, options: Options): { model: Model; files: FileMap; warnings: string[] } {
   const model = parseDesign(design);
   const target = getTarget(options.target);
-  return { model, files: finalize(target.emit(model, resolveOptions(options))) };
+  const opts = resolveOptions(options);
+  const files = finalize(target.emit(model, opts));
+  return { model, files, warnings: target.warnings?.(model, opts) ?? [] };
 }
 
 /** generate and write to `out` (replaced), with the base snapshot in `<out>.base` */
-export function generateToDir(design: unknown, out: string, options: Options): WriteResult & { model: Model } {
-  const { model, files } = generate(design, options);
-  return { ...writeOutput(files, out), model };
+export function generateToDir(design: unknown, out: string, options: Options): WriteResult & { model: Model; warnings: string[] } {
+  const { model, files, warnings } = generate(design, options);
+  return { ...writeOutput(files, out), model, warnings };
 }
 
 /** the merge adapter of a target (null = its files merge as plain text) */

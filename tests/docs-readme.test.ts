@@ -23,7 +23,7 @@ test("README.md is under 100 lines and covers the required topics", () => {
   assert.ok(lines("README.md") <= 99, `${lines("README.md")} lines`);
   for (const re of [/Canvas design/, /One/, /bun install/, /bun run install:one/, /bun run example pantry/, /npm install/, /npm run install:one/,
     /npm run example -- pantry/, /scripts\/one\.sh build/,
-    /CLI flags/, /builtin/, /Zod/, /Valibot/, /ArkType/, /Merge on regenerate/, /web only/, /part types roughly checked/, /no asset fetching/,
+    /CLI flags/, /builtin/, /Zod/, /Valibot/, /ArkType/, /Merge on regenerate/, /no automated test runs the app on Android/, /part types roughly checked/, /no asset fetching/,
     /`\.ts` file and Node refuses `\.ts` under `node_modules`/, /engines/, /\.one-version/]) assert.match(md, re, String(re));
 });
 
