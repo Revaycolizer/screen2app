@@ -79,7 +79,7 @@ builtin min/max compare as JS numbers, so do not use the value for money arithme
 Pick one.
 1. `$schema` key. Add `"$schema": "../../schemas/design.schema.json"` (a path relative to the design file)
    as the first key. The generator and Canvas ignore it.
-2. VS Code: `.vscode/settings.json` already maps `examples/*/design.json` through `json.schemas`:
+2. VS Code: add this to your own settings (user or workspace) to map the example designs through `json.schemas`:
    `{ "fileMatch": ["examples/*/design.json"], "url": "./schemas/design.schema.json" }`.
 3. JetBrains IDEs: Settings, Languages & Frameworks, Schemas and DTDs, JSON Schema Mappings. Add a mapping,
    choose `schemas/design.schema.json`, set the version to JSON Schema version 7, and add the file or a
