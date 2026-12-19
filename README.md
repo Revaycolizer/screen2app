@@ -87,7 +87,7 @@ Conflicts get `<<<<<<<` markers and exit 1: [docs/merge.md](docs/merge.md).
 ## Limits
 
 Full list: [docs/limits.md](docs/limits.md).
-- no automated test runs the app on Android; arm64 (`--target android`) is the device default, x86_64 was seen to abort at launch on the tested image; no shadow spelling tried draws on Android; see [docs/android.md](docs/android.md) and [docs/android-forms.md](docs/android-forms.md); iOS, macOS and Windows are unchecked
+- no automated test runs the app on Android; arm64 (`--target android`) is the device default, x86_64 was seen to abort at launch on the tested image; on Android the add button and dialogs draw a shadow but the elevated card does not; see [docs/android.md](docs/android.md) and [docs/android-forms.md](docs/android-forms.md); iOS, macOS and Windows are unchecked
 - part types roughly checked: kind name, label, ids and links are validated; sizes, variants and icons are not
 - six kinds render as a labelled `Unsupported` box (split button, FAB menu, nav rail, carousel, pickers)
 - no asset fetching: images are not downloaded, fonts load from Google Fonts in the browser
