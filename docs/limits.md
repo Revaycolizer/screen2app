@@ -13,7 +13,7 @@ What the generator does not do today. Each line holds for the current code.
 - Validated forms work: see [android-forms.md](android-forms.md). URL data mode is not
   device-checked; the busy look of the submit button was not captured; `aria-invalid` and `aria-required` are not
   confirmed in the accessibility tree and TalkBack was not run.
-- Not faithful yet: none of the shadow spellings tried draws on Android (CSS box-shadow, filter drop-shadow, React Native shadow props, elevation), though One's styling reference lists box-shadow as supported; the loading indicator is static; web's focus ring on the dialog's
+- Not faithful yet: the elevated card draws no shadow on Android (the add button and dialogs do; snackbars, the toolbar and elevated buttons are unchecked); the loading indicator is static; web's focus ring on the dialog's
   first button (`:focus-visible`) and most likely on the settings sheet is missing, as Android has no focus-visible state (a focus ring may or may not show; not explained); the select caret is a filled arrow, not a chevron;
   the search placeholder and the checkbox, switch and radio labels use the inherited sans face (source-read, not observed).
 - View Transitions: `document.startViewTransition` exists and resolves, but no intermediate frame showed in
