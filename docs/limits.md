@@ -13,7 +13,7 @@ What the generator does not do today. Each line holds for the current code.
 - Validated forms work: see [android-forms.md](android-forms.md). URL data mode is not
   device-checked; the busy look of the submit button was not captured; `aria-invalid` and `aria-required` are not
   confirmed in the accessibility tree and TalkBack was not run.
-- Not faithful yet: snackbar, toolbar and elevated-button shadows are unchecked on Android (the add button, dialogs and the elevated card draw theirs); the loading indicator is static; web's focus ring on the dialog's
+- Not faithful yet: toolbar and elevated-button shadows are unchecked on Android, and snackbar and control-pill shadows were seen on Trailhead but not measured (the add button, dialogs, the elevated card and Trailhead's Record button draw theirs); the loading indicator is static; web's focus ring on the dialog's
   first button (`:focus-visible`) and most likely on the settings sheet is missing, as Android has no focus-visible state (a focus ring may or may not show; not explained); the select caret is a filled arrow, not a chevron;
   the search placeholder and the checkbox, switch and radio labels use the inherited sans face (source-read, not observed).
 - View Transitions: `document.startViewTransition` exists and resolves, but no intermediate frame showed in

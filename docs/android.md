@@ -53,7 +53,7 @@ settings 0.678 % (slider state, a Cancel focus ring); Trailhead explore and reco
 
 Known differences from web:
 
-- Shadows: `box-shadow` draws on the add button, dialogs and the elevated card (checked by pixel comparison on Pantry; the card needed its outer clip removed, see `Card.replace.tsx`). Not checked: snackbars, toolbar, elevated buttons, Trailhead.
+- Shadows: `box-shadow` draws on the add button, dialogs and the elevated card (checked by pixel comparison on Pantry; the card needed its outer clip removed, see `Card.replace.tsx`). Not checked: toolbar, elevated buttons, and shadows on snackbars and the control pill (seen on Trailhead, not measured). Trailhead's Record button changed around its edge in a pixel comparison with the earlier build.
   Earlier One releases drew none of the shadow spellings tried: CSS box-shadow (string, object, rgba, color-mix), filter drop-shadow, React Native shadow props and elevation.
 - On a phone taller than the design frame, the bottom nav, FAB, snackbar, a full-width box sheet with its contents and any part within 8 dp of the frame bottom are anchored to the bottom edge of the phone, each shifted by the same extra inset so spacing is kept; the screen colour fills the height.
   A sheet drawn as a box rides with the bar below it. A screen that scrolls keeps its design positions (the Trailhead detail page), as does a short phone; dialogs keep their design y, as do full-height or tall parts.
