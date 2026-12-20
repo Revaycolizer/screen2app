@@ -73,16 +73,18 @@ test("the update callback waits for the new screen before the capture", async ()
   const r = rig();
   let waited = 0;
   const nav = createNavigator({
-    navigate: () => setTimeout(() => (screen = {}), 20), back: () => {}, current: () => screen, reduced: () => false,
-    frame: () => new Promise((res) => (waited++, setTimeout(res, 4))),
+    navigate: () => {}, back: () => {}, current: () => screen, reduced: () => false,
+    // the screen changes on the third frame poll, so the test depends on no timer length
+    frame: () => new Promise((res) => (++waited === 3 && (screen = {}), setTimeout(res, 1))),
     start: (update) => { const p = Promise.resolve(update()); order.push("start"); return { ready: p.then(() => order.push("ready")), finished: p }; },
   });
   let screen = {};
   const first = screen;
   const order: string[] = [];
   nav.go("/x", "slide");
-  await new Promise((res) => setTimeout(res, 60));
-  assert.ok(waited >= 3, `polled ${waited} frames`);
+  const deadline = Date.now() + 5000;
+  while (!order.includes("ready") && Date.now() < deadline) await new Promise((res) => setTimeout(res, 2));
+  assert.equal(waited, 3, `polled ${waited} frames`);
   assert.deepEqual(order, ["start", "ready"]);
   assert.notEqual(screen, first, "the callback returned only after the screen changed");
 });
