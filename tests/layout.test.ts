@@ -31,7 +31,7 @@ test("root manifest: workspaces, author, engines, one pin", () => {
   assert.equal(p.author, "Revaycolizer");
   assert.equal(p.license, "MIT");
   assert.ok(p.engines.node);
-  assert.equal(readFileSync(join(root, ".one-version"), "utf8").trim(), "3.15.0");
+  assert.equal(readFileSync(join(root, ".one-version"), "utf8").trim(), "3.18.1");
 });
 
 test("every package manifest is named, MIT and authored", () => {
