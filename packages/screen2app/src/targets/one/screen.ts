@@ -1,6 +1,6 @@
 // One file per screen: an absolutely placed frame of groups, lists through generated glue,
 // inputs inside a FormScope when the screen is a form. Long screens split into section files.
-import type { Model, Node, Screen } from "../../core/model.ts";
+import type { Model, Node, Part, Screen } from "../../core/model.ts";
 import { emitPart } from "./parts.ts";
 import { element, header, lit, prop } from "./jsx.ts";
 import { listIdent } from "./lists.ts";
@@ -9,12 +9,23 @@ import { uiDir, validatedForm } from "./screenvalid.ts";
 const FIXED = new Set(["topAppBar", "bottomNav", "tabs", "searchBar", "textField", "select", "listItem", "card", "box", "bottomSheet", "dialog", "snackbar", "slider", "divider", "linearProgress", "image", "camera", "map", "fab", "iconButton", "circularProgress", "loadingIndicator", "badge", "navRail", "toolbar"]);
 const MAX_BODY = 60;
 
+/** a group of these kinds (or sized parts) keeps its own width; any other group sizes to its content */
+export const isFixed = (parts: Part[]) => parts.every((p) => FIXED.has(p.kind) || p.size !== null);
+
+export type PlaceProps = { id: string; frameW: number; x: number; y: number; w: number | undefined; axis: "x" | "y"; right: boolean };
+
+/** how a node sits on its screen: the one rule the generator writes into screen files and the editor draws with */
+export function placeProps(n: Node, frameW: number, w: number | undefined, axis: "x" | "y"): PlaceProps {
+  const b = n.box;
+  const right = w !== undefined && b.x > frameW / 2 && b.x + b.w >= frameW - 24 && b.w < frameW - 1;
+  return { id: n.id, frameW, x: b.x, y: b.y, w, axis, right };
+}
+
 type Block = { lines: string[]; ui: Set<string>; lists: Set<string> };
 
 function placeOpen(n: Node, frameW: number, w: number | undefined, axis: "x" | "y") {
-  const b = n.box;
-  const right = w !== undefined && b.x > frameW / 2 && b.x + b.w >= frameW - 24 && b.w < frameW - 1;
-  return `      <Place ${[prop("id", n.id), prop("frameW", frameW), prop("x", b.x), prop("y", b.y), prop("w", w), prop("axis", axis), prop("right", right)].filter(Boolean).join(" ")}>`;
+  const p = placeProps(n, frameW, w, axis);
+  return `      <Place ${Object.entries(p).map(([k, v]) => prop(k, v)).filter(Boolean).join(" ")}>`;
 }
 
 function blockOf(n: Node, s: Screen, labels: Record<string, string>): Block {
@@ -24,7 +35,7 @@ function blockOf(n: Node, s: Screen, labels: Record<string, string>): Block {
     lists.add(listIdent(n.list));
     return { ui, lists, lines: [placeOpen(n, s.w, n.box.w, "y"), `        <${listIdent(n.list)} go={go} />`, "      </Place>"] };
   }
-  const fixed = n.parts.every((p) => FIXED.has(p.kind) || p.size !== null);
+  const fixed = isFixed(n.parts);
   const lines = [placeOpen(n, s.w, fixed ? n.box.w : undefined, n.axis)];
   n.parts.forEach((p, i) => {
     const pos = n.parts.length === 1 ? "single" : i === 0 ? "first" : i === n.parts.length - 1 ? "last" : "middle";

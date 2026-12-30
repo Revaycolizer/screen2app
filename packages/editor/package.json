@@ -1,0 +1,12 @@
+{
+  "name": "@screen2app/editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local design editor for screen2app: edit a Canvas design.json, see it drawn with the generator's own UI kit, export the One app.",
+  "license": "MIT",
+  "author": "Revaycolizer",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

@@ -36,7 +36,7 @@ test("root manifest: workspaces, author, engines, one pin", () => {
 
 test("every package manifest is named, MIT and authored", () => {
   const dirs = readdirSync(join(root, "packages"));
-  assert.equal(dirs.length, 6);
+  assert.equal(dirs.length, 7);
   for (const d of dirs) {
     const p = json(`packages/${d}/package.json`);
     assert.equal(p.name, d === "screen2app" ? "screen2app" : `@screen2app/${d}`);

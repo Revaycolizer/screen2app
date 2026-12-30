@@ -1,0 +1,12 @@
+.canvas { position: absolute; inset: 0; overflow: auto; }
+.wrap { position: relative; }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; color-scheme: light; user-select: none; }
+.frame { position: absolute; outline: 1px solid var(--control); background: #fff; }
+.frame.current { outline-color: var(--accent); }
+.frame-name { position: absolute; top: -22px; left: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.frame.current .frame-name { color: var(--accent-text); }
+.sel { position: absolute; pointer-events: none; outline: 1.5px solid var(--accent); }
+.handle { position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid var(--accent); }
+.handle.tl { left: -5px; top: -5px; } .handle.tr { right: -5px; top: -5px; }
+.handle.bl { left: -5px; bottom: -5px; } .handle.br { right: -5px; bottom: -5px; }
+.sel-size { position: absolute; left: 0; top: calc(100% + 8px); padding: 1px 6px; background: var(--accent); color: #fff; font-size: 11px; border-radius: 3px; white-space: nowrap; }
