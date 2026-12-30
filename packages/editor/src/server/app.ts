@@ -5,7 +5,8 @@ import { guard } from "./guard.ts";
 import { page } from "./page.ts";
 
 export type Assets = { js: string; css: string };
-export type Config = { file: string; assets: Assets };
+export type Fonts = { fontCss?: string; iconFontCss?: string; iconFontFamily?: string };
+export type Config = { file: string; assets: Assets; fonts?: Fonts };
 
 const send = (body: string, type: string, status = 200) => new Response(body, { status, headers: { "content-type": type + "; charset=utf-8", "cache-control": "no-store" } });
 const json = (body: unknown, status = 200) => send(JSON.stringify(body), "application/json", status);
@@ -33,7 +34,7 @@ export function createHandler(cfg: Config) {
         if (pathname === "/client.css") return send(cfg.assets.css, "text/css");
         if (pathname === "/api/design") {
           const r = readDesign(cfg.file);
-          return json({ file: basename(cfg.file), ...r }, r.design ? 200 : 422);
+          return json({ file: basename(cfg.file), fonts: cfg.fonts ?? {}, ...r }, r.design ? 200 : 422);
         }
       }
       if (req.method === "PUT" && pathname === "/api/design") {

@@ -27,7 +27,7 @@ test("LICENSE is MIT with the repository holder", () => {
 
 test("every package.json says MIT and Revaycolizer", () => {
   const pk = [join(root, "package.json"), ...readdirSync(join(root, "packages")).map((n) => join(root, "packages", n, "package.json"))];
-  assert.equal(pk.length, 7);
+  assert.equal(pk.length, 8);
   for (const f of pk) {
     const j = JSON.parse(readFileSync(f, "utf8"));
     assert.equal(j.license, "MIT", f);

@@ -1,0 +1,16 @@
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 28px; padding: 0 12px; cursor: default; }
+.row small { color: var(--hint); font-size: 11px; }
+.row:hover { background: var(--subtle); }
+.row.on { background: var(--accent-weak); color: var(--accent-text); }
+.row.group { color: var(--muted); font-size: 11px; height: 22px; }
+.row.leaf { padding-left: 28px; }
+.search { margin: 0 12px 8px; width: calc(100% - 24px); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 12px 16px; }
+.tile { height: 52px; padding: 4px; font-size: 11px; line-height: 13px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; overflow: hidden; }
+.tile:hover { border-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 3px; margin: 0 12px 8px; }
+.field span { font-size: 11px; color: var(--muted); }
+.check { display: flex; align-items: center; gap: 6px; margin: 4px 12px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.buttons { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 12px; }

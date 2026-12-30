@@ -20,7 +20,8 @@
     "example": "bash scripts/example.sh",
     "quickstart": "bash scripts/quickstart.sh",
     "loc": "bash check-loc.sh",
-    "licenses": "bash scripts/licenses.sh"
+    "licenses": "bash scripts/licenses.sh",
+    "editor": "bun packages/editor/bin/editor.ts"
   },
   "devDependencies": {
     "@socketsecurity/bun-security-scanner": "1.1.3",
