@@ -18,6 +18,10 @@
         "zod": "4.6.7",
       },
     },
+    "packages/editor": {
+      "name": "@screen2app/editor",
+      "version": "0.1.0",
+    },
     "packages/motion": {
       "name": "@screen2app/motion",
       "version": "0.1.0",
@@ -53,6 +57,8 @@
     },
   },
   "packages": {
+    "@screen2app/editor": ["@screen2app/editor@workspace:packages/editor"],
+
     "@screen2app/motion": ["@screen2app/motion@workspace:packages/motion"],
 
     "@screen2app/pagination": ["@screen2app/pagination@workspace:packages/pagination"],
