@@ -1,0 +1,25 @@
+import { clone, uniqueId } from "./find.ts";
+import type { Design, Item } from "./types.ts";
+
+const WORDS: Record<string, string> = { fab: "Add", topAppBar: "Title", text: "Text", button: "Button", textField: "Label" };
+
+/** the fields the schema requires on every node, with neutral defaults */
+export function newItem(d: Design, kind: string): Item {
+  return { id: uniqueId(d, kind.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())), kind, label: WORDS[kind] ?? kind, icon: null, variant: "filled" };
+}
+
+/** add a node at the end of a group; with no group, start a new one on the frame (inset 16 dp, 100 dp down) */
+export function insertItem(d: Design, kind: string, target: { groupId: string } | { frameId: string }): { design: Design; id: string } {
+  const next = clone(d);
+  const item = newItem(next, kind);
+  if ("groupId" in target) {
+    const g = next.groups.find((x) => x.id === target.groupId);
+    if (!g) throw new Error(`no group "${target.groupId}"`);
+    g.items.push(item);
+  } else {
+    const f = next.frames.find((x) => x.id === target.frameId);
+    if (!f) throw new Error(`no screen "${target.frameId}"`);
+    next.groups.push({ id: uniqueId(next, `g-${f.id}-${item.id}`), x: f.x + 16, y: f.y + 100, axis: "y", items: [item] });
+  }
+  return { design: next, id: item.id };
+}
