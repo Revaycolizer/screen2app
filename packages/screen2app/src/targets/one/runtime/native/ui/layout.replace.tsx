@@ -5,7 +5,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { c, font } from "./kit.ts"; import { anchors } from "../native/anchors.ts";
 import { useFrame } from "../native/frame.ts"; import { fillHeight, fillsWindow, placeStyle, screenStyle } from "../native/screenStyle.ts";
 
-export type ScreenProps = { id: string; bg: string; height: number; length: number; label: string; children?: ReactNode };
+export type ScreenProps = { id: string; bg: string; /** design width in dp (a Large layout); the Android frame fills the window either way */ width?: number; height: number; length: number; label: string; children?: ReactNode };
 
 const Fits = createContext(true);
 

@@ -1,5 +1,5 @@
 // The neutral model: what a design means, with no framework in it. Targets read only this.
-import type { Palette } from "../theme/scheme.ts";
+import type { ThemeModel } from "./theme-model.ts";
 
 export type Link = {
   /** a screen id, or "back" */
@@ -58,34 +58,31 @@ export type Node =
   | { type: "group"; id: string; axis: "x" | "y"; box: Box; parts: Part[] }
   | { type: "list"; id: string; box: Box; list: ListSource };
 
-export type Screen = {
+/** one arrangement of a screen: the Phone layout is the screen itself, a Large layout hangs off `Screen.large` */
+export type Layout = {
+  w: number;
+  h: number;
+  /** scrollable content length (>= h) */
+  length: number;
+  nodes: Node[];
+  /** the layout holds inputs; `submit` is the part that sends them */
+  form: { submit: string | null } | null;
+};
+
+export type Screen = Layout & {
   id: string;
   name: string;
   note: string | null;
   route: string;
   /** file-safe identifier, unique per design (PascalCase) */
   ident: string;
-  w: number;
-  h: number;
-  /** scrollable content length (>= h) */
-  length: number;
   bg: string;
   swipe: Record<string, Link>;
-  nodes: Node[];
-  /** the screen holds inputs; `submit` is the part that sends them */
-  form: { submit: string | null } | null;
+  /** the layout shown in windows 768 px wide and up; absent for a screen designed once */
+  large?: Layout;
 };
 
-export type ThemeModel = {
-  modes: "both" | "light" | "dark";
-  light: Palette;
-  dark: Palette;
-  contrast: string;
-  shape: "square" | "rounded" | "full";
-  font: "roboto" | "robotoFlex" | "robotoSerif" | "system";
-  motion: "standard" | "expressive";
-  emphasized: boolean;
-};
+export type { ThemeModel } from "./theme-model.ts";
 
 export type Model = {
   title: string;

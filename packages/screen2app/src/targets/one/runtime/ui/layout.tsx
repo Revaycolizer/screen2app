@@ -3,15 +3,15 @@
 import type { ReactNode } from "react";
 import { c, font } from "./kit.ts";
 
-export type ScreenProps = { id: string; bg: string; height: number; length: number; label: string; children?: ReactNode };
+export type ScreenProps = { id: string; bg: string; /** design width in dp: 412 for a phone, more for a Large layout */ width?: number; height: number; length: number; label: string; children?: ReactNode };
 
-export function Screen({ id, bg, height, length, label, children }: ScreenProps) {
+export function Screen({ id, bg, width = 412, height, length, label, children }: ScreenProps) {
   return (
     <main
       data-screen={id}
       aria-label={label}
       style={{
-        position: "relative", width: "min(412px, 100%)", height, margin: "0 auto",
+        position: "relative", width: `min(${width}px, 100%)`, height, margin: "0 auto",
         overflowX: "hidden", overflowY: length > height ? "auto" : "hidden",
         background: c(bg), color: c("onSurface"), fontFamily: font, boxSizing: "border-box",
         ["--screen-h" as string]: `${height}px`,
