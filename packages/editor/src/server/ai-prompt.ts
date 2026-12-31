@@ -10,6 +10,7 @@ The design format:
 - items: {id, kind, label, icon, variant}. kind is one of: ${INSERTABLE.join(", ")}. icon is a Material Symbols name or null. variant is filled, tonal, elevated, outlined or text.
 - optional item fields: icon2 (trailing icon), supporting (second line of text), size (width; the font size for text), size2 (height), checked, selected (index of the selected tab), value (a number), tabs ([{label, icon}]), switch (a trailing switch on a list item), action ({to, transition}) to go to a screen when tapped, actions ({slot: {to, transition}}) for parts with several tap targets, such as the "icon" slot of a top app bar.
 - "to" is a screen id or "back". transition is "slide", "fade" or "none".
+- A screen can also have a Large layout, shown in windows 768 px wide and up: a frame {id, name, of: <screen id>, size: "large", x, y, w, h} (w x h usually 1280 x 800), placed below its screen. Groups whose centre is inside it belong to it; a bar that spans it has size equal to its w. It is not a screen: never link to it, and never add fields that validate input to it.
 
 Rules:
 - Every id (screens, groups and items together) must be unique in the whole file.

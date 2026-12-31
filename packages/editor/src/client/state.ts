@@ -1,5 +1,6 @@
 import { locate } from "../ops/find.ts";
 import { amend, canRedo, canUndo, commit, redo, start, undo, type History } from "../ops/history.ts";
+import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
 
 export type Fonts = { fontCss?: string; iconFontCss?: string; iconFontFamily?: string };
@@ -10,6 +11,8 @@ export type State = {
   fonts: Fonts;
   selected: string | null;
   screen: string | null;
+  /** which layout of the screen is being edited; "large" only counts while the screen has one */
+  layout: "phone" | "large";
   zoom: number;
   note: string;
   /** the gesture the last edit belonged to, so a burst of edits (typing, dragging) is one undo step */
@@ -19,10 +22,12 @@ export type State = {
 const BURST_MS = 1000;
 
 export const initial = (file: string, d: Design, fonts: Fonts): State => ({
-  h: start(d), saved: JSON.stringify(d), file, fonts, selected: null, screen: d.frames[0]?.id ?? null, zoom: 0.6, note: "", last: null,
+  h: start(d), saved: JSON.stringify(d), file, fonts, selected: null, screen: screenFrames(d)[0]?.id ?? null, layout: "phone", zoom: 0.6, note: "", last: null,
 });
 
 export const design = (s: State): Design => s.h.present;
+/** the layout being edited: the Large one only if the current screen has it */
+export const layoutOf = (s: State): "phone" | "large" => (s.layout === "large" && s.screen && largeFrame(design(s), s.screen) ? "large" : "phone");
 export const dirty = (s: State) => JSON.stringify(s.h.present) !== s.saved;
 export const history = (s: State) => ({ undo: canUndo(s.h), redo: canRedo(s.h) });
 

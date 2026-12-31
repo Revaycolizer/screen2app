@@ -1,13 +1,21 @@
+import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
 import { Prop } from "./Controls.tsx";
 import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
 
-type Props = { design: Design; screenId: string | null; act: Actions; onRemoveScreen: () => void };
+/** what the Layouts section can do for the current screen */
+export type LayoutCtl = { addLarge: (copy: boolean) => void; removeLarge: () => void };
 
-/** what the right panel shows when no part is selected: the current screen, then the design as a whole */
-export function Overview({ design, screenId, act, onRemoveScreen }: Props) {
-  const frame = design.frames.find((f) => f.id === screenId) ?? design.frames[0];
+type Props = { design: Design; screenId: string | null; act: Actions; onRemoveScreen: () => void; lc: LayoutCtl };
+
+const px = (v: unknown, dflt: number) => (typeof v === "number" ? v : dflt);
+
+/** what the right panel shows when no part is selected: the current screen, its layouts, then the design as a whole */
+export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
+  const screens = screenFrames(design);
+  const frame = screens.find((f) => f.id === screenId) ?? screens[0];
+  const large = frame ? largeFrame(design, frame.id) : undefined;
   const parts = design.groups.reduce((n, g) => n + g.items.length, 0);
   return (
     <>
@@ -15,9 +23,21 @@ export function Overview({ design, screenId, act, onRemoveScreen }: Props) {
       {frame && <div className="insp-sec"><h3>Screen</h3>
         <Prop label="Name"><input value={frame.name} onChange={(e) => act.setScreen(frame.id, { name: e.target.value })} /></Prop>
         <Prop label="Note"><input value={String(frame.note ?? "")} placeholder="What this screen is for" onChange={(e) => act.setScreen(frame.id, { note: e.target.value })} /></Prop>
-        <button className="danger wide" onClick={onRemoveScreen} disabled={design.frames.length < 2} title={design.frames.length < 2 ? "A design needs at least one screen" : "Delete this screen and the parts on it"}><Icon name="trash" />Delete screen</button>
+        <button className="danger wide" onClick={onRemoveScreen} disabled={screens.length < 2} title={screens.length < 2 ? "A design needs at least one screen" : "Delete this screen, both layouts and the parts on them"}><Icon name="trash" />Delete screen</button>
       </div>}
-      <div className="insp-sec"><h3>Overview</h3><dl className="facts"><dt>Design</dt><dd>{String(design.title ?? "untitled")}</dd><dt>Screens</dt><dd>{design.frames.length}</dd><dt>Groups</dt><dd>{design.groups.length}</dd><dt>Parts</dt><dd>{parts}</dd></dl></div>
+      {frame && <div className="insp-sec"><h3>Layouts</h3>
+        {large ? <>
+          <Prop label="Large width"><input type="number" min={320} value={px(large.w, 1280)} onChange={(e) => act.setLarge(frame.id, { w: Number(e.target.value) })} /></Prop>
+          <Prop label="Large height"><input type="number" min={320} value={px(large.h, 800)} onChange={(e) => act.setLarge(frame.id, { h: Number(e.target.value) })} /></Prop>
+          <p className="insp-note">Shown in windows 768 px wide and up. The phone layout is shown below that.</p>
+          <button className="danger wide" onClick={lc.removeLarge}><Icon name="trash" />Remove large layout</button>
+        </> : <>
+          <p className="insp-note">Phone layout only. A large layout is shown in windows 768 px wide and up, so the app can fit tablets, desktops and the web.</p>
+          <button className="wide" onClick={() => lc.addLarge(true)}><Icon name="copy" />Add large layout (copy of phone)</button>
+          <button className="wide" onClick={() => lc.addLarge(false)}><Icon name="frame" />Add an empty large layout</button>
+        </>}
+      </div>}
+      <div className="insp-sec"><h3>Overview</h3><dl className="facts"><dt>Design</dt><dd>{String(design.title ?? "untitled")}</dd><dt>Screens</dt><dd>{screens.length}</dd><dt>Groups</dt><dd>{design.groups.length}</dd><dt>Parts</dt><dd>{parts}</dd></dl></div>
       <div className="insp-sec"><h3>Get started</h3>
         <ul className="hint-list"><li><kbd>click</kbd>a part on the canvas to edit it</li><li><kbd>I</kbd>insert a part</li><li><kbd>H</kbd>hand tool, or hold <kbd>Space</kbd> and drag</li><li><kbd>Ctrl K</kbd>every command</li></ul></div>
     </>

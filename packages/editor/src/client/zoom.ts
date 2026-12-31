@@ -1,4 +1,5 @@
 import type { Model } from "../../../screen2app/src/core/model.ts";
+import { largeFrame } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
 
 export const MIN_ZOOM = 0.2;
@@ -7,10 +8,13 @@ export const MAX_ZOOM = 2;
 export const TOP = 72;
 const SIDE = 40;
 
-/** the size of the whole drawing: every screen at its stored position, plus room for the names and a margin */
+/** the size of the whole drawing: every layout of every screen at its stored position, plus room for the names and a margin */
 export function extent(model: Model, design: Design): { w: number; h: number } {
-  const spots = new Map(design.frames.map((f) => [f.id, f]));
-  const reach = (axis: "x" | "y", size: "w" | "h", pad: number) => Math.max(0, ...model.screens.map((s) => (spots.get(s.id)?.[axis] ?? 0) + s[size])) + pad;
+  const boxes = model.screens.flatMap((s) => {
+    const lf = s.large ? largeFrame(design, s.id) : undefined;
+    return [{ f: design.frames.find((f) => f.id === s.id), w: s.w, h: s.h }, ...(s.large && lf ? [{ f: lf, w: s.large.w, h: s.large.h }] : [])];
+  });
+  const reach = (axis: "x" | "y", size: "w" | "h", pad: number) => Math.max(0, ...boxes.map((b) => (b.f?.[axis] ?? 0) + b[size])) + pad;
   return { w: reach("x", "w", SIDE * 2), h: reach("y", "h", TOP + SIDE) };
 }
 

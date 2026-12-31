@@ -9,9 +9,10 @@ export type Ctx = {
   screens: { id: string; name: string }[];
   selected: boolean; canUndo: boolean; canRedo: boolean; dirty: boolean; problems: number;
   theme: Theme; preview: boolean; panel: boolean; tool: Tool;
+  hasLarge: boolean; layout: "phone" | "large";
   go: {
     save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void; ask: () => void; aiSettings: () => void;
-    newScreen: () => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
+    newScreen: () => void; addLarge: (copy: boolean) => void; removeLarge: () => void; layout: (l: "phone" | "large") => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
     togglePanel: () => void; togglePreview: () => void; flipTheme: () => void; showProblems: () => void; tool: (t: Tool) => void; goto: (id: string) => void;
   };
 };
@@ -24,6 +25,11 @@ export function buildCommands(x: Ctx): Command[] {
   const list: (Command | false)[] = [
     c("Create", "insert", "Insert a part…", "plus", g.insert, "I"),
     c("Create", "screen", "New screen", "phone", g.newScreen),
+    !x.hasLarge && c("Create", "large", "Add a large layout (copy of the phone layout)", "frame", () => g.addLarge(true)),
+    !x.hasLarge && c("Create", "large-empty", "Add an empty large layout", "frame", () => g.addLarge(false)),
+    x.hasLarge && x.layout === "phone" && c("View", "to-large", "Edit the large layout", "frame", () => g.layout("large")),
+    x.hasLarge && x.layout === "large" && c("View", "to-phone", "Edit the phone layout", "phone", () => g.layout("phone")),
+    x.hasLarge && c("Edit", "rm-large", "Remove the large layout", "trash", g.removeLarge),
     c("AI", "ask", "Ask AI to change the design…", "sparkle", g.ask),
     c("AI", "ai-set", "AI provider, key and model…", "design", g.aiSettings),
     x.selected && c("Edit", "dup", "Duplicate the selected part", "copy", g.duplicate, "Ctrl D"),
