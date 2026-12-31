@@ -10,7 +10,9 @@ export function listen(handler: (req: Request) => Promise<Response>, port = 0): 
     const url = `http://${req.headers.host ?? "127.0.0.1"}${req.url ?? "/"}`;
     const headers = new Headers();
     for (const [k, v] of Object.entries(req.headers)) if (v !== undefined) headers.set(k, Array.isArray(v) ? v.join(", ") : v);
-    const r = await handler(new Request(url, { method: req.method, headers, body: req.method === "GET" || req.method === "HEAD" ? undefined : body }));
+    const gone = new AbortController(); // the browser went away (Stop, or closed the tab): stop the provider call too
+    res.on("close", () => gone.abort());
+    const r = await handler(new Request(url, { method: req.method, headers, signal: gone.signal, body: req.method === "GET" || req.method === "HEAD" ? undefined : body }));
     res.writeHead(r.status, Object.fromEntries(r.headers));
     res.end(Buffer.from(await r.arrayBuffer()));
   });

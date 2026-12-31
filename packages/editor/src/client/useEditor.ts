@@ -2,11 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import type { Design } from "../ops/types.ts";
 import { deleteItem, duplicateItem, moveGroup, setProp, type Value } from "../ops/edit.ts";
 import { insertItem } from "../ops/insert.ts";
+import { addScreen, removeScreen, setScreen } from "../ops/screens.ts";
 import { locate } from "../ops/find.ts";
+import { post } from "./api.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, markSaved, select, zoomTo, type State } from "./state.ts";
-
-const post = (url: string, method: string, body: unknown) =>
-  fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(async (r) => ({ ok: r.ok, body: await r.json() }));
 
 export type ExportReply = { ok: boolean; text: string };
 
@@ -34,6 +33,17 @@ export function useEditor() {
       const target = sel ? { groupId: sel.group.id } : { frameId: x.screen ?? design(x).frames[0].id };
       const r = insertItem(design(x), kind, target);
       return edit(x, r.design, r.id);
+    }),
+    apply: (d: Design) => up((x) => ({ ...edit(x, d, null), screen: d.frames.some((f) => f.id === x.screen) ? x.screen : (d.frames[0]?.id ?? null) })),
+    addScreen: (pitch?: number) => up((x) => {
+      const d = design(x);
+      const r = addScreen(d, `Screen ${d.frames.length + 1}`, pitch);
+      return { ...edit(x, r.design, null), screen: r.id };
+    }),
+    setScreen: (id: string, patch: { name?: string; note?: string }) => change((d) => setScreen(d, id, patch), `screen:${id}:${Object.keys(patch)[0]}`),
+    removeScreen: (id: string, owned: Set<string>) => up((x) => {
+      const next = removeScreen(design(x), id, owned);
+      return { ...edit(x, next, null), screen: next.frames[0].id };
     }),
     save: async () => {
       if (!s) return;

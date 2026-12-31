@@ -17,3 +17,7 @@ button.state:hover { background: var(--control); }
 .rail .on { background: var(--accent-weak); color: var(--accent-text); }
 .rail .badge::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--error); box-shadow: 0 0 0 2px var(--panel); }
 @media (max-width: 1100px) { .modes { display: none; } }
+.cmdbtn { gap: 8px; flex: none; white-space: nowrap; color: var(--muted); font-weight: 400; background: var(--field); box-shadow: none; }
+.cmdbtn:hover:not(:disabled) { background: var(--control); }
+.cmdbtn kbd { margin-left: 4px; font: 11px var(--mono); color: var(--hint); }
+@media (max-width: 1300px) { .cmdbtn { display: none; } }

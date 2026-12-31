@@ -14,3 +14,5 @@
 .it kbd { margin-left: auto; font: 11px var(--mono); color: var(--hint); }
 .pop-foot { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--hint); flex: none; }
 .pop-foot kbd { font: 11px var(--mono); color: var(--muted); }
+.cmd-scrim { position: fixed; inset: 0; z-index: 11; background: var(--scrim); }
+.pop.cmd { position: fixed; z-index: 12; top: 14vh; bottom: auto; width: 540px; max-width: 92vw; max-height: 60vh; }
