@@ -14,9 +14,11 @@ export type Ctx = {
   hasLarge: boolean; layout: "phone" | "large";
   /** the current screen is built from containers, drawn at `size` */
   flowed: boolean; size: Size;
+  /** what the selection is in a screen of containers: nothing, a part, or a container (`top` for a screen's first) */
+  tree: "none" | "part" | "box" | "top"; convertible: boolean;
   go: {
     save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void; ask: () => void; aiSettings: () => void;
-    newScreen: () => void; addLarge: (copy: boolean) => void; removeLarge: () => void; layout: (l: "phone" | "large") => void; size: (s: Size) => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
+    newScreen: () => void; newFlowScreen: () => void; convert: () => void; wrap: (k: "row" | "column" | "grid") => void; ungroup: () => void; reorder: (d: -1 | 1) => void; addLarge: (copy: boolean) => void; removeLarge: () => void; layout: (l: "phone" | "large") => void; size: (s: Size) => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
     togglePanel: () => void; togglePreview: () => void; flipTheme: () => void; showProblems: () => void; tool: (t: Tool) => void; goto: (id: string) => void;
   };
 };
@@ -29,6 +31,14 @@ export function buildCommands(x: Ctx): Command[] {
   const list: (Command | false)[] = [
     c("Create", "insert", "Insert a part…", "plus", g.insert, "I"),
     c("Create", "screen", "New screen", "phone", g.newScreen),
+    c("Create", "screen-flow", "New responsive screen", "frame", g.newFlowScreen),
+    x.convertible && c("Edit", "convert", "Make this screen responsive (containers)", "group", g.convert),
+    x.tree !== "none" && c("Edit", "wrap-row", "Wrap the selection in a row", "group", () => g.wrap("row")),
+    x.tree !== "none" && c("Edit", "wrap-col", "Wrap the selection in a column", "group", () => g.wrap("column")),
+    x.tree !== "none" && c("Edit", "wrap-grid", "Wrap the selection in a grid", "group", () => g.wrap("grid")),
+    x.tree === "box" && c("Edit", "ungroup", "Ungroup the selected container", "group", g.ungroup),
+    (x.tree === "part" || x.tree === "box") && c("Edit", "earlier", "Move the selection earlier", "up", () => g.reorder(-1)),
+    (x.tree === "part" || x.tree === "box") && c("Edit", "later", "Move the selection later", "down", () => g.reorder(1)),
     !x.hasLarge && !x.flowed && c("Create", "large", "Add a large layout (copy of the phone layout)", "frame", () => g.addLarge(true)),
     !x.hasLarge && !x.flowed && c("Create", "large-empty", "Add an empty large layout", "frame", () => g.addLarge(false)),
     x.hasLarge && x.layout === "phone" && c("View", "to-large", "Edit the large layout", "frame", () => g.layout("large")),

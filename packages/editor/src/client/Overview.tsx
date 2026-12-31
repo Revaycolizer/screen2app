@@ -6,7 +6,7 @@ import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
 
 /** what the Layouts section can do for the current screen */
-export type LayoutCtl = { addLarge: (copy: boolean) => void; removeLarge: () => void };
+export type LayoutCtl = { addLarge: (copy: boolean) => void; removeLarge: () => void; convert: () => void };
 
 type Props = { design: Design; screenId: string | null; act: Actions; onRemoveScreen: () => void; lc: LayoutCtl };
 
@@ -18,6 +18,7 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
   const frame = screens.find((f) => f.id === screenId) ?? screens[0];
   const large = frame ? largeFrame(design, frame.id) : undefined;
   const flowed = isFlowed(frame);
+  const bp = { tablet: 600, desktop: 1024, ...((design.breakpoints as object | undefined) ?? {}) };
   const parts = design.groups.reduce((n, g) => n + g.items.length, 0);
   return (
     <>
@@ -27,7 +28,11 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
         <Prop label="Note"><input value={String(frame.note ?? "")} placeholder="What this screen is for" onChange={(e) => act.setScreen(frame.id, { note: e.target.value })} /></Prop>
         <button className="danger wide" onClick={onRemoveScreen} disabled={screens.length < 2} title={screens.length < 2 ? "A design needs at least one screen" : "Delete this screen, both layouts and the parts on them"}><Icon name="trash" />Delete screen</button>
       </div>}
-      {frame && flowed && <div className="insp-sec"><h3>Sizes</h3><p className="insp-note">Built from containers: one layout that changes at {String((design.breakpoints as { tablet?: number } | undefined)?.tablet ?? 600)} px (tablet) and {String((design.breakpoints as { desktop?: number } | undefined)?.desktop ?? 1024)} px (desktop). Switch the size in the left panel.</p></div>}
+      {frame && flowed && <div className="insp-sec"><h3>Sizes</h3>
+        <Prop label="Tablet from (px)"><input type="number" min={320} value={bp.tablet} onChange={(e) => act.setBreakpoints({ tablet: Number(e.target.value) })} /></Prop>
+        <Prop label="Desktop from (px)"><input type="number" min={320} value={bp.desktop} onChange={(e) => act.setBreakpoints({ desktop: Number(e.target.value) })} /></Prop>
+        <p className="insp-note">One layout that changes at these widths. Switch the size to draw in the left panel.</p>
+      </div>}
       {frame && !flowed && <div className="insp-sec"><h3>Layouts</h3>
         {large ? <>
           <Prop label="Large width"><input type="number" min={320} value={px(large.w, 1280)} onChange={(e) => act.setLarge(frame.id, { w: Number(e.target.value) })} /></Prop>
@@ -38,6 +43,7 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
           <p className="insp-note">Phone layout only. A large layout is shown in windows 768 px wide and up, so the app can fit tablets, desktops and the web.</p>
           <button className="wide" onClick={() => lc.addLarge(true)}><Icon name="copy" />Add large layout (copy of phone)</button>
           <button className="wide" onClick={() => lc.addLarge(false)}><Icon name="frame" />Add an empty large layout</button>
+          <button className="wide" onClick={lc.convert} title="One layout of rows and columns that changes at phone, tablet and desktop widths. Every part stays."><Icon name="group" />Make responsive with containers</button>
         </>}
       </div>}
       <div className="insp-sec"><h3>Overview</h3><dl className="facts"><dt>Design</dt><dd>{String(design.title ?? "untitled")}</dd><dt>Screens</dt><dd>{screens.length}</dd><dt>Groups</dt><dd>{design.groups.length}</dd><dt>Parts</dt><dd>{parts}</dd></dl></div>

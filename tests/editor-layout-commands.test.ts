@@ -6,8 +6,8 @@ const ctx = (o: Partial<Ctx> = {}): Ctx => {
   const no = () => {};
   return {
     screens: [{ id: "a", name: "Home" }], selected: false, canUndo: false, canRedo: false, dirty: false, problems: 0, theme: "dark", preview: false, panel: true, tool: "select",
-    hasLarge: false, layout: "phone", flowed: false, size: "phone",
-    go: { save: no, undo: no, redo: no, duplicate: no, remove: no, insert: no, ask: no, aiSettings: no, newScreen: no, addLarge: no, removeLarge: no, layout: no, size: no, exportDesign: no, fit: no, zoom: no, zoomBy: no, togglePanel: no, togglePreview: no, flipTheme: no, showProblems: no, tool: no, goto: no },
+    hasLarge: false, layout: "phone", flowed: false, size: "phone", tree: "none", convertible: false,
+    go: { save: no, undo: no, redo: no, duplicate: no, remove: no, insert: no, ask: no, aiSettings: no, newScreen: no, addLarge: no, removeLarge: no, layout: no, size: no, newFlowScreen: no, convert: no, wrap: no, ungroup: no, reorder: no, exportDesign: no, fit: no, zoom: no, zoomBy: no, togglePanel: no, togglePreview: no, flipTheme: no, showProblems: no, tool: no, goto: no },
     ...o,
   };
 };

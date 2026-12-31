@@ -42,7 +42,7 @@ test("grid columns, direction per size, alignment, wrap, padding, a maximum widt
     Object.assign((r.children as Record<string, unknown>[])[2], { wrap: true, at: { tablet: { dir: "column" } } });
   }));
   const root = rule(c, "box1");
-  assert.match(root[0], /display: grid; box-sizing: border-box; flex-grow: 1; max-width: 900px; margin-left: auto; margin-right: auto; grid-template-columns: repeat\(1, minmax\(0, 1fr\)\); padding: 8px; align-items: center; justify-content: space-between;/);
+  assert.match(root[0], /display: grid; box-sizing: border-box; flex-grow: 1; width: 100%; min-width: 0; max-width: 900px; margin-left: auto; margin-right: auto; grid-template-columns: repeat\(1, minmax\(0, 1fr\)\); padding: 8px; align-items: center; justify-content: space-between;/);
   assert.match(root[1], /min-width: 600px.*repeat\(2,/);
   assert.match(root[2], /min-width: 1024px.*repeat\(3,.*padding: 24px/);
   const row = rule(c, "box4");

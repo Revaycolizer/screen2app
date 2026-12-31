@@ -3,7 +3,7 @@ export const UI_ICONS = {
   plus: "M12 5v14M5 12h14", minus: "M5 12h14", x: "M6 6l12 12M18 6L6 18", check: "M5 12.5l4.5 4.5L19 7.5",
   copy: "M9 9h10v10H9zM5 15V5h10", trash: "M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3",
   undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3",
-  search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4", down: "M6 9l6 6 6-6", right: "M9 6l6 6-6 6",
+  search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4", down: "M6 9l6 6 6-6", up: "M6 15l6-6 6 6", right: "M9 6l6 6-6 6",
   phone: "M8 3h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2zM11 18h2",
   layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", file: "M7 3h7l5 5v13H7zM14 3v5h5",
   save: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6", export: "M12 15V3M7 8l5-5 5 5M5 15v4a2 2 0 002 2h10a2 2 0 002-2v-4",

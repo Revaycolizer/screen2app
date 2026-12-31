@@ -1,6 +1,7 @@
 import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import { locate } from "../ops/find.ts";
-import { boxes, withBoxIds } from "../ops/flow.ts";
+import { withBoxIds } from "../ops/flow.ts";
+import { locateNode } from "../ops/flow-tree.ts";
 import { amend, canRedo, canUndo, commit, redo, start, undo, type History } from "../ops/history.ts";
 import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
@@ -39,7 +40,7 @@ export const dirty = (s: State) => JSON.stringify(s.h.present) !== s.saved;
 export const history = (s: State) => ({ undo: canUndo(s.h), redo: canRedo(s.h) });
 
 /** drop a selection that no longer exists (after delete, undo or redo) */
-const settle = (s: State): State => (s.selected && !locate(design(s), s.selected) && !boxes(design(s)).has(s.selected) ? { ...s, selected: null } : s);
+const settle = (s: State): State => (s.selected && !locate(design(s), s.selected) && !locateNode(design(s), s.selected) ? { ...s, selected: null } : s);
 
 /** apply an edit. With a `key`, edits with the same key less than a second apart amend the last undo step. */
 export function edit(s: State, next: Design, select: string | null = s.selected, key?: string, now = Date.now()): State {
