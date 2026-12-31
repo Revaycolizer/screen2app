@@ -3,17 +3,17 @@ import type { Design } from "../ops/types.ts";
 import { Prop, Seg, Switch } from "./Controls.tsx";
 import { coerce, fieldsFor, VARIANTS, type Field } from "./fields.ts";
 import { Icon } from "./Icon.tsx";
-import { Overview } from "./Overview.tsx";
+import { Overview, type LayoutCtl } from "./Overview.tsx";
 import { words } from "./kinds.ts";
 import type { Actions } from "./useEditor.ts";
 
 const LOOK = new Set(["select", "bool"]);
 
-type Props = { design: Design; selected: string | null; screenId: string | null; act: Actions; onRemoveScreen: () => void };
+type Props = { design: Design; selected: string | null; screenId: string | null; act: Actions; onRemoveScreen: () => void; lc: LayoutCtl };
 
-export function Inspector({ design, selected, screenId, act, onRemoveScreen }: Props) {
+export function Inspector({ design, selected, screenId, act, onRemoveScreen, lc }: Props) {
   const found = selected ? locate(design, selected) : null;
-  if (!found) return <div className="scroll"><Overview design={design} screenId={screenId} act={act} onRemoveScreen={onRemoveScreen} /></div>;
+  if (!found) return <div className="scroll"><Overview design={design} screenId={screenId} act={act} onRemoveScreen={onRemoveScreen} lc={lc} /></div>;
   const { item, group } = found;
   const fields = fieldsFor(item.kind);
   const put = (f: Field) => (v: string | boolean) => act.set(item.id, f.key, coerce(f, v));

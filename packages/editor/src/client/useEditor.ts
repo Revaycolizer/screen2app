@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { Design } from "../ops/types.ts";
 import { deleteItem, duplicateItem, moveGroup, setProp, type Value } from "../ops/edit.ts";
 import { insertItem } from "../ops/insert.ts";
+import { addLarge, largeFrame, removeLarge, screenFrames, setLarge } from "../ops/layouts.ts";
 import { addScreen, removeScreen, setScreen } from "../ops/screens.ts";
 import { locate } from "../ops/find.ts";
 import { post } from "./api.ts";
-import { design, dirty, doRedo, doUndo, edit, initial, markSaved, select, zoomTo, type State } from "./state.ts";
+import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
 export type ExportReply = { ok: boolean; text: string };
 
@@ -20,7 +21,8 @@ export function useEditor() {
 
   const act = {
     select: (id: string | null) => up((x) => select(x, id)),
-    screen: (id: string) => up((x) => ({ ...x, screen: id })),
+    screen: (id: string, layout?: "phone" | "large") => up((x) => ({ ...x, screen: id, ...(layout ? { layout } : {}) })),
+    layout: (layout: "phone" | "large") => up((x) => ({ ...x, layout })),
     zoom: (z: number) => up((x) => zoomTo(x, z)),
     undo: () => up(doUndo),
     redo: () => up(doRedo),
@@ -30,21 +32,28 @@ export function useEditor() {
     duplicate: (id: string) => up((x) => { const r = duplicateItem(design(x), id); return edit(x, r.design, r.id); }),
     insert: (kind: string) => up((x) => {
       const sel = x.selected ? locate(design(x), x.selected) : null;
-      const target = sel ? { groupId: sel.group.id } : { frameId: x.screen ?? design(x).frames[0].id };
+      const lf = layoutOf(x) === "large" && x.screen ? largeFrame(design(x), x.screen) : undefined;
+      const target = sel ? { groupId: sel.group.id } : { frameId: lf?.id ?? x.screen ?? screenFrames(design(x))[0].id };
       const r = insertItem(design(x), kind, target);
       return edit(x, r.design, r.id);
     }),
-    apply: (d: Design) => up((x) => ({ ...edit(x, d, null), screen: d.frames.some((f) => f.id === x.screen) ? x.screen : (d.frames[0]?.id ?? null) })),
+    apply: (d: Design) => up((x) => ({ ...edit(x, d, null), screen: screenFrames(d).some((f) => f.id === x.screen) ? x.screen : (screenFrames(d)[0]?.id ?? null) })),
     addScreen: (pitch?: number) => up((x) => {
       const d = design(x);
-      const r = addScreen(d, `Screen ${d.frames.length + 1}`, pitch);
+      const r = addScreen(d, `Screen ${screenFrames(d).length + 1}`, pitch);
       return { ...edit(x, r.design, null), screen: r.id };
     }),
     setScreen: (id: string, patch: { name?: string; note?: string }) => change((d) => setScreen(d, id, patch), `screen:${id}:${Object.keys(patch)[0]}`),
     removeScreen: (id: string, owned: Set<string>) => up((x) => {
       const next = removeScreen(design(x), id, owned);
-      return { ...edit(x, next, null), screen: next.frames[0].id };
+      return { ...edit(x, next, null), screen: screenFrames(next)[0].id, layout: "phone" };
     }),
+    addLarge: (screenId: string, copy?: { owned: Set<string>; width: number }) => up((x) => {
+      const r = addLarge(design(x), screenId, copy);
+      return { ...edit(x, r.design, null), screen: screenId, layout: "large" };
+    }),
+    removeLarge: (screenId: string, owned: Set<string>) => up((x) => ({ ...edit(x, removeLarge(design(x), screenId, owned), null), layout: "phone" })),
+    setLarge: (screenId: string, patch: { w?: number; h?: number }) => change((d) => setLarge(d, screenId, patch), `large:${screenId}:${Object.keys(patch)[0]}`),
     save: async () => {
       if (!s) return;
       const r = await post("/api/design", "PUT", { design: design(s) });

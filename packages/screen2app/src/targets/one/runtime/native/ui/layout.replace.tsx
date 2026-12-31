@@ -5,7 +5,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { c, font } from "./kit.ts"; import { anchors } from "../native/anchors.ts";
 import { useFrame } from "../native/frame.ts"; import { fillHeight, fillsWindow, placeStyle, screenStyle } from "../native/screenStyle.ts";
 
-export type ScreenProps = { id: string; bg: string; height: number; length: number; label: string; children?: ReactNode };
+export type ScreenProps = { id: string; bg: string; /** design width in dp (a Large layout); the Android frame fills the window either way */ width?: number; fill?: boolean; height: number; length: number; label: string; children?: ReactNode };
 
 const Fits = createContext(true);
 
@@ -42,6 +42,10 @@ export type PlaceProps = {
   axis: "x" | "y";
   /** right-anchored parts (FABs) keep their distance from the right edge */
   right?: boolean;
+  /** stretch to the bottom edge of the screen (a navigation rail) */
+  fill?: boolean;
+  /** distance from the bottom edge, dp (the Android frame pins floating buttons itself) */
+  bottom?: number;
   /** draw above later siblings (dialogs, sheets) */
   layer?: number;
   children?: ReactNode;
@@ -49,7 +53,7 @@ export type PlaceProps = {
 
 const pct = (v: number, of: number) => `${Math.round((v / of) * 100000) / 1000}%`;
 
-export function Place({ id, frameW, x, y, w, axis, right, layer, children }: PlaceProps) {
+export function Place({ id, frameW, x, y, w, axis, right, fill, layer, children }: PlaceProps) {
   const frame = useFrame(), web = process.env.ONE_PLATFORM === "web", fits = useContext(Fits);
   const d = web ? undefined : anchors[id];
   const full = w !== undefined && w >= frameW - 1;
@@ -60,7 +64,7 @@ export function Place({ id, frameW, x, y, w, axis, right, layer, children }: Pla
     <div
       data-group={id}
       style={{
-        position: "absolute", ...placeStyle(web, y, d, frame.bottom, fits), ...horizontal,
+        position: "absolute", ...placeStyle(web, y, d, frame.bottom, fits), ...(fill ? { bottom: 0 } : {}), ...horizontal,
         width: full ? "100%" : w !== undefined ? pct(w, frameW) : undefined,
         display: "flex", flexDirection: axis === "y" ? "column" : "row", gap: 3,
         zIndex: layer, ["--place-y" as string]: `${y}px`,

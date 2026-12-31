@@ -18,6 +18,10 @@ any supported kind, duplicate, delete, undo and redo (typing and dragging undo a
 Keys: `Ctrl+S` save, `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo, `Ctrl+D` duplicate, `Delete` remove, `Esc` deselect,
 `Ctrl+=` / `Ctrl+-` zoom.
 
+Each screen has a Phone layout and, optionally, a Large layout (the `Phone | Large` switch in the left panel, or
+`Ctrl+K`). Both are drawn on the canvas, so one design can be checked at both sizes; see
+[responsive screens](../../docs/responsive.md).
+
 ## Export
 Export writes the same files `screen2app design.json --target one` writes for the same flags, next to the
 design file, plus the `.base` copy the merge command needs. Pick Android in the dialog for `--native android`.

@@ -4,7 +4,7 @@ import { INSERTABLE } from "./kinds.ts";
 export const GROUPS: { name: string; kinds: Record<string, string> }[] = [
   { name: "Actions", kinds: { button: "Filled, tonal, outlined or text", iconButton: "An icon you can tap", fab: "The main action of a screen", extendedFab: "A main action with a label", chip: "A filter or a small choice" } },
   { name: "Inputs", kinds: { textField: "Label, hint and validation", searchBar: "A field to search with", select: "Pick one from a list", switch: "On or off", checkbox: "Tick one or many", radio: "Pick exactly one", slider: "Choose a value on a range" } },
-  { name: "Navigation", kinds: { topAppBar: "A title and its actions", bottomNav: "Up to five destinations", tabs: "Switch between views", toolbar: "A row of actions" } },
+  { name: "Navigation", kinds: { topAppBar: "A title and its actions", bottomNav: "Up to five destinations", navRail: "Destinations down the side of a large layout", tabs: "Switch between views", toolbar: "A row of actions" } },
   { name: "Content", kinds: { text: "A line or a paragraph", listItem: "A row with icon and text", card: "A grouped block of content", image: "A picture", map: "A map area", camera: "A camera preview", divider: "A thin line between parts", box: "An empty container" } },
   { name: "Feedback", kinds: { dialog: "Ask or confirm", snackbar: "A short message", bottomSheet: "A panel from the bottom", circularProgress: "A spinner", linearProgress: "A progress bar", loadingIndicator: "A busy indicator" } },
 ];

@@ -2,6 +2,7 @@
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
 import { isKind } from "./kinds.ts";
+import { isLarge, layoutProblems } from "./validate-layouts.ts";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNum = (v: unknown) => typeof v === "number" && Number.isFinite(v);
@@ -46,8 +47,9 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
   (doc.frames as unknown[]).forEach((f, i) => {
     if (!isObj(f) || !isNum(f.x) || !isNum(f.y) || typeof f.name !== "string") return problems.push(`frames[${i}]: needs id, name, x, y`);
     unique(f.id, `frames[${i}]`);
-    frameIds.add(String(f.id));
+    if (!isLarge(f)) frameIds.add(String(f.id)); // a Large layout is not a screen: nothing can link to it
   });
+  problems.push(...layoutProblems(doc.frames as unknown[]));
   const linkOk = (a: unknown) => isObj(a) && typeof a.to === "string" && (a.to === "back" || frameIds.has(a.to));
   (doc.groups as unknown[]).forEach((g, gi) => {
     if (!isObj(g) || !isNum(g.x) || !isNum(g.y) || !Array.isArray(g.items) || g.items.length === 0) return problems.push(`groups[${gi}]: needs x, y and items`);

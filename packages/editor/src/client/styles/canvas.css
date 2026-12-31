@@ -5,6 +5,7 @@
 .shot { width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--frame-shadow); }
 .frame.current .shot { box-shadow: 0 0 0 calc(2px / var(--z)) var(--accent), var(--frame-shadow); }
 .frame-name { position: absolute; left: 2px; right: 2px; overflow: hidden; top: calc(-26px / var(--z)); display: flex; align-items: baseline; gap: calc(6px / var(--z)); font-size: calc(12px / var(--z)); color: var(--muted); white-space: nowrap; }
+.stage.far .frame[data-layout="phone"] .frame-name i { display: none; } /* zoomed out, a phone frame is too narrow for its route */
 .frame-name b { color: var(--text); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .frame-name i { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: normal calc(11px / var(--z)) var(--mono); color: var(--hint); }
 .sel { position: absolute; pointer-events: none; box-shadow: 0 0 0 1.5px var(--accent); border-radius: 3px; }
@@ -27,3 +28,5 @@
 .canvas.grabbing, .canvas.grabbing * { cursor: grabbing; }
 .tools .ib.on { background: var(--accent-weak); color: var(--accent-text); }
 .tools .wide { width: auto; padding: 0 10px; gap: 6px; font-weight: 500; }
+/* the drawn screens keep the generated app's own look: the editor's control styles stop at the frame */
+.shot :is(button, input, select, textarea) { all: revert; }

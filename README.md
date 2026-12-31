@@ -48,7 +48,7 @@ Details: [docs/security.md](docs/security.md). Dev tooling: [docs/development.md
 
 ## CLI flags
 
-Defaults and exit codes: [docs/cli.md](docs/cli.md).
+Defaults and exit codes: [docs/cli.md](docs/cli.md). One design for phones and large windows: [docs/responsive.md](docs/responsive.md).
 
 | flag | value | what it does |
 |---|---|---|

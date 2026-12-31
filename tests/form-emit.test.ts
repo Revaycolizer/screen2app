@@ -50,7 +50,7 @@ test("missing --deps for a bare import fails with the exact hint", () => {
 });
 
 // content hash of the whole tree of each design without validation (pageSize 2) and its recorded path set
-const TREE: Record<string, string> = { pantry: "f9f13cd9895ecbe5", trailhead: "e15c31d75034a57b", ledger: "d7b899ba75440e6e" };
+const TREE: Record<string, string> = { pantry: "9aeffffdcfe8f223", trailhead: "5d94d4f25a514863", ledger: "1a592ed626e98b85" };
 test("no validation: file set identical to baseline manifest", () => {
   for (const [name, want] of Object.entries(TREE)) {
     const { files } = gen(design(name));
