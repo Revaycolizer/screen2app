@@ -1,0 +1,19 @@
+.top { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--shell); border-bottom: 1px solid var(--border); }
+.crumb { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; }
+.crumb b { color: var(--text); font-weight: 500; white-space: nowrap; }
+.mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 12px; }
+.state { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--hover); box-shadow: none; font-size: 12px; font-weight: 400; color: var(--muted); border: 0; }
+button.state:hover { background: var(--control); }
+.state.bad { background: var(--error-bg); color: var(--error); }
+.modes { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; }
+.modes button { height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-weight: 500; }
+.modes button:hover:not(:disabled) { background: none; color: var(--text); }
+.modes .on { color: var(--text); border-bottom-color: var(--accent); }
+.sep { width: 1px; height: 18px; background: var(--border); flex: none; }
+.zoom { display: inline-flex; align-items: center; gap: 2px; font: 12px var(--mono); color: var(--muted); }
+.zoom span { min-width: 40px; text-align: center; }
+.rail { grid-row: 2; grid-column: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: var(--panel); border-right: 1px solid var(--border); }
+.rail .ib { width: 36px; height: 36px; border-radius: 8px; position: relative; }
+.rail .on { background: var(--accent-weak); color: var(--accent-text); }
+.rail .badge::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--error); box-shadow: 0 0 0 2px var(--panel); }
+@media (max-width: 1100px) { .modes { display: none; } }

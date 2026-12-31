@@ -1,16 +1,32 @@
-:root {
-  --panel: #fff; --subtle: #f7f7f7; --canvas: #f0f0f0; --field: #f2f2f2;
-  --border: #dedede; --control: #cfcfcf; --strong: #8a8a8a;
-  --text: #1a1a1a; --muted: #595959; --hint: #6e6e6e;
-  --accent: #2563eb; --accent-text: #1d4ed8; --accent-weak: #e8effd;
-  --error: #b42318; --error-bg: #fdecea; --ok: #1b6e3f; --ok-bg: #e6f4ec;
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --shell: #fbfbfa; --panel: #ffffff; --side: #f7f6f3; --subtle: #f7f6f3; --canvas: #eeece6; --dot: rgba(55, 53, 47, 0.16);
+  --field: #f4f2ee; --border: #e7e4de; --control: #d9d5cd; --strong: #8a867d; --hover: rgba(55, 53, 47, 0.06);
+  --text: #37352f; --muted: #65645f; --hint: #706f6a;
+  --accent: #c23a16; --accent-ink: #ffffff; --accent-text: #b5341a; --accent-weak: #fbebe6;
+  --error: #b42318; --error-bg: #fdecea; --ok: #27704a; --ok-bg: #e6f4ec; --warn: #8a4b00; --warn-bg: #fff4e0; --warn-line: #e8c88f;
+  --shadow: 0 6px 24px rgba(40, 30, 20, 0.14), 0 0 0 1px rgba(55, 53, 47, 0.08);
+  --frame-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
+  --scrim: rgba(30, 25, 20, 0.3);
 }
-html, body { margin: 0; height: 100%; color-scheme: light; background: var(--panel); color: var(--text); font: 13px/16px Inter, system-ui, sans-serif; }
-* { box-sizing: border-box; }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --shell: #141517; --panel: #1a1b1e; --side: #1a1b1e; --subtle: #1f2024; --canvas: #101113; --dot: rgba(255, 255, 255, 0.1);
+  --field: #232529; --border: #2a2c31; --control: #383b41; --strong: #6b6f77; --hover: rgba(255, 255, 255, 0.06);
+  --text: #ecedef; --muted: #a0a3aa; --hint: #8f939b;
+  --accent: #ff6a3d; --accent-ink: #1a0b06; --accent-text: #ff9c7e; --accent-weak: #3a2019;
+  --error: #ff8a7a; --error-bg: #3a1f1c; --ok: #5fd08a; --ok-bg: #16301f; --warn: #f0c27a; --warn-bg: #33270f; --warn-line: #5a4417;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --frame-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.55);
+}
+:root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+html, body { margin: 0; height: 100%; background: var(--shell); color: var(--text); font: 13px/1.35 ui-sans-serif, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
 h1 { font-size: 16px; }
-h2 { font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 16px 12px 6px; }
-h3 { font-size: 12px; margin: 14px 12px 6px; }
+h2 { font-size: 11px; line-height: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); margin: 14px 12px 4px; }
 .muted { color: var(--muted); margin: 4px 12px; }
-.mono { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.mono { font-family: var(--mono); font-size: 11px; }
 .grow { flex: 1; }
 .fatal { padding: 48px; color: var(--muted); }
+.icon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
