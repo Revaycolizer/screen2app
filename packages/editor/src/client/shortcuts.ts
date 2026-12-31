@@ -4,9 +4,9 @@ import type { State } from "./state.ts";
 
 const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? "");
 
-type Ui = { insert: () => void; escape: () => void };
+type Ui = { insert: () => void; escape: () => void; tool: (t: "select" | "hand") => void; palette: () => void };
 
-/** I, Esc, Delete, Ctrl+Z / Ctrl+Shift+Z, Ctrl+D, Ctrl+S, Ctrl+= / Ctrl+-: keys never act while a field has focus, except Ctrl+S */
+/** I, V, H, Ctrl+K, Esc, Delete, Ctrl+Z / Ctrl+Shift+Z, Ctrl+D, Ctrl+S, Ctrl+= / Ctrl+-: keys never act while a field has focus, except Ctrl+S */
 export function useShortcuts(s: State | null, act: Actions, ui: Ui) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -18,6 +18,8 @@ export function useShortcuts(s: State | null, act: Actions, ui: Ui) {
       if (mod && k === "d" && s.selected) return e.preventDefault(), void act.duplicate(s.selected);
       if (mod && (k === "=" || k === "+")) return e.preventDefault(), void act.zoom(s.zoom + 0.1);
       if (mod && k === "-") return e.preventDefault(), void act.zoom(s.zoom - 0.1);
+      if (mod && k === "k") return e.preventDefault(), void ui.palette();
+      if (!mod && !e.altKey && (k === "v" || k === "h")) return e.preventDefault(), void ui.tool(k === "h" ? "hand" : "select");
       if (!mod && !e.altKey && k === "i") return e.preventDefault(), void ui.insert();
       if (k === "escape") { act.select(null); ui.escape(); }
       if ((k === "delete" || k === "backspace") && s.selected) return e.preventDefault(), void act.remove(s.selected);

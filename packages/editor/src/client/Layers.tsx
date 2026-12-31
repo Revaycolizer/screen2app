@@ -4,12 +4,12 @@ import { Icon } from "./Icon.tsx";
 import { words } from "./kinds.ts";
 import type { Actions } from "./useEditor.ts";
 
-type Props = { model: Model; screen: string | null; selected: string | null; act: Actions };
+type Props = { model: Model; screen: string | null; selected: string | null; act: Actions; onAddScreen: () => void };
 
 const matches = (p: Part, q: string) => !q || `${p.label} ${p.kind} ${p.id}`.toLowerCase().includes(q);
 
 /** Screens above Layers: structure on the left, properties on the right. Every row has an icon and a name. */
-export function Layers({ model, screen, selected, act }: Props) {
+export function Layers({ model, screen, selected, act, onAddScreen }: Props) {
   const [q, setQ] = useState("");
   const [shut, setShut] = useState<Set<string>>(new Set());
   const current = model.screens.find((s) => s.id === screen) ?? model.screens[0];
@@ -23,7 +23,7 @@ export function Layers({ model, screen, selected, act }: Props) {
   return (
     <div className="side">
       <label className="search"><Icon name="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search layers" aria-label="Search layers" /></label>
-      <div className="sec-h">Screens</div>
+      <div className="sec-h">Screens<button className="ib" onClick={onAddScreen} title="Add a screen" aria-label="Add a screen"><Icon name="plus" /></button></div>
       <ul className="rows">
         {model.screens.map((s) => (
           <li key={s.id} className={s.id === current.id ? "row on" : "row"} onClick={() => act.screen(s.id)}><Icon name="phone" /><span>{s.name}</span><small>{s.route}</small></li>

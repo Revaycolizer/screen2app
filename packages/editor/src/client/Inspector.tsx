@@ -3,26 +3,17 @@ import type { Design } from "../ops/types.ts";
 import { Prop, Seg, Switch } from "./Controls.tsx";
 import { coerce, fieldsFor, VARIANTS, type Field } from "./fields.ts";
 import { Icon } from "./Icon.tsx";
+import { Overview } from "./Overview.tsx";
 import { words } from "./kinds.ts";
 import type { Actions } from "./useEditor.ts";
 
 const LOOK = new Set(["select", "bool"]);
 
-function Overview({ design }: { design: Design }) {
-  const parts = design.groups.reduce((n, g) => n + g.items.length, 0);
-  return (
-    <>
-      <div className="insp-head"><span className="tile"><Icon name="design" size={18} /></span><div><h2>Design</h2><small>{String(design.title ?? "untitled")}</small></div></div>
-      <div className="insp-sec"><h3>Overview</h3><dl className="facts"><dt>Screens</dt><dd>{design.frames.length}</dd><dt>Groups</dt><dd>{design.groups.length}</dd><dt>Parts</dt><dd>{parts}</dd></dl></div>
-      <div className="insp-sec"><h3>Get started</h3>
-        <ul className="hint-list"><li><kbd>click</kbd>a part on the canvas to edit it</li><li><kbd>I</kbd>insert a part</li><li><kbd>Ctrl Z</kbd>undo</li><li><kbd>Ctrl S</kbd>save</li></ul></div>
-    </>
-  );
-}
+type Props = { design: Design; selected: string | null; screenId: string | null; act: Actions; onRemoveScreen: () => void };
 
-export function Inspector({ design, selected, act }: { design: Design; selected: string | null; act: Actions }) {
+export function Inspector({ design, selected, screenId, act, onRemoveScreen }: Props) {
   const found = selected ? locate(design, selected) : null;
-  if (!found) return <div className="scroll"><Overview design={design} /></div>;
+  if (!found) return <div className="scroll"><Overview design={design} screenId={screenId} act={act} onRemoveScreen={onRemoveScreen} /></div>;
   const { item, group } = found;
   const fields = fieldsFor(item.kind);
   const put = (f: Field) => (v: string | boolean) => act.set(item.id, f.key, coerce(f, v));

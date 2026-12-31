@@ -14,6 +14,8 @@ export const UI_ICONS = {
   moon: "M20 14.5A8 8 0 019.5 4a8 8 0 100 16 8 8 0 0010.5-5.5z", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z",
   design: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", group: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   cursor: "M5 3.5l13 6.5-5.8 1.8L10 18z", sparkle: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
+  hand: "M8 13V6.5a1.5 1.5 0 013 0V11M11 10.5V4.5a1.5 1.5 0 013 0V11M14 10.5V6a1.5 1.5 0 013 0v7.5M17 9.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7h-.5a6 6 0 01-5-2.7L4.6 14a1.5 1.5 0 012.4-1.8L8 13.5",
+  command: "M9 6a3 3 0 10-3 3h12a3 3 0 10-3-3v12a3 3 0 103-3H6a3 3 0 103 3z", frame: "M8 3v18M16 3v18M3 8h18M3 16h18",
 } as const;
 
 export type UiIcon = keyof typeof UI_ICONS;

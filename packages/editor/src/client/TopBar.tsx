@@ -3,9 +3,9 @@ import type { Actions } from "./useEditor.ts";
 
 export type Mode = "design" | "preview";
 
-type Props = { file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onProblems: () => void };
+type Props = { file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onCommand: () => void; onProblems: () => void };
 
-export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onProblems }: Props) {
+export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onCommand, onProblems }: Props) {
   const failed = note === "Save failed";
   return (
     <header className="top">
@@ -18,6 +18,7 @@ export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, ac
         <button className={mode === "preview" ? "on" : ""} aria-pressed={mode === "preview"} onClick={() => onMode("preview")} title="Hide the panels and see the screens as the app draws them (Esc to leave)">Preview</button>
       </nav>
       <span className="grow" />
+      <button className="cmdbtn" onClick={onCommand} title="Command bar (Ctrl K)"><Icon name="command" />Commands<kbd>Ctrl K</kbd></button>
       <button className="ib" onClick={act.undo} disabled={!undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo" /></button>
       <button className="ib" onClick={act.redo} disabled={!redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon name="redo" /></button>
       <span className="sep" />
