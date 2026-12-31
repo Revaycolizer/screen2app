@@ -1,0 +1,51 @@
+import { useState } from "react";
+import type { Model, Part } from "../../../screen2app/src/core/model.ts";
+import { Icon } from "./Icon.tsx";
+import { words } from "./kinds.ts";
+import type { Actions } from "./useEditor.ts";
+
+type Props = { model: Model; screen: string | null; selected: string | null; act: Actions };
+
+const matches = (p: Part, q: string) => !q || `${p.label} ${p.kind} ${p.id}`.toLowerCase().includes(q);
+
+/** Screens above Layers: structure on the left, properties on the right. Every row has an icon and a name. */
+export function Layers({ model, screen, selected, act }: Props) {
+  const [q, setQ] = useState("");
+  const [shut, setShut] = useState<Set<string>>(new Set());
+  const current = model.screens.find((s) => s.id === screen) ?? model.screens[0];
+  const find = q.trim().toLowerCase();
+  const toggle = (id: string) => setShut((x) => { const n = new Set(x); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const leaf = (p: Part, child: boolean) => (
+    <li key={p.id} className={(p.id === selected ? "row on" : "row") + (child ? " child" : "")} onClick={() => act.select(p.id)}>
+      <Icon kind={p.kind} /><span>{p.label || words(p.kind)}</span><small>{words(p.kind)}</small>
+    </li>
+  );
+  return (
+    <div className="side">
+      <label className="search"><Icon name="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search layers" aria-label="Search layers" /></label>
+      <div className="sec-h">Screens</div>
+      <ul className="rows">
+        {model.screens.map((s) => (
+          <li key={s.id} className={s.id === current.id ? "row on" : "row"} onClick={() => act.screen(s.id)}><Icon name="phone" /><span>{s.name}</span><small>{s.route}</small></li>
+        ))}
+      </ul>
+      <div className="sec-h">Layers · {current.name}</div>
+      <ul className="rows">
+        {current.nodes.map((n) => {
+          const parts: Part[] = (n.type === "list" ? n.list.rows : n.parts).filter((p) => matches(p, find));
+          if (!parts.length) return null;
+          if (n.type !== "list" && parts.length === 1 && n.parts.length === 1) return leaf(parts[0], false);
+          const title = n.type === "list" ? `List · ${n.list.rows.length} rows` : `Group · ${n.parts.length} parts`;
+          const open = !shut.has(n.id) || !!find;
+          return (
+            <li key={n.id}>
+              <div className="row head" onClick={() => toggle(n.id)}><Icon name="down" size={12} /><Icon kind={n.type === "list" ? "listItem" : undefined} name={n.type === "list" ? undefined : "group"} /><span>{title}</span></div>
+              {open && <ul className="rows">{parts.map((p) => leaf(p, true))}</ul>}
+            </li>
+          );
+        })}
+      </ul>
+      {find && !current.nodes.some((n) => (n.type === "list" ? n.list.rows : n.parts).some((p) => matches(p, find))) && <p className="empty">No layer matches “{q}”.</p>}
+    </div>
+  );
+}

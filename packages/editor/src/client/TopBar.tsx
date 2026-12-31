@@ -1,19 +1,34 @@
+import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
 
-type Props = { file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; act: Actions; onExport: () => void; onProblems: () => void };
+export type Mode = "design" | "preview";
 
-export function TopBar({ file, dirty, note, undo, redo, zoom, problems, act, onExport, onProblems }: Props) {
+type Props = { file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onProblems: () => void };
+
+export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onProblems }: Props) {
+  const failed = note === "Save failed";
   return (
     <header className="top">
-      <strong className="brand">screen2app</strong>
-      <span className="file">{file}<i className={dirty ? "dot unsaved" : "dot"} title={dirty ? "Unsaved changes" : "Saved"} />{note && <small>{note}</small>}</span>
+      <div className="crumb">
+        <span className="mark">S</span><span>screen2app</span><span>/</span><b>{file}</b>
+        <span className={failed ? "state bad" : "state"}><i className={dirty ? "dot unsaved" : failed ? "dot bad" : "dot"} />{dirty ? "Unsaved changes" : note || "Saved"}</span>
+      </div>
+      <nav className="modes" aria-label="Mode">
+        <button className={mode === "design" ? "on" : ""} aria-pressed={mode === "design"} onClick={() => onMode("design")}>Design</button>
+        <button className={mode === "preview" ? "on" : ""} aria-pressed={mode === "preview"} onClick={() => onMode("preview")} title="Hide the panels and see the screens as the app draws them (Esc to leave)">Preview</button>
+      </nav>
       <span className="grow" />
-      <button onClick={act.undo} disabled={!undo} title="Undo (Ctrl+Z)">Undo</button>
-      <button onClick={act.redo} disabled={!redo} title="Redo (Ctrl+Shift+Z)">Redo</button>
-      <span className="zoom"><button onClick={() => act.zoom(zoom - 0.1)} aria-label="Zoom out">-</button><span>{Math.round(zoom * 100)}%</span><button onClick={() => act.zoom(zoom + 0.1)} aria-label="Zoom in">+</button></span>
-      <button className={problems ? "pill bad" : "pill ok"} onClick={onProblems}>{problems ? `${problems} problem${problems > 1 ? "s" : ""}` : "No problems"}</button>
-      <button onClick={act.save} disabled={!dirty} title="Save (Ctrl+S)">Save</button>
-      <button className="primary" onClick={onExport} disabled={problems > 0} title={problems ? "Fix the problems first" : "Export the One app"}>Export</button>
+      <button className="ib" onClick={act.undo} disabled={!undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo" /></button>
+      <button className="ib" onClick={act.redo} disabled={!redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon name="redo" /></button>
+      <span className="sep" />
+      <span className="zoom">
+        <button className="ib" onClick={() => act.zoom(zoom - 0.1)} aria-label="Zoom out" title="Zoom out (Ctrl+-)"><Icon name="minus" /></button>
+        <span>{Math.round(zoom * 100)}%</span>
+        <button className="ib" onClick={() => act.zoom(zoom + 0.1)} aria-label="Zoom in" title="Zoom in (Ctrl+=)"><Icon name="plus" /></button>
+      </span>
+      <button className={problems ? "state bad" : "state"} onClick={onProblems}><i className={problems ? "dot bad" : "dot"} />{problems ? `${problems} problem${problems > 1 ? "s" : ""}` : "No problems"}</button>
+      <button onClick={act.save} disabled={!dirty} title="Save (Ctrl+S)"><Icon name="save" />Save</button>
+      <button className="primary" onClick={onExport} disabled={problems > 0} title={problems ? "Fix the problems first" : "Export the One app"}><Icon name="export" />Export</button>
     </header>
   );
 }

@@ -1,12 +1,24 @@
-.canvas { position: absolute; inset: 0; overflow: auto; }
-.wrap { position: relative; }
+.canvas { position: absolute; inset: 0; overflow: auto; display: flex; }
+.wrap { position: relative; margin: auto; flex: none; }
 .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; color-scheme: light; user-select: none; }
-.frame { position: absolute; outline: 1px solid var(--control); background: #fff; }
-.frame.current { outline-color: var(--accent); }
-.frame-name { position: absolute; top: -22px; left: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.frame.current .frame-name { color: var(--accent-text); }
-.sel { position: absolute; pointer-events: none; outline: 1.5px solid var(--accent); }
-.handle { position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid var(--accent); }
-.handle.tl { left: -5px; top: -5px; } .handle.tr { right: -5px; top: -5px; }
-.handle.bl { left: -5px; bottom: -5px; } .handle.br { right: -5px; bottom: -5px; }
-.sel-size { position: absolute; left: 0; top: calc(100% + 8px); padding: 1px 6px; background: var(--accent); color: #fff; font-size: 11px; border-radius: 3px; white-space: nowrap; }
+.frame { position: absolute; }
+.shot { width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--frame-shadow); }
+.frame.current .shot { box-shadow: 0 0 0 calc(2px / var(--z)) var(--accent), var(--frame-shadow); }
+.frame-name { position: absolute; left: 2px; top: calc(-26px / var(--z)); display: flex; align-items: baseline; gap: calc(6px / var(--z)); font-size: calc(12px / var(--z)); color: var(--muted); white-space: nowrap; }
+.frame-name b { color: var(--text); font-weight: 500; }
+.frame-name i { font: normal calc(11px / var(--z)) var(--mono); color: var(--hint); }
+.sel { position: absolute; pointer-events: none; box-shadow: 0 0 0 1.5px var(--accent); border-radius: 3px; }
+.handle { position: absolute; width: 7px; height: 7px; background: #fff; box-shadow: 0 0 0 1.5px var(--accent); border-radius: 2px; }
+.handle.tl { left: -4px; top: -4px; } .handle.tr { right: -4px; top: -4px; }
+.handle.bl { left: -4px; bottom: -4px; } .handle.br { right: -4px; bottom: -4px; }
+.sel-size { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + 8px); padding: 2px 6px; background: var(--accent); color: var(--accent-ink); font: 500 10.5px var(--mono); border-radius: 5px; white-space: nowrap; }
+.mini { position: absolute; left: 0; top: -42px; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 9px; background: var(--panel); box-shadow: var(--shadow); pointer-events: auto; white-space: nowrap; }
+.mini.below { top: calc(100% + 36px); }
+.mini .kind { display: flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; font-weight: 500; font-size: 12px; }
+.mini .ib { width: 26px; height: 26px; }
+.tools { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); z-index: 2; }
+.tools .ib { width: 34px; height: 34px; border-radius: 8px; color: var(--text); }
+.tools .ib:disabled { color: var(--hint); opacity: 0.5; }
+.tools .go { width: auto; padding: 0 12px; gap: 6px; background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.tools .go:hover { background: var(--accent); filter: brightness(1.08); }
+.tools .sep { margin: 0 4px; height: 20px; }
