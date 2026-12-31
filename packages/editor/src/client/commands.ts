@@ -10,7 +10,7 @@ export type Ctx = {
   selected: boolean; canUndo: boolean; canRedo: boolean; dirty: boolean; problems: number;
   theme: Theme; preview: boolean; panel: boolean; tool: Tool;
   go: {
-    save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void;
+    save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void; ask: () => void; aiSettings: () => void;
     newScreen: () => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
     togglePanel: () => void; togglePreview: () => void; flipTheme: () => void; showProblems: () => void; tool: (t: Tool) => void; goto: (id: string) => void;
   };
@@ -24,6 +24,8 @@ export function buildCommands(x: Ctx): Command[] {
   const list: (Command | false)[] = [
     c("Create", "insert", "Insert a part…", "plus", g.insert, "I"),
     c("Create", "screen", "New screen", "phone", g.newScreen),
+    c("AI", "ask", "Ask AI to change the design…", "sparkle", g.ask),
+    c("AI", "ai-set", "AI provider, key and model…", "design", g.aiSettings),
     x.selected && c("Edit", "dup", "Duplicate the selected part", "copy", g.duplicate, "Ctrl D"),
     x.selected && c("Edit", "del", "Delete the selected part", "trash", g.remove, "Del"),
     x.canUndo && c("Edit", "undo", "Undo", "undo", g.undo, "Ctrl Z"),

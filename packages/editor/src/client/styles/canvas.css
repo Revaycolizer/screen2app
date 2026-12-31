@@ -17,6 +17,7 @@
 .mini .kind { display: flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; font-weight: 500; font-size: 12px; }
 .mini .ib { width: 26px; height: 26px; }
 .tools { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); z-index: 2; }
+.tools button { white-space: nowrap; }
 .tools .ib { width: 34px; height: 34px; border-radius: 8px; color: var(--text); }
 .tools .ib:disabled { color: var(--hint); opacity: 0.5; }
 .tools .go { width: auto; padding: 0 12px; gap: 6px; background: var(--accent); color: var(--accent-ink); font-weight: 500; }

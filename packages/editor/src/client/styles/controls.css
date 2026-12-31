@@ -9,7 +9,7 @@ button.danger { color: var(--error); }
 button.ib { width: 28px; padding: 0; border-radius: 6px; box-shadow: none; color: var(--muted); }
 button.ib:hover:not(:disabled) { color: var(--text); }
 button.ib.on { color: var(--accent-text); }
-input[type="text"], input[type="number"], input:not([type]), select { height: 28px; padding: 0 8px; background: var(--field); border: 1px solid transparent; border-radius: 6px; width: 100%; }
+input[type="text"], input[type="number"], input[type="password"], input:not([type]), select { height: 28px; padding: 0 8px; background: var(--field); border: 1px solid transparent; border-radius: 6px; width: 100%; }
 input:hover, select:hover { border-color: var(--control); }
 input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: var(--panel); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

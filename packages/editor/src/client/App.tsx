@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas } from "./Canvas.tsx";
-import { ExportDialog } from "./ExportDialog.tsx";
-import { Insert } from "./Insert.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Layers } from "./Layers.tsx";
-import { Palette } from "./Palette.tsx";
+import { Popups } from "./Popups.tsx";
 import { Rail } from "./Rail.tsx";
 import { StatusBar } from "./StatusBar.tsx";
 import { Tools } from "./Tools.tsx";
@@ -13,6 +11,7 @@ import { build, type Built } from "./build.ts";
 import { useShortcuts } from "./shortcuts.ts";
 import { design, history } from "./state.ts";
 import { commandsFor, dropScreen, pitchOf } from "./useCommands.ts";
+import { useAi } from "./useAi.ts";
 import { useEditor } from "./useEditor.ts";
 import { useHeld } from "./useHeld.ts";
 import { useUi } from "./useUi.ts";
@@ -24,6 +23,7 @@ const none = () => {};
 export function App() {
   const { s, error, act, dirty } = useEditor();
   const ui = useUi();
+  const ai = useAi();
   const space = useHeld("Space");
   const good = useRef<Built | null>(null);
   const center = useRef<HTMLElement>(null);
@@ -64,13 +64,11 @@ export function App() {
         {model && <Canvas model={model} design={d} selected={preview ? null : s.selected} screen={s.screen} zoom={s.zoom} hand={ui.tool === "hand" || space} onSelect={preview ? none : act.select} onMove={preview ? none : act.move} onScreen={act.screen} onZoom={act.zoom} onDuplicate={act.duplicate} onRemove={act.remove} />}
         {problems.length > 0 && <div className="banner">Showing the last valid version. Fix the problems to see your latest edit.</div>}
         {ui.drawer && <section className="drawer"><h2>Problems</h2>{problems.length ? <ul>{problems.map((p, i) => <li key={i}>{p}</li>)}</ul> : <p className="muted">Nothing to fix.</p>}</section>}
-        {!preview && <Tools tool={ui.tool} hasSelection={!!s.selected} onTool={ui.setTool} onInsert={() => ui.setInserting(true)} onScreen={newScreen} onDuplicate={() => s.selected && act.duplicate(s.selected)} onRemove={() => s.selected && act.remove(s.selected)} onFit={fit} />}
-        {ui.inserting && <Insert onPick={(k) => { act.insert(k); ui.setInserting(false); }} onClose={() => ui.setInserting(false)} />}
+        {!preview && <Tools tool={ui.tool} hasSelection={!!s.selected} onTool={ui.setTool} onInsert={() => ui.setInserting(true)} onScreen={newScreen} onAsk={() => ui.setAsking(true)} onDuplicate={() => s.selected && act.duplicate(s.selected)} onRemove={() => s.selected && act.remove(s.selected)} onFit={fit} />}
       </main>
       <aside className="right"><Inspector design={d} selected={s.selected} screenId={s.screen} act={act} onRemoveScreen={dropScreen(s, model, act)} /></aside>
       <StatusBar dirty={dirty} note={s.note} file={s.file} screens={d.frames.length} parts={d.groups.reduce((n, g) => n + g.items.length, 0)} problems={problems.length} />
-      {ui.exporting && <ExportDialog title={String(d.title ?? "app")} act={act} onClose={() => ui.setExporting(false)} />}
-      {ui.palette && <Palette list={commandsFor(s, model, act, ui, problems.length, fit)} onClose={() => ui.setPalette(false)} />}
+      <Popups d={d} act={act} ui={ui} ai={ai} commands={() => commandsFor(s, model, act, ui, problems.length, fit)} />
     </div>
   );
 }

@@ -61,7 +61,7 @@ const ctx = (over: Partial<Ctx> = {}): Ctx => {
   return {
     screens: [{ id: "a", name: "Home" }, { id: "b", name: "Settings" }], selected: false, canUndo: false, canRedo: false, dirty: false, problems: 0,
     theme: "dark", preview: false, panel: true, tool: "select",
-    go: { save: no, undo: no, redo: no, duplicate: no, remove: no, insert: no, newScreen: no, exportDesign: no, fit: no, zoom: no, zoomBy: no, togglePanel: no, togglePreview: no, flipTheme: no, showProblems: no, tool: no, goto: no },
+    go: { save: no, undo: no, redo: no, duplicate: no, remove: no, insert: no, ask: no, aiSettings: no, newScreen: no, exportDesign: no, fit: no, zoom: no, zoomBy: no, togglePanel: no, togglePreview: no, flipTheme: no, showProblems: no, tool: no, goto: no },
     ...over,
   };
 };
@@ -71,6 +71,7 @@ test("commands: only what can run now is offered", () => {
   const idle = titles(ctx());
   assert.ok(!idle.includes("Undo") && !idle.includes("Save") && !idle.some((t) => t.startsWith("Duplicate")));
   assert.ok(idle.includes("New screen") && idle.includes("Switch to the light theme"));
+  assert.ok(idle.includes("Ask AI to change the design…") && idle.includes("AI provider, key and model…"));
   const busy = titles(ctx({ canUndo: true, dirty: true, selected: true }));
   for (const t of ["Undo", "Save", "Duplicate the selected part", "Delete the selected part"]) assert.ok(busy.includes(t), t);
   assert.ok(!titles(ctx({ problems: 2 })).some((t) => t.startsWith("Export")));
