@@ -9,12 +9,12 @@ import { uiDir, validatedForm } from "./screenvalid.ts";
 const MAX_BODY = 60;
 
 /** what placing and drawing a part needs to know about the layout it is in */
-type View = { id: string; w: number; form: Layout["form"] };
+type View = { id: string; w: number; form: Layout["form"]; /** height of a layout that grows with the window (a Large layout) */ anchorH?: number };
 
 type Block = { lines: string[]; ui: Set<string>; lists: Set<string> };
 
-function placeOpen(n: Node, frameW: number, w: number | undefined, axis: "x" | "y") {
-  const p = placeProps(n, frameW, w, axis);
+function placeOpen(n: Node, frameW: number, w: number | undefined, axis: "x" | "y", anchorH?: number) {
+  const p = placeProps(n, frameW, w, axis, anchorH);
   return `      <Place ${Object.entries(p).map(([k, v]) => prop(k, v)).filter(Boolean).join(" ")}>`;
 }
 
@@ -23,10 +23,10 @@ function blockOf(n: Node, s: View, labels: Record<string, string>): Block {
   const lists = new Set<string>();
   if (n.type === "list") {
     lists.add(listIdent(n.list));
-    return { ui, lists, lines: [placeOpen(n, s.w, n.box.w, "y"), `        <${listIdent(n.list)} go={go} />`, "      </Place>"] };
+    return { ui, lists, lines: [placeOpen(n, s.w, n.box.w, "y", s.anchorH), `        <${listIdent(n.list)} go={go} />`, "      </Place>"] };
   }
   const fixed = isFixed(n.parts);
-  const lines = [placeOpen(n, s.w, fixed ? n.box.w : undefined, n.axis)];
+  const lines = [placeOpen(n, s.w, fixed ? n.box.w : undefined, n.axis, s.anchorH)];
   n.parts.forEach((p, i) => {
     const pos = n.parts.length === 1 ? "single" : i === 0 ? "first" : i === n.parts.length - 1 ? "last" : "middle";
     const e = emitPart(p, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
@@ -57,7 +57,7 @@ export type Emitted = { files: Map<string, string>; ui: Set<string>; lists: Set<
 export function emitLayout(model: Model, s: Screen, l: Layout, labels: Record<string, string>, large: boolean): Emitted {
   const tag = large ? "Large" : "";
   const files = new Map<string, string>();
-  const parts = sections(l.nodes.map((n) => blockOf(n, { id: s.id, w: l.w, form: l.form }, labels)));
+  const parts = sections(l.nodes.map((n) => blockOf(n, { id: s.id, w: l.w, form: l.form, ...(large ? { anchorH: l.h } : {}) }, labels)));
   const body: string[] = [];
   const ui = new Set<string>(["layout"]);
   const lists = new Set<string>();
@@ -79,6 +79,6 @@ export function emitLayout(model: Model, s: Screen, l: Layout, labels: Record<st
   const formImports = vf ? vf.imports : l.form ? [`import { client } from "../net.ts";`, `import { FormScope } from "../ui/Form.tsx";`] : [];
   const partImports = parts.length > 1 ? parts.map((_, k) => `import { ${s.ident}${tag}Part${k + 1} } from "./${s.ident}${tag}Part${k + 1}.tsx";`) : [];
   const width = large ? ` ${prop("width", l.w)}` : "";
-  const open = `    <Screen ${prop("id", s.id)} ${prop("bg", s.bg)}${width} ${prop("height", l.h)} ${prop("length", l.length)} ${prop("label", s.name)}>`;
+  const open = `    <Screen ${prop("id", s.id)} ${prop("bg", s.bg)}${width} ${prop("height", l.h)} ${prop("length", l.length)} ${prop("label", s.name)}${large ? " fill" : ""}>`;
   return { files, ui, lists, partImports, formImports, element: [open, ...inner, "    </Screen>"] };
 }

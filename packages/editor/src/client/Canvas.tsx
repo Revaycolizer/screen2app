@@ -54,7 +54,7 @@ export function Canvas({ model, design, selected, screen, layout, zoom, onSelect
   return (
     <div className={hand ? "canvas hand" : "canvas"} ref={scroller} onPointerDown={pan} onClick={hand ? undefined : () => onSelect(null)}>
       <div className="wrap" ref={wrap} style={{ width: W * zoom, height: H * zoom }}>
-        <div className="stage" style={{ width: W, height: H, transform: `scale(${zoom})`, "--z": zoom } as CSSProperties} onClickCapture={hand ? undefined : pick} onPointerDownCapture={hand ? undefined : press}>
+        <div className={zoom < 0.45 ? "stage far" : "stage"} style={{ width: W, height: H, transform: `scale(${zoom})`, "--z": zoom } as CSSProperties} onClickCapture={hand ? undefined : pick} onPointerDownCapture={hand ? undefined : press}>
           {drawn(model, design).map(({ s, l, f, large }) => (
             <div key={f.id} data-frame={s.id} data-layout={large ? "large" : "phone"} className={"frame" + (s.id === screen && large === (layout === "large") ? " current" : "")} style={{ left: f.x + 40, top: f.y + TOP, width: l.w, height: l.h }}>
               <div className="frame-name"><b>{s.name}</b><i>{large ? `Large · ${l.w} × ${l.h}` : s.large ? `Phone · ${s.route}` : s.route}</i></div>

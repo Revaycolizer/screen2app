@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { generate } from "../packages/screen2app/src/index.ts";
-import { withLarge } from "./responsive-core.test.ts";
+import { withLarge } from "./helpers/large.ts";
 
 const pantry = () => JSON.parse(readFileSync(new URL("../examples/pantry/design.json", import.meta.url), "utf8"));
 const rail = { id: "rail", kind: "navRail", label: "", icon: null, variant: "filled", size2: 800, selected: 1, tabs: [{ icon: "kitchen", label: "Pantry" }, { icon: "settings", label: "Settings" }] };

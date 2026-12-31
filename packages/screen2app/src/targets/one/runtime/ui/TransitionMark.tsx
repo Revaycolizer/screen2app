@@ -19,7 +19,7 @@ export function TransitionMark() {
     <span
       data-testid="transition-last"
       aria-hidden="true"
-      style={{ position: "absolute", width: 1, height: 1, clipPath: "inset(50%)", whiteSpace: "nowrap", pointerEvents: "none" }}
+      style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1, clipPath: "inset(50%)", overflow: "hidden", whiteSpace: "nowrap", pointerEvents: "none" }}
     >
       {last}
     </span>

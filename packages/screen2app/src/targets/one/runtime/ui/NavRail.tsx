@@ -7,7 +7,7 @@ export type NavRailProps = PartProps & { tabs: NavTab[]; selected: number; heigh
 
 export function NavRail({ part, tabs, selected, height, onTab }: NavRailProps) {
   return (
-    <nav {...tag(part)} style={{ width: "100%", height, padding: "44px 0 0", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, background: c("surfaceContainer") }}>
+    <nav {...tag(part)} style={{ width: "100%", height: "100%", minHeight: height, padding: "44px 0 0", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, background: c("surfaceContainer") }}>
       {tabs.map((t, i) => {
         const on = i === selected;
         return (

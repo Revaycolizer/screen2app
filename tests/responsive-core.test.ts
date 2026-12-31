@@ -5,20 +5,8 @@ import { readFileSync } from "node:fs";
 import { generate } from "../packages/screen2app/src/index.ts";
 import { parseDesign } from "../packages/screen2app/src/core/parse.ts";
 import { LARGE_FROM } from "../packages/screen2app/src/core/validate-layouts.ts";
+import { item, pantry, withLarge } from "./helpers/large.ts";
 
-type Doc = { frames: Record<string, unknown>[]; groups: { id: string; x: number; y: number; axis: string; items: Record<string, unknown>[] }[] };
-const pantry = (): Doc => JSON.parse(readFileSync(new URL("../examples/pantry/design.json", import.meta.url), "utf8"));
-const item = (id: string, kind = "button", more = {}) => ({ id, kind, label: id, icon: null, variant: "filled", ...more });
-
-/** Pantry with a Large layout for its first screen: a top bar, one button, and a list row group of text */
-export function withLarge(extra: (d: Doc) => void = () => {}): Doc {
-  const d = pantry();
-  d.frames.push({ id: "home-large", name: "Pantry (large)", of: "home", size: "large", x: 0, y: 1100, w: 1280, h: 800 });
-  d.groups.push({ id: "g-large-bar", x: 0, y: 1100, axis: "x", items: [item("large-bar", "topAppBar", { label: "Pantry", icon: "menu" })] });
-  d.groups.push({ id: "g-large-add", x: 640, y: 1300, axis: "y", items: [item("large-add", "button", { label: "Add item", action: { to: "add", transition: "slide" } })] });
-  extra(d);
-  return d;
-}
 const problems = (d: unknown) => { try { parseDesign(d); return []; } catch (e) { return String((e as Error).message).split("\n").slice(1); } };
 const gen = (d: unknown) => generate(d, { target: "one" });
 

@@ -18,7 +18,7 @@ const name = (p: Part) => p.label || p.note || p.kind;
 const pos = (c: Ctx): PropValue => (c.pos === "single" ? undefined : c.pos);
 
 export const SUPPORTED: Record<string, (p: Part, c: Ctx) => Emit> = {
-  topAppBar: (p) => ({ component: "TopAppBar", file: "TopAppBar", props: [["label", p.label], ["icon", p.icon], ["icon2", p.icon2], ["onIcon", go(p.actions.icon)], ["onIcon2", go(p.actions.icon2)]] }),
+  topAppBar: (p) => ({ component: "TopAppBar", file: "TopAppBar", props: [["label", p.label], ["icon", p.icon], ["icon2", p.icon2], ["onIcon", go(p.actions.icon)], ["onIcon2", go(p.actions.icon2)], ["height", p.size2]] }),
   bottomNav: (p) => ({ component: "BottomNav", file: "BottomNav", props: [["tabs", tabs(p)], ["selected", p.selected ?? 0], ["onTab", tabGo(p)]] }),
   navRail: (p) => ({ component: "NavRail", file: "NavRail", props: [["tabs", tabs(p)], ["selected", p.selected ?? 0], ["height", defaultSize(p).h], ["onTab", tabGo(p)]] }),
   tabs: (p) => ({ component: "Tabs", file: "Tabs", props: [["tabs", tabs(p)], ["selected", p.selected ?? 0]] }),
