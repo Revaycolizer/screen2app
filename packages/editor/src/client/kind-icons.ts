@@ -1,5 +1,6 @@
 /** one line icon per kind the editor can insert (same 24 x 24 grid as icons.ts) */
 export const KIND_ICONS: Record<string, string> = {
+  navRail: "M4 4h16a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1zM9 4v16M5.5 8h.01M5.5 12h.01M5.5 16h.01",
   bottomNav: "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM3 15h18M7 17.5h.01M12 17.5h.01M17 17.5h.01",
   bottomSheet: "M4 20V9a2 2 0 012-2h12a2 2 0 012 2v11M4 20h16M9 11h6",
   box: "M4 4h16v16H4z",

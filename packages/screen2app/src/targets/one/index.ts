@@ -48,7 +48,9 @@ export const oneTarget: Target = {
     const motionTest = emitFlowMotion(model);
     if (motionTest) files.set("tests/motion.one.test.ts", motionTest);
     add(copyRuntime(runtime));
-    if (!model.screens.some((s) => s.large)) files.delete("ui/Responsive.tsx"); // a design with no Large layout is generated as before
+    // runtime files for features a design does not use are left out, so such a design is generated as before
+    if (!model.screens.some((s) => s.large)) files.delete("ui/Responsive.tsx");
+    if (!model.kinds.includes("navRail")) files.delete("ui/NavRail.tsx");
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
     if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);
     return files;

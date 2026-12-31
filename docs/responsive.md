@@ -29,6 +29,13 @@ Parts and lists belong to a layout by position, as they do for screens: a group 
 Large frame is part of the Large layout. Part ids are unique in the whole file, so a part drawn in both layouts
 needs two ids. A screen has at most one Large layout.
 
+## Starting from the phone layout
+
+In the editor, "Add large layout (copy of phone)" adapts the Phone layout instead of copying it as it is: the
+bottom bar becomes a `navRail` down the left edge, bars span the room beside it, lists and forms get a 640 dp
+column centred in that room, and a floating add button moves to the right edge. It is a starting point; every
+part is an ordinary part you can move and resize.
+
 ## What the app does
 
 - Positions are percentages of the design width, so a layout scales between its design width and a narrower

@@ -17,6 +17,7 @@ import { Image } from "../../../screen2app/src/targets/one/runtime/ui/Image.tsx"
 import { LinearProgress } from "../../../screen2app/src/targets/one/runtime/ui/LinearProgress.tsx";
 import { ListItem } from "../../../screen2app/src/targets/one/runtime/ui/ListItem.tsx";
 import { LoadingIndicator } from "../../../screen2app/src/targets/one/runtime/ui/LoadingIndicator.tsx";
+import { NavRail } from "../../../screen2app/src/targets/one/runtime/ui/NavRail.tsx";
 import { MapArt } from "../../../screen2app/src/targets/one/runtime/ui/MapArt.tsx";
 import { Placeholder } from "../../../screen2app/src/targets/one/runtime/ui/Placeholder.tsx";
 import { Radio } from "../../../screen2app/src/targets/one/runtime/ui/Radio.tsx";
@@ -36,6 +37,6 @@ import { Unsupported } from "../../../screen2app/src/targets/one/runtime/ui/Unsu
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const REGISTRY: Record<string, ComponentType<any>> = {
   Badge, BottomNav, Box, Button, Card, Checkbox, Chip, CircularProgress, Dialog, Divider, ExtendedFab, Fab, IconButton, Image,
-  LinearProgress, ListItem, LoadingIndicator, MapArt, Placeholder, Radio, SearchBar, Select, Slider, Snackbar, Switch, Tabs, Text,
+  LinearProgress, ListItem, LoadingIndicator, MapArt, NavRail, Placeholder, Radio, SearchBar, Select, Slider, Snackbar, Switch, Tabs, Text,
   TextField, Toolbar, TopAppBar, Unsupported, ValidField: TextField,
 };

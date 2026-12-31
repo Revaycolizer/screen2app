@@ -1,10 +1,9 @@
 import { clone, uniqueId } from "./find.ts";
+import { adapt } from "./adapt.ts";
 import type { Design, Frame } from "./types.ts";
 
 /** the size of a new Large layout, dp */
 export const LARGE = { w: 1280, h: 800 };
-/** kinds that span the screen by default: in a Large layout they are given the layout's width */
-export const WIDE = new Set(["topAppBar", "bottomNav", "tabs"]);
 
 export const isLargeFrame = (f: Frame) => typeof f.of === "string";
 export const largeFrame = (d: Design, screenId: string): Frame | undefined => d.frames.find((f) => f.of === screenId);
@@ -20,24 +19,23 @@ export function addLarge(d: Design, screenId: string, copy?: { owned: ReadonlySe
   const base = screenFrames(next).find((f) => f.id === screenId);
   if (!base) throw new Error(`no screen "${screenId}"`);
   if (largeFrame(next, screenId)) throw new Error(`screen "${screenId}" already has a large layout`);
-  const baseH = typeof base.h === "number" ? base.h : 892;
   const id = uniqueId(next, `${screenId}-large`);
-  const frame: Frame = { id, name: `${base.name} (large)`, of: screenId, size: "large", x: base.x, y: base.y + baseH + 160, w: LARGE.w, h: copy ? Math.max(LARGE.h, baseH) : LARGE.h };
+  // the Large layouts form their own row below every phone, side by side, so wide frames never overlap
+  const row = Math.max(...screenFrames(next).map((f) => f.y + (typeof f.h === "number" ? f.h : 892))) + 160;
+  const at = Math.max(-80, ...next.frames.filter(isLargeFrame).map((f) => f.x + (typeof f.w === "number" ? f.w : LARGE.w))) + 80;
+  const frame: Frame = { id, name: `${base.name} (large)`, of: screenId, size: "large", x: at, y: row, w: LARGE.w, h: LARGE.h };
   next.frames.push(frame);
   if (!copy) return { design: next, id };
-  const dx = frame.x - base.x + Math.round((LARGE.w - copy.width) / 2);
-  const dy = frame.y - base.y;
-  for (const g of next.groups.filter((x) => x.items.some((i) => copy.owned.has(i.id)))) {
+  const groups = next.groups.filter((x) => x.items.some((i) => copy.owned.has(i.id)));
+  const rail = groups.some((g) => g.items.length === 1 && g.items[0].kind === "bottomNav");
+  for (const g of groups) {
     const c = clone(g);
-    const wide = c.items.length === 1 && WIDE.has(c.items[0].kind);
     c.id = uniqueId(next, `${g.id}-large`);
-    c.x = wide ? frame.x : g.x + dx;
-    c.y = g.y + dy;
     for (const it of c.items) {
       it.id = uniqueId(next, `${it.id}-large`);
       delete it["x-validate"]; // a Large layout cannot hold validated fields
-      if (wide) it.size = LARGE.w;
     }
+    adapt(c, g, base, frame, rail);
     next.groups.push(c);
   }
   return { design: next, id };

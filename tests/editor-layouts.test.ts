@@ -38,8 +38,15 @@ test("a copy of the phone layout is a starting point: moved into the Large frame
   assert.equal(ownedIds(after.large).size, ownedIds(before).size);
   const ids = new Set([...ownedIds(after), ...ownedIds(after.large)]);
   assert.equal(ids.size, ownedIds(after).size + ownedIds(after.large).size, "no id is shared by the two layouts");
-  const bar = after.large.nodes.flatMap((n) => (n.type === "group" ? n.parts : [])).find((p) => p.kind === "topAppBar")!;
-  assert.equal(bar.size, 1280);
+  const parts = after.large.nodes.flatMap((n) => (n.type === "group" ? n.parts : []));
+  assert.equal(parts.find((p) => p.kind === "topAppBar")!.size, 1280 - 96, "the bar spans the room beside the rail");
+  assert.equal(parts.some((p) => p.kind === "bottomNav"), false, "the bottom bar is gone");
+  const rail = parts.find((p) => p.kind === "navRail")!;
+  assert.deepEqual([rail.tabs.length, rail.selected, rail.size2], [3, 0, 800], "the bottom bar became a rail down the left edge");
+  const list = after.large.nodes.flatMap((n) => (n.type === "list" ? n.list.rows : [])); // Home's rows are a generated list
+  assert.ok(list.length > 0 && list.every((p) => p.size === 640), "rows get the column width");
+  const fab = after.large.nodes.find((n) => n.type === "group" && n.parts[0].kind === "fab")!;
+  assert.ok(fab.box.x + fab.box.w >= 1280 - 24 - 1, "the add button is at the right edge");
   assert.deepEqual(after.nodes, before.nodes, "the phone layout is unchanged");
 });
 

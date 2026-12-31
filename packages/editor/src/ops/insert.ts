@@ -1,5 +1,6 @@
 import { clone, uniqueId } from "./find.ts";
-import { isLargeFrame, LARGE, WIDE } from "./layouts.ts";
+import { WIDE } from "./adapt.ts";
+import { isLargeFrame, LARGE } from "./layouts.ts";
 import type { Design, Item } from "./types.ts";
 
 const WORDS: Record<string, string> = { fab: "Add", topAppBar: "Title", text: "Text", button: "Button", textField: "Label" };
