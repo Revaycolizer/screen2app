@@ -33,7 +33,7 @@ function leaf(raw: Raw, held: Held, st: State, id: string): Flow {
 }
 
 function build(raw: Raw, held: Held, st: State): Flow {
-  const id = typeof raw.id === "string" ? raw.id : `${held.screenId}-b${++st.n}`;
+  const id = typeof raw.id === "string" ? raw.id : `box${++st.n}`;
   if (raw.box === undefined) return leaf(raw, held, st, id);
   const children = (raw.children as Raw[]).map((c) => build(c, held, st));
   if (raw.box === "free") return { type: "free", ...common(raw, id, LEAF_FIELDS), w: raw.w as number, h: raw.h as number, children };

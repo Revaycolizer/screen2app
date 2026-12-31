@@ -3,6 +3,7 @@
 // A screen with a Large layout holds both layouts; the app shows one by window width (ui/Responsive.tsx).
 import type { Model, Screen } from "../../core/model.ts";
 import { header, lit } from "./jsx.ts";
+import { emitFlowScreen } from "./flowscreen.ts";
 import { emitLayout, listImports, uiImports } from "./screenlayout.ts";
 
 export { isFixed, placeProps, type PlaceProps } from "./place.ts";
@@ -10,6 +11,7 @@ export { isFixed, placeProps, type PlaceProps } from "./place.ts";
 const union = <T>(...sets: Iterable<T>[]) => [...new Set(sets.flatMap((s) => [...s]))];
 
 export function emitScreen(model: Model, s: Screen, labels: Record<string, string>): Map<string, string> {
+  if (s.flow) return emitFlowScreen(model, s, labels);
   const phone = emitLayout(model, s, s, labels, false);
   const large = s.large ? emitLayout(model, s, s.large, labels, true) : null;
   const all = large ? [phone, large] : [phone];
