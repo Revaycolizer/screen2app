@@ -4,7 +4,10 @@ import { deleteItem, duplicateItem, moveGroup, setProp, type Value } from "../op
 import { insertItem } from "../ops/insert.ts";
 import { addLarge, largeFrame, removeLarge, screenFrames, setLarge } from "../ops/layouts.ts";
 import { addScreen, removeScreen, setScreen } from "../ops/screens.ts";
+import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import { locate } from "../ops/find.ts";
+import { boxes, isFlowed, prune, withBoxIds } from "../ops/flow.ts";
+import { deleteBox, insertFlowed, parentBox, placeCopy } from "../ops/flow-edit.ts";
 import { post } from "./api.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
@@ -23,21 +26,32 @@ export function useEditor() {
     select: (id: string | null) => up((x) => select(x, id)),
     screen: (id: string, layout?: "phone" | "large") => up((x) => ({ ...x, screen: id, ...(layout ? { layout } : {}) })),
     layout: (layout: "phone" | "large") => up((x) => ({ ...x, layout })),
+    size: (size: Size) => up((x) => ({ ...x, size })),
     zoom: (z: number) => up((x) => zoomTo(x, z)),
     undo: () => up(doUndo),
     redo: () => up(doRedo),
     set: (id: string, key: string, v: Value) => change((d) => setProp(d, id, key, v), `set:${id}:${key}`),
     move: (gid: string, x: number, y: number) => change((d) => moveGroup(d, gid, x, y), `move:${gid}`),
-    remove: (id: string) => change((d) => deleteItem(d, id)),
-    duplicate: (id: string) => up((x) => { const r = duplicateItem(design(x), id); return edit(x, r.design, r.id); }),
+    remove: (id: string) => change((d) => (locate(d, id) ? prune(deleteItem(d, id)) : boxes(d).get(id)?.parent ? deleteBox(d, id) : d)),
+    duplicate: (id: string) => up((x) => {
+      if (!locate(design(x), id)) return x; // a container is not duplicated
+      const r = duplicateItem(design(x), id);
+      return edit(x, placeCopy(r.design, id, r.id), r.id);
+    }),
     insert: (kind: string) => up((x) => {
       const sel = x.selected ? locate(design(x), x.selected) : null;
       const lf = layoutOf(x) === "large" && x.screen ? largeFrame(design(x), x.screen) : undefined;
-      const target = sel ? { groupId: sel.group.id } : { frameId: lf?.id ?? x.screen ?? screenFrames(design(x))[0].id };
+      const frameId = x.screen ?? screenFrames(design(x))[0].id;
+      if (isFlowed(design(x).frames.find((f) => f.id === frameId))) {
+        const into = x.selected && boxes(design(x)).has(x.selected) ? x.selected : x.selected ? parentBox(design(x), x.selected) : null;
+        const r = insertFlowed(design(x), kind, frameId, into);
+        return edit(x, r.design, r.id);
+      }
+      const target = sel ? { groupId: sel.group.id } : { frameId: lf?.id ?? frameId };
       const r = insertItem(design(x), kind, target);
       return edit(x, r.design, r.id);
     }),
-    apply: (d: Design) => up((x) => ({ ...edit(x, d, null), screen: screenFrames(d).some((f) => f.id === x.screen) ? x.screen : (screenFrames(d)[0]?.id ?? null) })),
+    apply: (d: Design) => up((x) => ({ ...edit(x, withBoxIds(d), null), screen: screenFrames(d).some((f) => f.id === x.screen) ? x.screen : (screenFrames(d)[0]?.id ?? null) })),
     addScreen: (pitch?: number) => up((x) => {
       const d = design(x);
       const r = addScreen(d, `Screen ${screenFrames(d).length + 1}`, pitch);

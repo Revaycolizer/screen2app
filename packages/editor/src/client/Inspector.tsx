@@ -1,4 +1,6 @@
 import { locate } from "../ops/find.ts";
+import { boxes } from "../ops/flow.ts";
+import { BoxInfo } from "./BoxInfo.tsx";
 import type { Design } from "../ops/types.ts";
 import { Prop, Seg, Switch } from "./Controls.tsx";
 import { coerce, fieldsFor, VARIANTS, type Field } from "./fields.ts";
@@ -13,6 +15,7 @@ type Props = { design: Design; selected: string | null; screenId: string | null;
 
 export function Inspector({ design, selected, screenId, act, onRemoveScreen, lc }: Props) {
   const found = selected ? locate(design, selected) : null;
+  if (!found && selected && boxes(design).has(selected)) return <BoxInfo design={design} id={selected} act={act} />;
   if (!found) return <div className="scroll"><Overview design={design} screenId={screenId} act={act} onRemoveScreen={onRemoveScreen} lc={lc} /></div>;
   const { item, group } = found;
   const fields = fieldsFor(item.kind);

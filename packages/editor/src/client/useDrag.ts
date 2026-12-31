@@ -25,6 +25,7 @@ export function useDrag(design: Design, zoom: number, onSelect: (id: string) => 
   });
   useEffect(() => up.current, []);
   return (e: PointerEvent) => {
+    if ((e.target as Element).closest("[data-flowed]")) return; // parts of containers are placed by the flow, not dragged
     const id = (e.target as Element).closest("[data-part]")?.getAttribute("data-part");
     const f = id ? locate(design, id) : null;
     if (!id || !f || e.button !== 0) return;

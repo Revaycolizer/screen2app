@@ -3,14 +3,14 @@ import { Icon } from "./Icon.tsx";
 import { words } from "./kinds.ts";
 
 type Rect = { x: number; y: number; w: number; h: number };
-type Props = { wrap: RefObject<HTMLDivElement | null>; id: string | null; kind: string | null; tick: string; zoom: number; onDuplicate: (id: string) => void; onRemove: (id: string) => void };
+type Props = { wrap: RefObject<HTMLDivElement | null>; id: string | null; kind: string | null; /** the name of a container (it has no kind, and no duplicate or delete here) */ label?: string; tick: string; zoom: number; onDuplicate: (id: string) => void; onRemove: (id: string) => void };
 
 /** the outline of the selected part, measured from the real element so it can never drift from what is drawn */
-export function Selection({ wrap, id, kind, tick, zoom, onDuplicate, onRemove }: Props) {
+export function Selection({ wrap, id, kind, label, tick, zoom, onDuplicate, onRemove }: Props) {
   const [r, setR] = useState<Rect | null>(null);
   useLayoutEffect(() => {
     const root = wrap.current;
-    const el = id && root ? root.querySelector(`[data-part="${CSS.escape(id)}"]`) : null;
+    const el = id && root ? root.querySelector(`[data-part="${CSS.escape(id)}"], [data-box="${CSS.escape(id)}"]`) : null;
     if (!el || !root) return setR(null);
     const a = el.getBoundingClientRect();
     const b = root.getBoundingClientRect();
@@ -22,8 +22,8 @@ export function Selection({ wrap, id, kind, tick, zoom, onDuplicate, onRemove }:
       {["tl", "tr", "bl", "br"].map((c) => <i key={c} className={"handle " + c} />)}
       <span className="sel-size">{Math.round(r.w / zoom)} × {Math.round(r.h / zoom)}</span>
       <div className={r.y < 56 ? "mini below" : "mini"} onClick={(e) => e.stopPropagation()}>
-        <span className="kind"><Icon kind={kind ?? undefined} />{kind ? words(kind).replace(/^./, (c) => c.toUpperCase()) : ""}</span>
-        <button className="ib" onClick={() => onDuplicate(id)} title="Duplicate" aria-label="Duplicate"><Icon name="copy" /></button>
+        <span className="kind"><Icon kind={kind ?? undefined} />{label ? label.replace(/^./, (c) => c.toUpperCase()) : kind ? words(kind).replace(/^./, (c) => c.toUpperCase()) : ""}</span>
+        {!label && <button className="ib" onClick={() => onDuplicate(id)} title="Duplicate" aria-label="Duplicate"><Icon name="copy" /></button>}
         <button className="ib" onClick={() => onRemove(id)} title="Delete" aria-label="Delete"><Icon name="trash" /></button>
       </div>
     </div>

@@ -3,14 +3,15 @@
 import type { ReactNode } from "react";
 import { c, font } from "./kit.ts";
 
-export type FlowScreenProps = { id: string; bg: string; label: string; children?: ReactNode };
+export type FlowScreenProps = { id: string; bg: string; label: string; /** the least height, in px; the window height when absent (the editor draws a screen in a frame) */ height?: number; children?: ReactNode };
 
-export function FlowScreen({ id, bg, label, children }: FlowScreenProps) {
+export function FlowScreen({ id, bg, label, height, children }: FlowScreenProps) {
+  const tall = height === undefined ? "100dvh" : `${height}px`;
   return (
     <main
       data-screen={id}
       aria-label={label}
-      style={{ position: "relative", display: "flex", flexDirection: "column", width: "100%", minHeight: "100dvh", background: c(bg), color: c("onSurface"), fontFamily: font, boxSizing: "border-box", ["--screen-h" as string]: "100dvh" }}
+      style={{ position: "relative", display: "flex", flexDirection: "column", width: "100%", minHeight: tall, background: c(bg), color: c("onSurface"), fontFamily: font, boxSizing: "border-box", ["--screen-h" as string]: tall }}
     >
       {children}
     </main>

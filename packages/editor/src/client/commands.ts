@@ -1,4 +1,6 @@
+import { SIZES, type Size } from "../../../screen2app/src/core/flow-model.ts";
 import type { UiIcon } from "./icons.ts";
+import { SIZE_LABEL } from "./sizes.ts";
 import type { Theme } from "./theme.ts";
 
 export type Tool = "select" | "hand";
@@ -10,9 +12,11 @@ export type Ctx = {
   selected: boolean; canUndo: boolean; canRedo: boolean; dirty: boolean; problems: number;
   theme: Theme; preview: boolean; panel: boolean; tool: Tool;
   hasLarge: boolean; layout: "phone" | "large";
+  /** the current screen is built from containers, drawn at `size` */
+  flowed: boolean; size: Size;
   go: {
     save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void; ask: () => void; aiSettings: () => void;
-    newScreen: () => void; addLarge: (copy: boolean) => void; removeLarge: () => void; layout: (l: "phone" | "large") => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
+    newScreen: () => void; addLarge: (copy: boolean) => void; removeLarge: () => void; layout: (l: "phone" | "large") => void; size: (s: Size) => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
     togglePanel: () => void; togglePreview: () => void; flipTheme: () => void; showProblems: () => void; tool: (t: Tool) => void; goto: (id: string) => void;
   };
 };
@@ -25,11 +29,12 @@ export function buildCommands(x: Ctx): Command[] {
   const list: (Command | false)[] = [
     c("Create", "insert", "Insert a part…", "plus", g.insert, "I"),
     c("Create", "screen", "New screen", "phone", g.newScreen),
-    !x.hasLarge && c("Create", "large", "Add a large layout (copy of the phone layout)", "frame", () => g.addLarge(true)),
-    !x.hasLarge && c("Create", "large-empty", "Add an empty large layout", "frame", () => g.addLarge(false)),
+    !x.hasLarge && !x.flowed && c("Create", "large", "Add a large layout (copy of the phone layout)", "frame", () => g.addLarge(true)),
+    !x.hasLarge && !x.flowed && c("Create", "large-empty", "Add an empty large layout", "frame", () => g.addLarge(false)),
     x.hasLarge && x.layout === "phone" && c("View", "to-large", "Edit the large layout", "frame", () => g.layout("large")),
     x.hasLarge && x.layout === "large" && c("View", "to-phone", "Edit the phone layout", "phone", () => g.layout("phone")),
     x.hasLarge && c("Edit", "rm-large", "Remove the large layout", "trash", g.removeLarge),
+    ...SIZES.map((z) => x.flowed && z !== x.size && c("View", `size-${z}`, `Draw at ${SIZE_LABEL[z].toLowerCase()} size`, "frame", () => g.size(z))),
     c("AI", "ask", "Ask AI to change the design…", "sparkle", g.ask),
     c("AI", "ai-set", "AI provider, key and model…", "design", g.aiSettings),
     x.selected && c("Edit", "dup", "Duplicate the selected part", "copy", g.duplicate, "Ctrl D"),

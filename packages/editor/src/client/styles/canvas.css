@@ -30,3 +30,5 @@
 .tools .wide { width: auto; padding: 0 10px; gap: 6px; font-weight: 500; }
 /* the drawn screens keep the generated app's own look: the editor's control styles stop at the frame */
 .shot :is(button, input, select, textarea) { all: revert; }
+.shot.flow { overflow: auto; border-radius: 16px; }
+.shot.flow.wide { border-radius: 8px; }

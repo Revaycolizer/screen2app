@@ -22,6 +22,11 @@ Each screen has a Phone layout and, optionally, a Large layout (the `Phone | Lar
 `Ctrl+K`). Both are drawn on the canvas, so one design can be checked at both sizes; see
 [responsive screens](../../docs/responsive.md).
 
+A screen built from containers (`root` in the design file) is drawn at the size picked in the left panel, Phone, Tablet or
+Desktop, with the same rules the export writes, and its layers are a tree of containers. Click a container or a part to
+select it; insert puts a new part in the selected container, and delete, duplicate and undo keep the tree valid. Changing
+a container's settings is done in the design file for now.
+
 ## Export
 Export writes the same files `screen2app design.json --target one` writes for the same flags, next to the
 design file, plus the `.base` copy the merge command needs. Pick Android in the dialog for `--native android`.

@@ -13,10 +13,10 @@ const isCode = (v: unknown) => typeof v === "object" && v !== null && !Array.isA
 const liveProps = (props: [string, unknown][]) =>
   Object.fromEntries(props.flatMap(([k, v]) => (v === undefined || v === null ? [] : [[k, isCode(v) ? noop : v]])));
 
-const posOf = (i: number, n: number) => (n === 1 ? "single" : i === 0 ? "first" : i === n - 1 ? "last" : "middle");
+export const posOf = (i: number, n: number) => (n === 1 ? "single" : i === 0 ? "first" : i === n - 1 ? "last" : "middle");
 
 /** what drawing a part needs to know about the layout it is in */
-type View = { id: string; w: number; form: Layout["form"] };
+export type View = { id: string; w: number; form: Layout["form"] };
 
 export function drawPart(p: Part, s: View, pos: string): ReactElement {
   const e = emitPart({ ...p, validate: undefined }, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
@@ -24,7 +24,7 @@ export function drawPart(p: Part, s: View, pos: string): ReactElement {
   return <C key={p.id} {...liveProps(e.props)} />;
 }
 
-function drawNode(n: Node, s: View): ReactElement {
+export function drawNode(n: Node, s: View): ReactElement {
   const parts = n.type === "list" ? n.list.rows : n.parts;
   const axis = n.type === "list" ? "y" : n.axis;
   const w = n.type === "list" ? n.box.w : isFixed(n.parts) ? n.box.w : undefined;

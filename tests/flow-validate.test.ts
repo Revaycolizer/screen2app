@@ -71,3 +71,9 @@ test("breakpoints, and a root on a large layout", () => {
   d.frames.push({ id: "home-large", name: "x", of: "home", size: "large", x: 0, y: 1100, root: { box: "column", children: [] } });
   assert.match(problems(d), /a large layout cannot have a root/);
 });
+
+test("a screen of containers has sizes, not a large layout", () => {
+  const d = withFlow();
+  d.frames.push({ id: "home-large", name: "x", of: "home", size: "large", x: 0, y: 1100 });
+  assert.match(problems(d), /screen "home" is built from containers; it has sizes, not a large layout/);
+});
