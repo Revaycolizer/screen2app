@@ -1,4 +1,5 @@
 // The neutral model: what a design means, with no framework in it. Targets read only this.
+import type { ScreenFlow } from "./flow-model.ts";
 import type { ThemeModel } from "./theme-model.ts";
 
 export type Link = {
@@ -80,6 +81,8 @@ export type Screen = Layout & {
   swipe: Record<string, Link>;
   /** the layout shown in windows 768 px wide and up; absent for a screen designed once */
   large?: Layout;
+  /** the screen built from containers (`frame.root`); then `nodes` is its parts and groups in order */
+  flow?: ScreenFlow;
 };
 
 export type { ThemeModel } from "./theme-model.ts";
