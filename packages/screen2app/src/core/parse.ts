@@ -84,7 +84,7 @@ export function parseDesign(input: unknown): Model {
     if (built) lists.push(...built.lists);
     const phone = built ? { ...layoutOf(f, f.id, []), nodes: leavesOf(built.flow), form: formOf(leavesOf(built.flow)) } : layoutOf(f, f.id, lists);
     return {
-      ...(isRenderMode(f.raw.render) ? { render: f.raw.render } : {}), id: f.id, name: f.name, note: typeof f.raw.note === "string" ? f.raw.note : null,
+      ...(isRenderMode(f.raw.render) ? { render: f.raw.render } : {}), ...(f.raw.renderLists === "server" ? { serverLists: true as const } : {}), id: f.id, name: f.name, note: typeof f.raw.note === "string" ? f.raw.note : null,
       route: routes.get(f.id)!.route, ident: routes.get(f.id)!.ident, w: phone.w, h: phone.h, length: phone.length,
       bg: typeof f.raw.bg === "string" ? f.raw.bg : "surface", swipe, nodes: phone.nodes, form: phone.form, ...(large ? { large } : {}), ...(built ? { flow: { root: built.flow, breakpoints } } : {}),
     };
