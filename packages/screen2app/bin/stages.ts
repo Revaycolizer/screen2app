@@ -5,6 +5,7 @@ import { realClock, type Clock } from "../../resilience/clock.ts";
 import { installDeps, Interrupted, newBreaker, type Runner } from "../src/net/index.ts";
 import type { Out, Progress } from "../../progress/index.ts";
 import { netFlags, type Flags } from "./flags.ts";
+import { dataSteps } from "./datastage.ts";
 import { stage } from "./phases.ts";
 
 export type Io = {
@@ -45,6 +46,7 @@ export async function buildPhase(c: Ctx): Promise<void> {
   if (!verb) return p.skipped("build", "not requested (use --build or --verify)");
   await stage(p, "build", `one ${verb}`, async () => {
     checkInterrupt(c);
+    await dataSteps(c);
     const signal = AbortSignal.any([io.interrupt.signal, AbortSignal.timeout(900_000)]);
     const r = await io.runner(["one", verb], { cwd: out, timeoutMs: 900_000, signal });
     if (r.code !== 0) throw new Error(`one ${verb} failed (exit ${r.code}): ${r.stderr.trim().split("\n").slice(-3).join(" ")}`);

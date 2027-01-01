@@ -48,9 +48,11 @@ export function runMerge(argv: string[], io: { stdout: Out; stderr: Out } = { st
     checkOut(out, sep);
     for (const d of [...paths, out]) if (unfinished(d)) throw new MergeError(`${d} holds an unfinished screen2app run: run screen2app again first`);
     const r = mergeDirs(paths[0], paths[1], paths[2], adapter);
-    const gone = [...readTree(paths[0]).keys(), ...readTree(paths[1]).keys()].filter((q) => !r.files.has(q));
+    const [tb, to] = [readTree(paths[0]), readTree(paths[1])];
+    const gone = [...tb.keys(), ...to.keys()].filter((q) => !r.files.has(q));
     const [written, deleted] = applyTree(out, r.files, gone);
     p.progress("merge", { message: `merge: wrote ${written}, deleted ${deleted}; other files in ${out} left untouched` });
+    for (const w of adapter?.warnings?.(tb, readTree(paths[2])) ?? []) p.progress("merge", { message: `warning: ${w}` });
     for (const q of r.conflicted) p.progress("merge", { message: `conflict: ${q}` });
     return finish(r.files.size, `merge: ${r.files.size} files, ${r.files.size - r.conflicted.length} clean, ${r.conflicts} conflicts`, r.conflicts ? 1 : 0);
   } catch (e) {

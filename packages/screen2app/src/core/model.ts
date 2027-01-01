@@ -94,7 +94,7 @@ export type Model = {
   theme: ThemeModel;
   overlays?: string[]; // ids of the parts a press opens, sorted (absent when nothing is opened)
   renderMode?: import("./render.ts").RenderMode; // web render mode of screens that set none; absent = ssg
-  desktop?: import("./desktop.ts").Desktop; // window title, size, menu commands; absent when unset
-  /** every kind the design uses, sorted */
-  kinds: string[];
+  data?: import("./data.ts").DataBlock; // tables in a database; absent when none
+  desktop?: import("./desktop.ts").Desktop; // window title, size, menu commands
+  kinds: string[]; // every kind the design uses, sorted
 };
