@@ -3,6 +3,7 @@ import type { Layout, Model, Node, Part, Screen } from "../../core/model.ts";
 import { emitPart } from "./parts.ts";
 import { element, header, lit, prop } from "./jsx.ts";
 import { listIdent } from "./lists.ts";
+import { overlaid } from "./overlaid.ts";
 import { isFixed, placeProps } from "./place.ts";
 import { uiDir, validatedForm } from "./screenvalid.ts";
 
@@ -24,8 +25,8 @@ export function partLines(parts: Part[], s: View, labels: Record<string, string>
   const lines = parts.map((p, i) => {
     const pos = parts.length === 1 ? "single" : i === 0 ? "first" : i === parts.length - 1 ? "last" : "middle";
     const e = emitPart(p, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
-    ui.add(e.file);
-    return element(e.component, e.props, indent);
+    ui.add(e.file).add(p.overlay ? "Overlay" : e.file);
+    return overlaid(p, element(e.component, e.props, indent + (p.overlay ? "  " : "")), indent);
   });
   return { lines, ui };
 }

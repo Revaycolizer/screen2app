@@ -33,7 +33,7 @@ What the generator does not do today. Each line holds for the current code.
 
 - Absolute placement as drawn in Canvas. Text at 200% size does not reflow and can overflow its box.
 - Three kinds have no component and render as a labelled `Unsupported` box with the part's size:
-  `splitButton`, `fabMenu`, `carousel`. The other 35 kinds
+  `splitButton`, `fabMenu`, `carousel`. The other 38 kinds
   of `src/core/kinds.ts` are drawn (`oneSupportedKinds()` lists them).
 - Parts are checked roughly: the kind name, a string label, unique ids and links to real screens
   (`back` or a screen id) are validated. Sizes, variants, icon names and colours are not.

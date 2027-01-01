@@ -2,15 +2,10 @@
 import type { ScreenFlow } from "./flow-model.ts";
 import type { ThemeModel } from "./theme-model.ts";
 
-export type Link = {
-  /** a screen id, or "back" */
-  to: string;
-  /** the target screen's route ("/" or "/slug"); null for back */
-  route: string | null;
-  transition: string;
-};
+/** `to` is a screen id or "back"; `route` is that screen's route (null for back); `open` names a part to open instead */
+export type Link = { to: string; route: string | null; transition: string; open?: string };
 
-export type Tab = { label: string; icon: string | null; /** an accordion section's body */ text?: string };
+export type Tab = { label: string; icon: string | null; text?: string };
 
 export type Part = {
   id: string;
@@ -31,6 +26,7 @@ export type Part = {
   src: string | null;
   noImage: boolean;
   trailingSwitch: boolean;
+  overlay?: true; // hidden until a link opens it
   /** drawn by One's own control (skinned from the theme); absent means our kit */
   source?: "one";
   radiusTop: number | null;
@@ -95,6 +91,7 @@ export type Model = {
   screens: Screen[];
   lists: ListSource[];
   theme: ThemeModel;
+  overlays?: string[]; // ids of the parts a press opens, sorted (absent when nothing is opened)
   /** every kind the design uses, sorted */
   kinds: string[];
 };

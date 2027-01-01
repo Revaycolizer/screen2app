@@ -9,6 +9,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 /** an untagged link slides; a navigation-bar tab passes "fade" as its default; an explicit "none" stays none */
 export function linkOf(a: unknown, routes: Routes, dflt = "slide"): Link | null {
   if (typeof a !== "object" || a === null) return null;
+  if (typeof (a as { open?: unknown }).open === "string") return { to: "", route: null, transition: "none", open: (a as { open: string }).open };
   const { to, transition } = a as { to?: unknown; transition?: unknown };
   if (typeof to !== "string") return null;
   return { to, route: to === "back" ? null : routes.get(to)?.route ?? null, transition: str(transition) ?? dflt };

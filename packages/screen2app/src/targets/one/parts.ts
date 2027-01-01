@@ -9,9 +9,9 @@ export type Ctx = { frameW: number; screenId: string; pos: string; submitId: str
 type Props = [string, PropValue][];
 export type Emit = { component: string; file: string; props: Props };
 
-const go = (l: Link | null | undefined): PropValue => (l ? code(`() => go(${JSON.stringify(l.route ?? "back")}, ${JSON.stringify(l.transition)})`) : undefined);
+const go = (l: Link | null | undefined): PropValue => (!l ? undefined : l.open ? code(`() => go(${JSON.stringify("open:" + l.open)})`) : code(`() => go(${JSON.stringify(l.route ?? "back")}, ${JSON.stringify(l.transition)})`));
 const tabGo = (p: Part): PropValue => {
-  const map = Object.entries(p.actions).filter(([k]) => k.startsWith("tab:")).map(([k, l]) => [Number(k.slice(4)), [l.route ?? "back", l.transition]]);
+  const map = Object.entries(p.actions).filter(([k, l]) => k.startsWith("tab:") && !l.open).map(([k, l]) => [Number(k.slice(4)), [l.route ?? "back", l.transition]]);
   return map.length ? code(`tabs(${JSON.stringify(Object.fromEntries(map))})`) : undefined;
 };
 const tabs = (p: Part) => p.tabs.map((t) => ({ label: t.label, icon: t.icon }));
@@ -34,6 +34,9 @@ export const SUPPORTED: Record<string, (p: Part, c: Ctx) => Emit> = {
   select: (p) => ({ component: "Select", file: "Select", props: [["label", p.label], ["options", p.tabs.map((t) => t.label)], ["selected", p.selected], ["supporting", p.supporting], ["variant", p.variant === "filled" ? "filled" : "outlined"]] }),
   datePicker: (p) => ({ component: "DateField", file: "DateField", props: [["label", p.label], ["supporting", p.supporting], ["variant", p.variant], ["type", "date"]] }),
   timePicker: (p) => ({ component: "DateField", file: "DateField", props: [["label", p.label], ["supporting", p.supporting], ["variant", p.variant], ["type", "time"]] }),
+  menu: (p) => ({ component: "Menu", file: "Menu", props: [["items", tabs(p)], ["width", p.size], ["onTab", tabGo(p)]] }),
+  popover: (p) => ({ component: "Popover", file: "Popover", props: [["label", p.label], ["supporting", p.supporting], ["width", p.size]] }),
+  sheet: (p) => ({ component: "Sheet", file: "Sheet", props: [["label", p.label], ["supporting", p.supporting], ["items", tabs(p)], ["width", p.size], ["onTab", tabGo(p)]] }),
   accordion: (p) => ({ component: "Accordion", file: "Accordion", props: [["sections", p.tabs.map((t) => ({ title: t.label, text: t.text ?? "" }))], ["open", p.selected]] }),
   switch: (p) => ({ component: "Switch", file: "Switch", props: [["label", p.label], ["checked", p.checked], ["width", p.size]] }),
   checkbox: (p) => ({ component: "Checkbox", file: "Checkbox", props: [["label", p.label], ["checked", p.checked]] }),

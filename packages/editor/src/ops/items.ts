@@ -14,13 +14,15 @@ export const LISTED: Record<string, Kind> = {
   toolbar: { ...nav("Actions"), start: [{ label: "Add", icon: "add" }, { label: "Share", icon: "share" }, { label: "More", icon: "more_vert" }] },
   tabs: { icons: false, body: false, min: 1, noun: "Tabs", one: "Tab", start: [{ label: "One", icon: null }, { label: "Two", icon: null }, { label: "Three", icon: null }] },
   select: { icons: false, body: false, min: 1, noun: "Options", one: "Option", start: [{ label: "Option 1", icon: null }, { label: "Option 2", icon: null }, { label: "Option 3", icon: null }] },
+  menu: { ...nav("Entries"), one: "Entry", start: [{ label: "Edit", icon: "edit" }, { label: "Share", icon: "share" }, { label: "Delete", icon: "delete" }] },
+  sheet: { ...nav("Actions"), start: [{ label: "Share", icon: "share" }, { label: "Copy link", icon: "link" }, { label: "Delete", icon: "delete" }] },
   accordion: { icons: false, body: true, min: 1, noun: "Sections", one: "Section", start: [1, 2, 3].map((n) => ({ label: `Section ${n}`, icon: null, text: "Details go here." })) },
 };
 
 export const entriesOf = (item: Item): Entry[] => ((item.tabs as Entry[] | undefined) ?? []).map((t) => ({ label: t.label ?? "", icon: t.icon ?? null, ...(typeof t.text === "string" ? { text: t.text } : {}) }));
 
 /** the list and selection a new part of this kind starts with (nothing for a kind with no list) */
-export const startOf = (kind: string): Partial<Item> => (LISTED[kind] ? { tabs: clone(LISTED[kind].start), ...(kind === "accordion" ? {} : { selected: 0 }) } : {});
+export const startOf = (kind: string): Partial<Item> => (LISTED[kind] ? { tabs: clone(LISTED[kind].start), ...(kind === "accordion" || kind === "menu" || kind === "sheet" ? {} : { selected: 0 }) } : {});
 
 function edit(d: Design, id: string, fn: (item: Item, list: Entry[]) => Entry[]): Design {
   const next = clone(d);

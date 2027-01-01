@@ -58,6 +58,9 @@ export const oneTarget: Target = {
     if (!model.screens.some((s) => s.large)) files.delete("ui/Responsive.tsx");
     if (!model.kinds.includes("navRail")) files.delete("ui/NavRail.tsx");
     if (!model.kinds.includes("accordion")) files.delete("ui/Accordion.tsx");
+    for (const k of ["popover", "sheet"]) if (!model.kinds.includes(k)) files.delete(`ui/${k[0].toUpperCase()}${k.slice(1)}.tsx`);
+    if (!["menu", "popover", "sheet"].some((k) => model.kinds.includes(k))) files.delete("ui/Menu.tsx");
+    if (!model.overlays?.length) for (const f of ["ui/Overlay.tsx", "ui/overlay.ts"]) files.delete(f);
     const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
     for (const k of oneKinds) if (!uses((p) => p.source === "one" && p.kind === k)) files.delete(oneFile(k));
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
