@@ -24,7 +24,6 @@ declare module "one/ui" {
   export const RadioGroup: Fn;
   export const Slider: { Root: Fn; Control: Fn; Track: Fn; Thumb: Fn };
   export const Button: Fn;
-  export const Tabs: { Root: Fn; List: Fn; Tab: Fn };
   export const Input: Fn;
   export const Toolbar: { Root: Fn; Button: Fn };
 }

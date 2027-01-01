@@ -14,7 +14,6 @@ const ITEM: Record<string, Record<string, unknown>> = {
   radio: { label: "Pick", checked: false },
   slider: { label: "Vol", value: 40 },
   button: { label: "Save" },
-  tabs: { label: "", tabs: [{ label: "A", icon: null }, { label: "B", icon: null }], selected: 0 },
   textField: { label: "Name" },
   toolbar: { label: "", tabs: [{ label: "Add", icon: "add" }], variant: "filled" },
 };
@@ -53,7 +52,7 @@ test("every runtime file the kit imports is shipped, so a design without radios 
 test("One is refused for a validated text field and for kinds without a One control", () => {
   const v = validateDesign(design("textField", "one", { "x-validate": { required: true } }));
   assert.ok(!v.ok && v.problems.some((p) => /x-validate/.test(p)));
-  for (const k of ["select", "listItem", "linearProgress", "circularProgress", "dialog", "snackbar"]) {
+  for (const k of ["tabs", "select", "listItem", "linearProgress", "circularProgress", "dialog", "snackbar"]) {
     const d = design("button", "one"); const it = d.groups.at(-1)!.items[0]; it.kind = k;
     const r = validateDesign(d);
     assert.ok(!r.ok && r.problems.some((p) => p.includes(`no control for kind "${k}"`)), k);
