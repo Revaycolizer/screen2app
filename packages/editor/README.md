@@ -40,6 +40,10 @@ any supported kind, duplicate, delete, undo and redo (typing and dragging undo a
 Keys: `Ctrl+S` save, `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo, `Ctrl+D` duplicate, `Delete` remove, `Esc` deselect,
 `Ctrl+=` / `Ctrl+-` zoom.
 
+A part that holds a list (a navigation bar, tab row, toolbar or select) has an items section to rename, re-icon, add and
+remove entries. A part that can be pressed has a "Goes to" section: pick a screen (or Back) and how it opens, for the
+whole part, a top bar's icons, or each navigation item.
+
 Each screen has a Phone layout and, optionally, a Large layout (the `Phone | Large` switch in the left panel, or
 `Ctrl+K`). Both are drawn on the canvas, so one design can be checked at both sizes; see
 [responsive screens](../../docs/responsive.md).

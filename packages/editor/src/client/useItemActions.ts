@@ -1,0 +1,17 @@
+import { useCallback } from "react";
+import { addEntry, removeEntry, renameEntry, type Entry } from "../ops/items.ts";
+import { setLink, type Link } from "../ops/links.ts";
+import type { Design } from "../ops/types.ts";
+import { design, edit, type State } from "./state.ts";
+
+/** edits of a part's links and its own list of items; one that cannot be done leaves the design alone and says why in the status bar */
+export function itemActions(up: (f: (x: State) => State) => void) {
+  const attempt = useCallback((f: (x: State) => State) => up((x) => { try { return f(x); } catch (e) { return { ...x, note: e instanceof Error ? e.message : "could not do that" }; } }), [up]);
+  const put = (f: (d: Design) => Design, key?: string) => attempt((x) => edit(x, f(design(x)), x.selected, key));
+  return {
+    setLink: (id: string, slot: string, link: Link | null) => put((d) => setLink(d, id, slot, link), `link:${id}:${slot}`),
+    renameEntry: (id: string, i: number, patch: Partial<Entry>) => put((d) => renameEntry(d, id, i, patch), `entry:${id}:${i}:${Object.keys(patch)[0]}`),
+    addEntry: (id: string) => put((d) => addEntry(d, id)),
+    removeEntry: (id: string, i: number) => put((d) => removeEntry(d, id, i)),
+  };
+}

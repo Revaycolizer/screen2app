@@ -9,6 +9,7 @@ import { locate } from "../ops/find.ts";
 import { boxes, isFlowed, prune, withBoxIds } from "../ops/flow.ts";
 import { deleteBox, insertFlowed, parentBox, placeCopy } from "../ops/flow-edit.ts";
 import { post } from "./api.ts";
+import { itemActions } from "./useItemActions.ts";
 import { flowActions } from "./useFlowActions.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
@@ -25,6 +26,7 @@ export function useEditor() {
 
   const act = {
     ...flowActions(up, change),
+    ...itemActions(up),
     select: (id: string | null) => up((x) => select(x, id)),
     screen: (id: string, layout?: "phone" | "large") => up((x) => ({ ...x, screen: id, ...(layout ? { layout } : {}) })),
     layout: (layout: "phone" | "large") => up((x) => ({ ...x, layout })),
