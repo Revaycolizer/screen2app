@@ -58,7 +58,6 @@ export const oneTarget: Target = {
     if (!model.kinds.includes("navRail")) files.delete("ui/NavRail.tsx");
     const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
     if (!uses((p) => p.source === "one" && p.kind === "switch")) files.delete("ui/OneSwitch.tsx");
-    if (!uses((p) => p.source === "one" && (p.kind === "datePicker" || p.kind === "timePicker"))) files.delete("ui/OneDateField.tsx");
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
     if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);

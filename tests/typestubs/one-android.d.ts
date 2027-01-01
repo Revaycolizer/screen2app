@@ -21,5 +21,4 @@ declare module "one/ui" {
     Root: (p: Part & { checked?: boolean; onCheckedChange?: (checked: boolean) => void; "aria-label"?: string }) => ReactElement;
     Thumb: (p: Part) => ReactElement;
   };
-  export const DateField: (p: Part & { type?: "date" | "time"; value?: Date | null; onValueChange?: (v: Date | null) => void; "aria-label"?: string }) => ReactElement;
 }

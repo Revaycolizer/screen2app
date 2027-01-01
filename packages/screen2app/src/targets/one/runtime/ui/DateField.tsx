@@ -5,8 +5,7 @@ import { c, r, tag, type PartProps } from "./kit.ts";
 
 export type DateFieldProps = PartProps & { label: string; supporting?: string | null; variant?: string; type?: "date" | "time" };
 
-/** the outlined or filled box every field kind shares, so the One version can wrap its own input in the same look */
-export function FieldShell({ part, label, supporting, variant = "outlined", type = "date", children }: DateFieldProps & { children: React.ReactNode }) {
+function FieldShell({ part, label, supporting, variant = "outlined", type = "date", children }: DateFieldProps & { children: React.ReactNode }) {
   const filled = variant === "filled";
   return (
     <label {...tag(part)} style={{ display: "block", width: "100%", position: "relative", color: c("onSurfaceVariant") }}>

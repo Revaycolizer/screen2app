@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generate } from "../packages/screen2app/src/index.ts";
 import { iconNames } from "../packages/screen2app/src/targets/one/fonts.ts";
+import { validateDesign } from "../packages/screen2app/src/core/validate.ts";
 import { defaultSize } from "../packages/screen2app/src/core/kinds.ts";
 import { INSERTABLE } from "../packages/editor/src/client/kinds.ts";
 import { fieldsFor } from "../packages/editor/src/client/fields.ts";
@@ -26,11 +27,9 @@ test("a date and a time field are drawn by the kit's DateField, not as Unsupport
   assert.ok(!/Unsupported/.test(s) && !f.has("ui/OneDateField.tsx") && f.has("ui/DateField.tsx"));
 });
 
-test("source one draws them with One's DateField and ships only that file for it", () => {
-  const f = gen(design("one")).files;
-  assert.match(screens(f), /<OneDateField /);
-  assert.match(f.get("ui/OneDateField.tsx")!, /UI\.DateField/);
-  assert.ok(f.has("ui/DateField.tsx"), "the shared box lives in DateField.tsx");
+test("One has no date control we use yet: source one on a date or time field is refused", () => {
+  const r = validateDesign(design("one"));
+  assert.ok(!r.ok && r.problems.some((p) => /no control for kind "datePicker"/.test(p)));
 });
 
 test("a design without them generates no date files, and their icons are asked for only when used", () => {
