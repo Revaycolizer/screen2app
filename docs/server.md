@@ -24,8 +24,31 @@ Checked on the pinned One with `one serve`: a page and an API answer both carry 
 - CORS here says which websites a browser lets read the API. It does not sign anyone in; use [loader redirects](https://onestack.dev/docs/guides-loader-redirects) or your own check in a `+api.ts` for that.
 - The helper that decides the headers is `server/policy.ts`, a plain file with no framework in it.
 
-## Server components: not done
+## Lists: in the app or on the server
 
-One can render a loader's JSX on the server with `renderJSX`, shipping no JavaScript for it, with `'use client'` files for interactive parts. It works on the pinned One: a route whose loader rendered five rows gave them in the page's HTML, the server-only code was in no file sent to the browser, and the app still builds and checks for Linux and Android.
+Each screen chooses where its lists are drawn on the web. It is a choice, as in other frameworks, and the default is the one every design had before.
 
-A generated list does not use it, and is not a small change. The kit's list row keeps state and takes click handlers, so it is a client component and cannot run on the server. A server-rendered list would need its own read-only row that matches the kit's look, would apply to the web only (a phone has no server, so it keeps the paged list), and would show the first page with no "load more". It is left for when a design needs a public, read-only list that loads with the page.
+```json
+{ "frames": [{ "id": "home", "name": "Pantry", "renderLists": "server" }] }
+```
+
+| | `client` (default) | `server` |
+|---|---|---|
+| rows | load page by page once the app runs | the first 50 are in the page itself |
+| before the app starts, and with scripts off | the list is empty | the rows are there and each is a link |
+| "load more" | yes | no |
+| JavaScript for the rows | yes | none: the row code stays on the server |
+| phone and desktop apps | paged list | paged list (they have no server) |
+
+In the editor, click an empty part of the canvas with a screen that has a list: **Lists** is in *Web rendering*, beside the screen's own mode.
+
+**What to know**
+- The server rows look the same as the paged list: the two pages were compared pixel by pixel and did not differ.
+- A server list needs the screen built ahead (`ssg`) or on the server (`ssr`), not in the browser (`spa`), because the rows come from a loader. Setting one while the other is set is refused with that reason.
+- It is refused on a Large layout (set it on the screen) and on a screen built from containers, whose lists take their grid from the screen's stylesheet, which server rows do not reach yet.
+- A list with more than 50 rows shows the first 50 and the generator warns, because there is no "load more" to reach the rest.
+- The rows are drawn by `lists/<Name>Rows.tsx`, a server component: replace its `rows` with a query of your own database or service. It ships as a static list; the row that goes to another screen is a plain link, so moving to it loads that page instead of sliding to it.
+- The route is `routes/<route>.web.tsx` (with the screen's mode in its name, for example `index+ssr.web.tsx`). A phone or desktop app does not see it, and a list draws its paged list whenever the route gave it no rows.
+- `ssr` and `ssg` both work. With `ssg` the rows are fixed when the app is built; with `ssr` they are read on each visit.
+
+Checked on the pinned One with `one serve`: the page holds the rows with scripts off and with them on, a row link opens its screen, the row's code (a string that only exists in it) is in the server files and in no file sent to the browser, and a Linux window of the same design still shows the paged list.

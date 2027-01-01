@@ -37,6 +37,8 @@ Served by `one serve`, every screen works. Hosted as plain files (the build's `d
 
 So a design with an `ssr` screen needs a server, and the editor's note says so. A screen's data is live only in `ssr`: a loader that reads the clock gave a new value on every request there, and the same value on every request in an `ssg` screen (fixed when the app was built).
 
+Where a screen's lists are drawn, in the app or on the server, is a separate choice: see [server.md](server.md#lists-in-the-app-or-on-the-server).
+
 ## Things to know
 
 - A Large layout follows its screen's route, so `render` on one is refused; set it on the screen.

@@ -14,6 +14,7 @@ import { emitProject, type ClientTuning } from "./project.ts";
 import { emitNative } from "./native/emit.ts";
 import { copyRuntime, defaultRuntime, type RuntimeDirs } from "./runtime.ts";
 import { emitServer, serverWarnings } from "./serverfiles.ts";
+import { emitServerLists, hasServerLists, SERVER_UI, serverListWarnings } from "./serverlists.ts";
 import { oneMerge } from "./merge.ts";
 import { resolveNative } from "./native/config.ts";
 import { iconWarnings } from "./native/icons.ts";
@@ -50,7 +51,9 @@ export const oneTarget: Target = {
     files.set("theme/theme.css", themeCss(model, o.iconFontFamily));
     for (const s of model.screens) add(emitScreen(model, s, o.labels));
     const flowLists = new Set(model.screens.flatMap((x) => (x.flow ? leavesOf(x.flow.root) : [])).flatMap((n) => (n.type === "list" ? [n.list.id] : [])));
-    for (const l of model.lists) add(emitList(model, l, o.pageSize, o.labels, flowLists.has(l.id)));
+    const served = new Set(model.screens.filter((x) => x.serverLists && !x.flow).flatMap((x) => model.lists.filter((l) => l.screenId === x.id).map((l) => l.id)));
+    for (const l of model.lists) add(emitList(model, l, o.pageSize, o.labels, flowLists.has(l.id), served.has(l.id)));
+    add(emitServerLists(model, o.labels));
     splitFlow(emitFlowTest(model, o.labels)).forEach((t, i) => files.set(flowFileName(i), t));
     add(emitMotion(model));
     const motionTest = emitFlowMotion(model);
@@ -66,6 +69,7 @@ export const oneTarget: Target = {
     const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
     for (const k of oneKinds) if (!uses((p) => p.source === "one" && p.kind === k)) files.delete(oneFile(k));
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
+    if (!hasServerLists(model)) for (const f of SERVER_UI) files.delete(f);
     add(customFiles(model, o.extra));
     add(emitServer(model));
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
@@ -74,6 +78,6 @@ export const oneTarget: Target = {
     return files;
   },
   warnings(model: Model, o: GenerateOptions): string[] {
-    return [...(resolveNative(model.title, o.extra.native) ? iconWarnings(model) : []), ...customWarnings(model, o.extra), ...serverWarnings(model)];
+    return [...(resolveNative(model.title, o.extra.native) ? iconWarnings(model) : []), ...customWarnings(model, o.extra), ...serverWarnings(model), ...serverListWarnings(model)];
   },
 };

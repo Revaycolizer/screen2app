@@ -76,6 +76,7 @@ export type Screen = Layout & {
   note: string | null;
   route: string;
   render?: import("./render.ts").RenderMode; // this screen's web render mode; absent = the app's
+  serverLists?: true; // its lists arrive in the page from the server (web); absent = loaded by the app
   ident: string; // file-safe, unique per design (PascalCase)
   bg: string;
   swipe: Record<string, Link>;

@@ -6,6 +6,7 @@ import { desktopProblems } from "./desktop.ts";
 import { renderProblems } from "./render.ts";
 import { dataProblems } from "./data.ts";
 import { serverProblems } from "./server.ts";
+import { listRenderProblems } from "./listrender.ts";
 import { isKind } from "./kinds.ts";
 import { OPENABLE } from "./overlays.ts";
 import { sourceProblem } from "./source.ts";
@@ -67,6 +68,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
   problems.push(...desktopProblems(doc.desktop, frameIds));
   problems.push(...dataProblems(doc.data));
   problems.push(...serverProblems(doc.server));
+  problems.push(...listRenderProblems(doc as Parameters<typeof listRenderProblems>[0]));
   problems.push(...renderProblems(doc as Parameters<typeof renderProblems>[0]));
   problems.push(...layoutProblems(doc.frames as unknown[]));
   const openable = new Set<string>();
