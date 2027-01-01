@@ -3,6 +3,7 @@ import { Canvas } from "./Canvas.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Layers } from "./Layers.tsx";
 import { PreviewBar } from "./PreviewBar.tsx";
+import { SizeSwitch } from "./SizeSwitch.tsx";
 import { PreviewCanvas } from "./PreviewCanvas.tsx";
 import { Popups } from "./Popups.tsx";
 import { Rail } from "./Rail.tsx";
@@ -37,13 +38,14 @@ export function App() {
   const preview = ui.mode === "preview";
   const fit = () => {
     const el = center.current;
-    if (el && shown?.model && s) act.zoom(fitZoom({ w: el.clientWidth, h: el.clientHeight - 56 }, extent(shown.model, design(s))));
+    if (el && shown?.model && s) act.zoom(fitZoom({ w: el.clientWidth, h: el.clientHeight - 56 }, extent(shown.model, design(s), s.size)));
   };
   useShortcuts(s, act, {
     insert: () => !preview && ui.setInserting(true), palette: () => ui.setPalette(true), tool: ui.setTool,
     escape: () => { ui.setInserting(false); ui.setPalette(false); ui.setMode("design"); },
   });
   useEffect(() => { if (shown?.model && !fitted.current) { fitted.current = true; fit(); } });
+  useEffect(() => { if (fitted.current) fit(); }, [s?.size]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const urls = [s?.fonts.fontCss, s?.fonts.iconFontCss].filter((u): u is string => !!u);
     const tags = urls.map((u) => document.head.appendChild(link(u)));
@@ -63,7 +65,7 @@ export function App() {
   return (
     <div className={"app" + (ui.panel ? "" : " no-left") + (preview ? " preview" : "")}>
       <style>{shown?.css}</style>
-      <TopBar file={s.file} dirty={dirty} note={s.note} undo={history(s).undo} redo={history(s).redo} zoom={s.zoom} problems={problems.length} mode={ui.mode} act={act} onMode={ui.setMode} onExport={() => ui.setExporting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} />
+      <TopBar center={model && <SizeSwitch model={model} screen={s.screen} size={s.size} layout={layout} act={act} onConvert={lc.convert} />} file={s.file} dirty={dirty} note={s.note} undo={history(s).undo} redo={history(s).redo} zoom={s.zoom} problems={problems.length} mode={ui.mode} act={act} onMode={ui.setMode} onExport={() => ui.setExporting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} />
       <Rail panel={ui.panel} problems={problems.length} theme={ui.theme} onPanel={() => ui.setPanel(!ui.panel)} onInsert={() => ui.setInserting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} onTheme={ui.flip} />
       <aside className="left"><div className="scroll">{model && <Layers model={model} screen={s.screen} layout={layout} size={s.size} selected={s.selected} act={act} onAddScreen={newScreen} onAddFlow={() => act.addFlowScreen(pitchOf(model))} onLarge={() => (hasLarge ? act.layout("large") : lc.addLarge(true))} />}</div></aside>
       <main className="center" ref={center}>

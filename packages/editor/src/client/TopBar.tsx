@@ -1,11 +1,12 @@
+import type { ReactNode } from "react";
 import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
 
 export type Mode = "design" | "preview";
 
-type Props = { file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onCommand: () => void; onProblems: () => void };
+type Props = { center?: ReactNode; file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onCommand: () => void; onProblems: () => void };
 
-export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onCommand, onProblems }: Props) {
+export function TopBar({ center, file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onCommand, onProblems }: Props) {
   const failed = note === "Save failed";
   return (
     <header className="top">
@@ -17,6 +18,7 @@ export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, ac
         <button className={mode === "design" ? "on" : ""} aria-pressed={mode === "design"} onClick={() => onMode("design")}>Design</button>
         <button className={mode === "preview" ? "on" : ""} aria-pressed={mode === "preview"} onClick={() => onMode("preview")} title="Hide the panels and see the screens as the app draws them (Esc to leave)">Preview</button>
       </nav>
+      {mode === "design" && center}
       <span className="grow" />
       <button className="cmdbtn" onClick={onCommand} title="Command bar (Ctrl K)"><Icon name="command" />Commands<kbd>Ctrl K</kbd></button>
       <button className="ib" onClick={act.undo} disabled={!undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo" /></button>

@@ -30,3 +30,12 @@ export function previewZoom(space: { w: number; h: number }, spot: { w: number; 
   if (space.w <= 0 || space.h <= 0 || spot.w <= 0 || spot.h <= 0) return 0.5;
   return Math.max(0.1, Math.min(1, (space.w - MARGIN) / spot.w, (space.h - MARGIN) / spot.h));
 }
+
+export type Pick = Choice & { /** a phone-only screen: this size needs the screen to be made responsive first */ locked?: boolean };
+
+/** the sizes to design a screen at, for the switch in the top bar: a phone-only screen lists the other sizes as locked */
+export function designChoices(s: Screen | undefined): Pick[] {
+  if (s?.flow || s?.large) return choices(s);
+  const [phone] = choices(s);
+  return [phone, { id: "tablet", label: "Tablet", hint: "Make this screen responsive to design it for tablets", locked: true }, { id: "desktop", label: "Desktop", hint: "Make this screen responsive to design it for desktops", locked: true }];
+}
