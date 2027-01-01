@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { addEntry, removeEntry, renameEntry, type Entry } from "../ops/items.ts";
 import { setCustomProp } from "../ops/custom.ts";
+import * as data from "../ops/data.ts";
 import { setRenderMode, type RenderMode } from "../ops/render.ts";
 import { addCommand, removeCommand, setCommand, setWindow } from "../ops/desktop.ts";
 import type { Command } from "../../../screen2app/src/core/desktop.ts";
@@ -19,6 +20,10 @@ export function itemActions(up: (f: (x: State) => State) => void) {
     setCustomProp: (id: string, key: string, v: Value | null) => put((d) => setCustomProp(d, id, key, v), `prop:${id}:${key}`),
     setWindow: (p: { title?: string; menu?: string; size?: [number, number] | null }) => put((d) => setWindow(d, p), `window:${Object.keys(p)[0]}`),
     setRenderMode: (screenId: string | null, mode: RenderMode | null) => put((d) => setRenderMode(d, screenId, mode), `render:${screenId ?? "app"}`),
+    addTable: () => put(data.addTable), removeTable: (i: number) => put((d) => data.removeTable(d, i)),
+    renameTable: (i: number, n: string) => put((d) => data.renameTable(d, i, n)), setPublic: (i: number, on: boolean) => put((d) => data.setPublic(d, i, on)),
+    addColumn: (i: number) => put((d) => data.addColumn(d, i)), removeColumn: (i: number, c: number) => put((d) => data.removeColumn(d, i, c)),
+    setColumn: (i: number, c: number, p: data.ColumnPatch) => put((d) => data.setColumn(d, i, c, p)),
     addCommand: () => put(addCommand),
     setCommand: (i: number, p: Partial<Command>) => put((d) => setCommand(d, i, p), `command:${i}:${Object.keys(p)[0]}`),
     removeCommand: (i: number) => put((d) => removeCommand(d, i)),

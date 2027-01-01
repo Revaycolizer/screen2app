@@ -27,8 +27,8 @@ export function resolveNative(title: string, raw: unknown): ResolvedNative | und
   return { appName, androidId, dataUrl, iconFont: r.iconFont ?? null };
 }
 
-export function oneConfig(title: string, n?: ResolvedNative, mode: string = "ssg"): string {
-  const web = `  web: { defaultRenderMode: '${mode}' },`;
+export function oneConfig(title: string, n?: ResolvedNative, mode: string = "ssg", data = false): string {
+  const web = `  web: { defaultRenderMode: '${mode}' },${data ? "\n  data: { schema: 'db/schema.ts', migrations: 'db/migrations' }," : ""}`;
   const body = n
     ? [`  app: { name: ${lit(n.appName)} },`, web,
       `  native: { app: { android: { applicationId: ${lit(n.androidId)}${n.dataUrl ? ', permissions: ["INTERNET"]' : ""} } } },`]

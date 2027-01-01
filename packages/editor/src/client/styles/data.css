@@ -1,0 +1,5 @@
+/* the Data section: a card per table, and a few small controls per column */
+.tbl { border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.tbl > label, .col-row > label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.col-row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 4px 6px; padding: 6px 0; border-top: 1px solid var(--border); }
+.col-row > label, .col-row > input:last-child { grid-column: 1 / -1; }

@@ -5,7 +5,7 @@ import type { Clock } from "../../../resilience/clock.ts";
 import { classifyNpm } from "./classify.ts";
 import { runStep, type StepOptions } from "./step.ts";
 
-export type Runner = (cmd: string[], o: { cwd: string; timeoutMs: number; signal: AbortSignal }) => Promise<{ code: number; stderr: string }>;
+export type Runner = (cmd: string[], o: { cwd: string; timeoutMs: number; signal: AbortSignal }) => Promise<{ code: number; stderr: string; stdout?: string }>;
 export const NPM_ARGS = ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--fetch-retries=0"];
 
 export type InstallOptions = {

@@ -7,6 +7,7 @@ import { fontLinks } from "./fonts.ts";
 import { header, lit } from "./jsx.ts";
 import { navSource } from "./motion.ts";
 import { oneConfig, type ResolvedNative } from "./native/config.ts";
+import { hasData, schemaSource, SCHEMA_FILE } from "./dbschema.ts";
 import { isValidated, validatedEndpoint, validatedNet, validatedParts } from "./netvalid.ts";
 
 /** a screen's route file: `+ssr` or `+spa` when its render mode is not the app's (the app's default is in one.config.ts) */
@@ -19,9 +20,10 @@ export type ClientTuning = Record<string, unknown>;
 
 export function emitProject(model: Model, o: GenerateOptions, tuning: ClientTuning, native?: ResolvedNative): Map<string, string> {
   const f = new Map<string, string>();
-  f.set("one.config.ts", oneConfig(model.title, native, model.renderMode));
+  f.set("one.config.ts", oneConfig(model.title, native, model.renderMode, hasData(model)));
   f.set("tsconfig.json", `{\n  "extends": "./.one/types/tsconfig/app.json"\n}`);
-  f.set(".gitignore", "/.one/\n/dist/\n/generated/\n/node_modules/");
+  f.set(".gitignore", "/.one/\n/dist/\n/generated/\n/node_modules/" + (hasData(model) ? "\n/db/database.sqlite*" : ""));
+  if (hasData(model)) f.set(SCHEMA_FILE, schemaSource(model));
   f.set("routes/_layout.web.tsx", [
     header("web document: title, fonts, theme", model.title),
     `import { Head, Slot } from "one";`, `import "../theme/theme.css";`, `import "../theme/motion.web.css";`, `import { TransitionMark } from "../ui/TransitionMark.tsx";`, "",
