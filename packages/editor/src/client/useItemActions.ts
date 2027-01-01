@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { addEntry, removeEntry, renameEntry, type Entry } from "../ops/items.ts";
 import { setCustomProp } from "../ops/custom.ts";
 import * as data from "../ops/data.ts";
+import * as server from "../ops/server.ts";
 import { setRenderMode, type RenderMode } from "../ops/render.ts";
 import { addCommand, removeCommand, setCommand, setWindow } from "../ops/desktop.ts";
 import type { Command } from "../../../screen2app/src/core/desktop.ts";
@@ -24,6 +25,8 @@ export function itemActions(up: (f: (x: State) => State) => void) {
     renameTable: (i: number, n: string) => put((d) => data.renameTable(d, i, n)), setPublic: (i: number, on: boolean) => put((d) => data.setPublic(d, i, on)),
     addColumn: (i: number) => put((d) => data.addColumn(d, i)), removeColumn: (i: number, c: number) => put((d) => data.removeColumn(d, i, c)),
     setColumn: (i: number, c: number, p: data.ColumnPatch) => put((d) => data.setColumn(d, i, c, p)),
+    setSecurityHeaders: (on: boolean) => put((d) => server.setSecurityHeaders(d, on)), setAnySite: (on: boolean) => put((d) => server.setAnySite(d, on)),
+    addOrigin: (o: string) => put((d) => server.addOrigin(d, o)), setOrigin: (i: number, o: string) => put((d) => server.setOrigin(d, i, o)), removeOrigin: (i: number) => put((d) => server.removeOrigin(d, i)),
     addCommand: () => put(addCommand),
     setCommand: (i: number, p: Partial<Command>) => put((d) => setCommand(d, i, p), `command:${i}:${Object.keys(p)[0]}`),
     removeCommand: (i: number) => put((d) => removeCommand(d, i)),

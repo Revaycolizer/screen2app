@@ -13,6 +13,7 @@ import { emitList } from "./lists.ts";
 import { emitProject, type ClientTuning } from "./project.ts";
 import { emitNative } from "./native/emit.ts";
 import { copyRuntime, defaultRuntime, type RuntimeDirs } from "./runtime.ts";
+import { emitServer, serverWarnings } from "./serverfiles.ts";
 import { oneMerge } from "./merge.ts";
 import { resolveNative } from "./native/config.ts";
 import { iconWarnings } from "./native/icons.ts";
@@ -66,12 +67,13 @@ export const oneTarget: Target = {
     for (const k of oneKinds) if (!uses((p) => p.source === "one" && p.kind === k)) files.delete(oneFile(k));
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
     add(customFiles(model, o.extra));
+    add(emitServer(model));
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
     if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);
     if (!flowed) files.delete("ui/FlowScreen.tsx"); // after the native files, which hold their own
     return files;
   },
   warnings(model: Model, o: GenerateOptions): string[] {
-    return [...(resolveNative(model.title, o.extra.native) ? iconWarnings(model) : []), ...customWarnings(model, o.extra)];
+    return [...(resolveNative(model.title, o.extra.native) ? iconWarnings(model) : []), ...customWarnings(model, o.extra), ...serverWarnings(model)];
   },
 };
