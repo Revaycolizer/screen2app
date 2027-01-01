@@ -89,11 +89,10 @@ One component per screen (`screens/HomeScreen.tsx`) with one element per contain
 changes. The pre-rendered page needs no script to pick a layout, so nothing flashes. A long screen splits into
 section files (`HomeScreenPart1.tsx` and its `.css`), each within 100 lines. A design with no `root` is generated as before.
 
-Not yet: the Android and Linux build refuses a design with containers, and the editor does not draw or edit them.
-A floating part (a dialog, a snackbar) is an ordinary item in the flow; put it in a `free` container to place it.
+Android uses the same files (`--native android`) and clears the status bar. Checked on an emulator at phone, tablet and
+desktop widths (by changing the display density): the rules change at the breakpoints and Trailhead's card feed is a 2,
+3 and 4 column grid. Linux builds the same screens but was not run.
+A floating part (a dialog, a snackbar) is an ordinary item; put it in a `free` container to place it.
 
-### In the editor
-
-The editor starts, draws and edits container screens; see the [editor README](../packages/editor/README.md). A generated
-list (a run of list rows from your backend) is one item of its container: put it in a grid and it takes one cell, its rows
-stay in one column.
+In the editor: see the [editor README](../packages/editor/README.md). Making a screen responsive turns a feed of cards into a grid, one
+cell per card. A generated list (rows from your backend) is one item: in a grid it takes one cell, its rows stay in one column.
