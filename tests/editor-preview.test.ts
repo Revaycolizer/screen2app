@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "../packages/editor/src/client/build.ts";
-import { choices, current, previewZoom, spotOf } from "../packages/editor/src/client/preview.ts";
+import { choices, current, designChoices, previewZoom, spotOf } from "../packages/editor/src/client/preview.ts";
 import { withBoxIds } from "../packages/editor/src/ops/flow.ts";
 import { addLarge } from "../packages/editor/src/ops/layouts.ts";
 import type { Design } from "../packages/editor/src/ops/types.ts";
@@ -47,4 +47,15 @@ test("zoom: true size when it fits, otherwise the largest that fits; never above
   assert.ok(Math.abs(previewZoom({ w: 1800, h: 500 }, { w: 412, h: 892 }) - (500 - 32) / 892) < 1e-9, "a phone is limited by its height");
   assert.equal(previewZoom({ w: 50, h: 50 }, { w: 5000, h: 5000 }), 0.1);
   assert.equal(previewZoom({ w: 0, h: 0 }, { w: 100, h: 100 }), 0.5, "before the room is measured");
+});
+
+test("the size switch of the top bar: every screen shows Phone; a phone-only screen locks Tablet and Desktop until it is made responsive", () => {
+  const plain = designChoices(screen(pantry() as unknown as Design, "home"));
+  assert.deepEqual(plain.map((c) => [c.id, !!c.locked]), [["phone", false], ["tablet", true], ["desktop", true]]);
+  assert.match(plain[1].hint, /Make this screen responsive/);
+  const fl = designChoices(screen(flowed(), "home"));
+  assert.deepEqual(fl.map((c) => [c.id, !!c.locked]), [["phone", false], ["tablet", false], ["desktop", false]]);
+  const big = designChoices(screen(addLarge(pantry() as unknown as Design, "home").design, "home"));
+  assert.deepEqual(big.map((c) => c.id), ["phone", "large"], "a screen with a Large layout keeps its two layouts");
+  assert.deepEqual(designChoices(undefined).map((c) => c.id), ["phone", "tablet", "desktop"]);
 });
