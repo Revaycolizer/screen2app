@@ -31,6 +31,8 @@ export type Part = {
   src: string | null;
   noImage: boolean;
   trailingSwitch: boolean;
+  /** drawn by One's own control (skinned from the theme); absent means our kit */
+  source?: "one";
   radiusTop: number | null;
   radiusBottom: number | null;
   contained: boolean;

@@ -3,6 +3,7 @@
 import { defaultSize } from "../../core/kinds.ts";
 import type { Link, Part } from "../../core/model.ts";
 import { code, type PropValue } from "./jsx.ts";
+import { ONE_KINDS } from "../../core/source.ts";
 
 export type Ctx = { frameW: number; screenId: string; pos: string; submitId: string | null; labels: Record<string, string>; rowVar?: string };
 type Props = [string, PropValue][];
@@ -55,5 +56,7 @@ SUPPORTED.bottomSheet = (p, c) => SUPPORTED.box({ ...p, checked: true }, c);
 export function emitPart(p: Part, c: Ctx): Emit {
   const known = SUPPORTED[p.kind];
   const base = known ? known(p, c) : { component: "Unsupported", file: "Unsupported", props: [["kind", p.kind], ["label", p.label], ["width", defaultSize(p).w], ["height", defaultSize(p).h]] as Props };
-  return { ...base, props: [["part", p.id], ...base.props] };
+  const one = p.source === "one" && ONE_KINDS.includes(p.kind);
+  const pick = one ? { component: `One${base.component}`, file: `One${base.file}` } : {};
+  return { ...base, ...pick, props: [["part", p.id], ...base.props] };
 }

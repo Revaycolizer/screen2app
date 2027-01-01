@@ -12,3 +12,13 @@ declare module "one/android" {
 declare module "one" {
   export function useSafeAreaInsets(): { top: number; right: number; bottom: number; left: number };
 }
+
+declare module "one/ui" {
+  import type { CSSProperties, ReactElement, ReactNode } from "react";
+  type Part = { style?: CSSProperties; children?: ReactNode };
+  // only what the generated runtime uses: the headless Switch
+  export const Switch: {
+    Root: (p: Part & { checked?: boolean; onCheckedChange?: (checked: boolean) => void; "aria-label"?: string }) => ReactElement;
+    Thumb: (p: Part) => ReactElement;
+  };
+}

@@ -2,6 +2,7 @@
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
 import { isKind } from "./kinds.ts";
+import { sourceProblem } from "./source.ts";
 import { flowProblems } from "./validate-flow.ts";
 import { isLarge, layoutProblems } from "./validate-layouts.ts";
 
@@ -61,6 +62,8 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       if (!isObj(it)) return problems.push(`${at}: not an object`);
       unique(it.id, at);
       if (!isKind(it.kind)) problems.push(`${at}: unknown kind "${String(it.kind)}"`);
+      const sp = sourceProblem(it.kind, it.source);
+      if (sp) problems.push(`${at}: ${sp}`);
       if (typeof it.label !== "string") problems.push(`${at}: label must be a string`);
       if (it.action !== undefined && !linkOk(it.action)) problems.push(`${at}: action.to names no screen`);
       if (isObj(it.actions)) for (const [slot, a] of Object.entries(it.actions)) if (!linkOk(a)) problems.push(`${at}: actions.${slot}.to names no screen`);
