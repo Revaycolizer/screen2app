@@ -33,7 +33,7 @@ What the generator does not do today. Each line holds for the current code.
 
 - Absolute placement as drawn in Canvas. Text at 200% size does not reflow and can overflow its box.
 - Three kinds have no component and render as a labelled `Unsupported` box with the part's size:
-  `splitButton`, `fabMenu`, `carousel`. The other 34 kinds
+  `splitButton`, `fabMenu`, `carousel`. The other 35 kinds
   of `src/core/kinds.ts` are drawn (`oneSupportedKinds()` lists them).
 - Parts are checked roughly: the kind name, a string label, unique ids and links to real screens
   (`back` or a screen id) are validated. Sizes, variants, icon names and colours are not.
@@ -80,3 +80,4 @@ and write that hash and `  one-install.sh` (two spaces, the file name the check 
 - A `pattern` in `x-validate` must be linear: no nested or overlapping quantifiers such as `(a+)+` or
   `(a|a)*`. The generator's nested-quantifier check is a heuristic: it catches the common shapes, not
   every pattern that backtracks badly. Write patterns you can read as one pass over the text.
+- An accordion opens in place. On a screen laid out by position (not by containers) an open section is drawn over the parts below it, so give it room or build the screen from containers, where the parts below move down.

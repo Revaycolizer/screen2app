@@ -10,7 +10,7 @@ const NAME = /^[a-z0-9_]{1,64}$/;
 /** every icon ligature the generated app can show, sorted and unique */
 export function iconNames(model: Model): string[] {
   const parts: Part[] = model.screens.flatMap((s) => s.nodes.flatMap((n) => (n.type === "group" ? n.parts : n.list.rows)));
-  const own = [...(parts.some((p) => p.kind === "datePicker") ? ["calendar_today"] : []), ...(parts.some((p) => p.kind === "timePicker") ? ["schedule"] : [])];
+  const own = [...(parts.some((p) => p.kind === "datePicker") ? ["calendar_today"] : []), ...(parts.some((p) => p.kind === "timePicker") ? ["schedule"] : []), ...(parts.some((p) => p.kind === "accordion") ? ["expand_more"] : [])];
   const all = [...RUNTIME_ICONS, ...own, ...model.lists.flatMap((l) => l.rows), ...parts].flatMap((p) =>
     typeof p === "string" ? [p] : [p.icon, p.icon2, ...p.tabs.map((t) => t.icon)]);
   return [...new Set(all.filter((n): n is string => !!n && NAME.test(n)))].sort();

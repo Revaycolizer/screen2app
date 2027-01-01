@@ -1,6 +1,6 @@
 // Which implementation draws a part: our kit (the default) or One's own controls, skinned from the theme.
 /** the kinds One's `one/ui` has a matching control for, and that we emit a skinned version of */
-export const ONE_KINDS: readonly string[] = ["switch", "checkbox", "radio", "slider", "button", "textField", "toolbar"];
+export const ONE_KINDS: readonly string[] = ["switch", "checkbox", "radio", "slider", "button", "textField", "toolbar", "accordion"];
 export const SOURCES = ["kit", "one"] as const;
 
 /** what is wrong with a part's `source`, or null; `item` is the raw design item */

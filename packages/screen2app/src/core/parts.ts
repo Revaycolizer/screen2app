@@ -18,7 +18,7 @@ function tabsOf(v: unknown): Tab[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter((t): t is Record<string, unknown> => typeof t === "object" && t !== null)
-    .map((t) => ({ label: typeof t.label === "string" ? t.label : "", icon: str(t.icon) }));
+    .map((t) => ({ label: typeof t.label === "string" ? t.label : "", icon: str(t.icon), ...(typeof t.text === "string" && t.text ? { text: t.text } : {}) }));
 }
 
 export function partOf(it: Record<string, unknown>, routes: Routes): Part {

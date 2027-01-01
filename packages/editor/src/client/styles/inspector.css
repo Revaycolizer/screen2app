@@ -28,3 +28,6 @@ button.wide { width: 100%; margin-top: 8px; }
 .entry .ib:disabled { opacity: 0.35; cursor: default; }
 .add-entry { display: flex; align-items: center; gap: 6px; height: 28px; margin-top: 4px; padding: 0 10px; border: none; border-radius: 6px; background: var(--field); cursor: pointer; }
 .add-entry:hover { background: var(--hover); }
+
+.entry.body { flex-wrap: wrap; }
+.entry.body .entry-text { flex: 1 0 100%; resize: vertical; min-height: 44px; padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; background: var(--field); font: inherit; color: var(--text); }

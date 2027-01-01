@@ -9,7 +9,7 @@ const BAR = 64;
 /** kinds that span the screen by default: in a Large layout they are given the room beside the rail */
 export const WIDE = new Set(["topAppBar", "bottomNav", "tabs"]);
 /** kinds that are a column wide by default (380 on a phone): in a Large layout they get the column width */
-const STRETCH = new Set(["listItem", "card", "searchBar", "textField", "select", "datePicker", "timePicker", "slider", "divider", "linearProgress"]);
+const STRETCH = new Set(["listItem", "card", "searchBar", "textField", "select", "datePicker", "timePicker", "accordion", "slider", "divider", "linearProgress"]);
 
 const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
 

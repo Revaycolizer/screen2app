@@ -1,5 +1,6 @@
 // Every component the generator can name in a screen file, by file name: the editor draws with the app's own UI kit.
 import type { ComponentType } from "react";
+import { Accordion } from "../../../screen2app/src/targets/one/runtime/ui/Accordion.tsx";
 import { Badge } from "../../../screen2app/src/targets/one/runtime/ui/Badge.tsx";
 import { BottomNav } from "../../../screen2app/src/targets/one/runtime/ui/BottomNav.tsx";
 import { Box } from "../../../screen2app/src/targets/one/runtime/ui/Box.tsx";
@@ -37,7 +38,7 @@ import { Unsupported } from "../../../screen2app/src/targets/one/runtime/ui/Unsu
 // ValidField needs a validated-form scope the editor does not run; it is drawn as the TextField it wraps.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const REGISTRY: Record<string, ComponentType<any>> = {
-  Badge, BottomNav, Box, Button, Card, Checkbox, Chip, CircularProgress, DateField, Dialog, Divider, ExtendedFab, Fab, IconButton, Image,
+  Accordion, Badge, BottomNav, Box, Button, Card, Checkbox, Chip, CircularProgress, DateField, Dialog, Divider, ExtendedFab, Fab, IconButton, Image,
   LinearProgress, ListItem, LoadingIndicator, MapArt, NavRail, Placeholder, Radio, SearchBar, Select, Slider, Snackbar, Switch, Tabs, Text,
   TextField, Toolbar, TopAppBar, Unsupported, ValidField: TextField,
 };

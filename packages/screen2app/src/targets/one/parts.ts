@@ -34,6 +34,7 @@ export const SUPPORTED: Record<string, (p: Part, c: Ctx) => Emit> = {
   select: (p) => ({ component: "Select", file: "Select", props: [["label", p.label], ["options", p.tabs.map((t) => t.label)], ["selected", p.selected], ["supporting", p.supporting], ["variant", p.variant === "filled" ? "filled" : "outlined"]] }),
   datePicker: (p) => ({ component: "DateField", file: "DateField", props: [["label", p.label], ["supporting", p.supporting], ["variant", p.variant], ["type", "date"]] }),
   timePicker: (p) => ({ component: "DateField", file: "DateField", props: [["label", p.label], ["supporting", p.supporting], ["variant", p.variant], ["type", "time"]] }),
+  accordion: (p) => ({ component: "Accordion", file: "Accordion", props: [["sections", p.tabs.map((t) => ({ title: t.label, text: t.text ?? "" }))], ["open", p.selected]] }),
   switch: (p) => ({ component: "Switch", file: "Switch", props: [["label", p.label], ["checked", p.checked], ["width", p.size]] }),
   checkbox: (p) => ({ component: "Checkbox", file: "Checkbox", props: [["label", p.label], ["checked", p.checked]] }),
   radio: (p, c) => ({ component: "Radio", file: "Radio", props: [["label", p.label], ["checked", p.checked], ["group", `${c.screenId}-radio`]] }),

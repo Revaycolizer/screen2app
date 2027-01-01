@@ -6,7 +6,7 @@ export const KINDS = [
   "topAppBar", "bottomNav", "navRail", "toolbar", "tabs", "searchBar", "card", "listItem", "box",
   "bottomSheet", "dialog", "snackbar", "textField", "select", "switch", "checkbox", "radio",
   "slider", "text", "image", "camera", "map", "divider", "badge", "loadingIndicator",
-  "linearProgress", "circularProgress", "carousel", "datePicker", "timePicker",
+  "linearProgress", "circularProgress", "carousel", "datePicker", "timePicker", "accordion",
 ] as const;
 
 export type Kind = (typeof KINDS)[number];
@@ -31,6 +31,7 @@ export function defaultSize(p: Sized): { w: number; h: number } {
     case "navRail": return { w: 96, h: h ?? 800 };
     case "tabs": return { w: w ?? 412, h: 48 };
     case "searchBar": case "textField": case "select": case "datePicker": case "timePicker": return { w: w ?? 380, h: 56 };
+    case "accordion": return { w: w ?? 380, h: h ?? 56 * Math.max(1, p.tabs?.length ?? 0) }; // closed: one 56dp row per section
     case "button": case "extendedFab": case "splitButton": return { w: w ?? textWidth(p, 24), h: 56 };
     case "iconButton": return { w: 48, h: 48 };
     case "fab": return { w: w ?? 56, h: w ?? 56 };

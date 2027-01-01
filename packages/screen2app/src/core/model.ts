@@ -10,7 +10,7 @@ export type Link = {
   transition: string;
 };
 
-export type Tab = { label: string; icon: string | null };
+export type Tab = { label: string; icon: string | null; /** an accordion section's body */ text?: string };
 
 export type Part = {
   id: string;

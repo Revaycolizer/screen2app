@@ -24,7 +24,7 @@ const KEYS: Record<string, string[]> = {
   iconButton: ["icon", "variant"], fab: ["label", "icon", "variant", "size"], extendedFab: ["label", "icon", "variant"],
   chip: ["label", "icon", "variant", "checked"], card: ["label", "supporting", "icon", "variant"],
   textField: ["label", "supporting", "icon", "variant"], select: ["label", "supporting", "variant", "selected"],
-  datePicker: ["label", "supporting", "variant"], timePicker: ["label", "supporting", "variant"],
+  accordion: ["selected"], datePicker: ["label", "supporting", "variant"], timePicker: ["label", "supporting", "variant"],
   switch: ["label", "checked", "size"], checkbox: ["label", "checked"], radio: ["label", "checked"], slider: ["label", "value"],
   text: ["label", "size", "bold"], dialog: ["label", "supporting", "icon", "size"], snackbar: ["label"], searchBar: ["label"],
 };

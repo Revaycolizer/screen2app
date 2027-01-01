@@ -24,6 +24,7 @@ export const KIND_ICONS: Record<string, string> = {
   searchBar: "M5 7h14a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2zM9.5 14a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM11.5 13l2 2",
   datePicker: "M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4",
   timePicker: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
+  accordion: "M4 6h16M4 12h16M4 18h16M17 9l-2-2-2 2",
   select: "M5 7h14a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2zM14.5 11l2 2 2-2",
   slider: "M4 12h16M12 15a3 3 0 100-6 3 3 0 000 6z",
   snackbar: "M4 14h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2a1 1 0 011-1zM7 16h6",

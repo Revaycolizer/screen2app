@@ -57,6 +57,7 @@ export const oneTarget: Target = {
     // runtime files for features a design does not use are left out, so such a design is generated as before
     if (!model.screens.some((s) => s.large)) files.delete("ui/Responsive.tsx");
     if (!model.kinds.includes("navRail")) files.delete("ui/NavRail.tsx");
+    if (!model.kinds.includes("accordion")) files.delete("ui/Accordion.tsx");
     const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
     for (const k of oneKinds) if (!uses((p) => p.source === "one" && p.kind === k)) files.delete(oneFile(k));
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");

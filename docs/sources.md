@@ -21,6 +21,7 @@ The One version looks the same as the kit's: each one was compared with the kit'
 | `button` | `Button` (submit, toggle and double-press behave as in the kit) |
 | `textField` | `Input` (not a field with `x-validate`: those use the kit) |
 | `toolbar` | `Toolbar` (arrow keys move between its buttons) |
+| `accordion` | `Accordion` (arrow keys move between the sections; one section open at a time) |
 
 ## Kinds with no One version
 
