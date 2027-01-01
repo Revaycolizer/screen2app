@@ -5,6 +5,8 @@ import { FlowActions } from "./FlowActions.tsx";
 import { FlowFields } from "./FlowFields.tsx";
 import { BoxInfo } from "./BoxInfo.tsx";
 import { GroupInfo } from "./GroupInfo.tsx";
+import { PartItems } from "./PartItems.tsx";
+import { PartLinks } from "./PartLinks.tsx";
 import type { Design } from "../ops/types.ts";
 import { Prop, Seg, Switch } from "./Controls.tsx";
 import { coerce, fieldsFor, VARIANTS, type Field } from "./fields.ts";
@@ -39,6 +41,8 @@ export function Inspector({ design, selected, screenId, act, onRemoveScreen, lc 
           ? <Seg key={f.key} value={String(item[f.key] ?? "filled")} options={VARIANTS} onChange={put(f)} />
           : <Prop key={f.key} label={f.label}><Switch on={item[f.key] === true} label={f.label} onChange={put(f)} /></Prop>)}
       </div>}
+      <PartItems item={item} act={act} />
+      <PartLinks design={design} item={item} act={act} />
       {placed ? <><FlowFields key={item.id} id={item.id} node={placed.node} act={act} /><FlowActions id={item.id} node={placed.node} top={false} act={act} /></> : (
       <div className="insp-sec"><h3>Position</h3>
         <div className="pair">
