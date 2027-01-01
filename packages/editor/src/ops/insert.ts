@@ -1,4 +1,5 @@
 import { clone, uniqueId } from "./find.ts";
+import { startOf } from "./items.ts";
 import { WIDE } from "./adapt.ts";
 import { isLargeFrame, LARGE } from "./layouts.ts";
 import type { Design, Item } from "./types.ts";
@@ -7,7 +8,7 @@ const WORDS: Record<string, string> = { fab: "Add", topAppBar: "Title", text: "T
 
 /** the fields the schema requires on every node, with neutral defaults */
 export function newItem(d: Design, kind: string): Item {
-  return { id: uniqueId(d, kind.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())), kind, label: WORDS[kind] ?? kind, icon: null, variant: "filled" };
+  return { id: uniqueId(d, kind.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())), kind, label: WORDS[kind] ?? kind, icon: null, variant: "filled", ...startOf(kind) };
 }
 
 /** add a node at the end of a group; with no group, start a new one on the frame (inset 16 dp, 100 dp down) */

@@ -21,7 +21,20 @@ export function deleteItem(d: Design, id: string): Design {
   if (!f) throw new Error(`no item "${id}"`);
   f.group.items.splice(f.index, 1);
   next.groups = next.groups.filter((g) => g.items.length > 0);
-  return next;
+  return unlinkOpens(next, id);
+}
+
+/** links that opened a removed part would lead nowhere, so they go with it */
+function unlinkOpens(d: Design, id: string): Design {
+  const opens = (l: unknown) => typeof l === "object" && l !== null && (l as { open?: unknown }).open === id;
+  for (const i of d.groups.flatMap((g) => g.items)) {
+    if (opens(i.action)) delete i.action;
+    const a = i.actions as Record<string, unknown> | undefined;
+    if (!a) continue;
+    for (const k of Object.keys(a)) if (opens(a[k])) delete a[k];
+    if (!Object.keys(a).length) delete i.actions;
+  }
+  return d;
 }
 
 /** copy an item right after the original, with a fresh id */

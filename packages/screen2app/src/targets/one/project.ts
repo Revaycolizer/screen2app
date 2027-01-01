@@ -29,7 +29,7 @@ export function emitProject(model: Model, o: GenerateOptions, tuning: ClientTuni
     const file = s.route === "/" ? "routes/index.tsx" : `routes${s.route}.tsx`;
     f.set(file, `${header(`route ${s.route} -> screen ${lit(s.id)}`, model.title)}\nexport { default } from "../screens/${s.ident}.tsx";`);
   }
-  f.set("nav.ts", navSource(model.title));
+  f.set("nav.ts", navSource(model.title, !!model.overlays?.length));
   const vnet = isValidated(model);
   f.set("net.ts", vnet ? validatedNet(model, tuning) : [
     header("the app's single network client (resilience/client.ts) and its breaker state", model.title),

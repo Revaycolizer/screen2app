@@ -16,6 +16,7 @@ const ITEM: Record<string, Record<string, unknown>> = {
   button: { label: "Save" },
   textField: { label: "Name" },
   toolbar: { label: "", tabs: [{ label: "Add", icon: "add" }], variant: "filled" },
+  accordion: { label: "", tabs: [{ label: "Shipping", icon: null, text: "Two days." }], selected: 0 },
 };
 const design = (kind: string, source?: string, extra: Record<string, unknown> = {}) => {
   const d = pantry();

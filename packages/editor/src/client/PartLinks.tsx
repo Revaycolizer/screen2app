@@ -1,4 +1,4 @@
-import { linkAt, slotsOf, targets, TRANSITIONS } from "../ops/links.ts";
+import { linkAt, openables, OPEN, slotsOf, targets, TRANSITIONS } from "../ops/links.ts";
 import type { Item } from "../ops/types.ts";
 import type { Design } from "../ops/types.ts";
 import { Prop, Seg } from "./Controls.tsx";
@@ -9,6 +9,7 @@ export function PartLinks({ design, item, act }: { design: Design; item: Item; a
   const slots = slotsOf(item);
   if (slots.length === 0) return null;
   const to = targets(design);
+  const opens = item.kind === "dialog" ? [] : openables(design).filter((o) => o.id !== OPEN + item.id);
   return (
     <div className="insp-sec"><h3>Goes to</h3>
       {slots.map((s) => {
@@ -20,9 +21,10 @@ export function PartLinks({ design, item, act }: { design: Design; item: Item; a
               <select aria-label={`${s.label} goes to`} value={link?.to ?? ""} onChange={(e) => act.setLink(item.id, s.key, e.target.value ? { to: e.target.value, transition: link?.transition ?? dflt } : null)}>
                 <option value="">Nothing</option>
                 {to.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                {opens.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             </Prop>
-            {link && <Prop label="Opens with"><Seg value={link.transition} options={TRANSITIONS} onChange={(t) => act.setLink(item.id, s.key, { to: link.to, transition: t })} /></Prop>}
+            {link && !link.to.startsWith(OPEN) && <Prop label="Opens with"><Seg value={link.transition} options={TRANSITIONS} onChange={(t) => act.setLink(item.id, s.key, { to: link.to, transition: t })} /></Prop>}
           </div>
         );
       })}

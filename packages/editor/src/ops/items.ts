@@ -1,16 +1,28 @@
-// A part's own list of items: the destinations of a navigation bar, the tabs of a tab row, the icons of a toolbar, the options of a select.
+// A part's own list of items: the destinations of a navigation bar, the tabs of a tab row, the icons of a toolbar,
+// the options of a select, the sections of an accordion.
 import { clone, locate } from "./find.ts";
 import type { Design, Item } from "./types.ts";
 
-export type Entry = { label: string; icon: string | null };
+export type Entry = { label: string; icon: string | null; text?: string };
+type Kind = { icons: boolean; body: boolean; min: number; noun: string; one: string; start: Entry[] };
 
-/** the kinds that hold a list, with whether each entry has an icon, and the fewest entries it may keep */
-export const LISTED: Record<string, { icons: boolean; min: number; noun: string }> = {
-  bottomNav: { icons: true, min: 1, noun: "Destinations" }, navRail: { icons: true, min: 1, noun: "Destinations" },
-  tabs: { icons: false, min: 1, noun: "Tabs" }, toolbar: { icons: true, min: 1, noun: "Actions" }, select: { icons: false, min: 1, noun: "Options" },
+const nav = (noun: string): Kind => ({ icons: true, body: false, min: 1, noun, one: "Item", start: [{ label: "Home", icon: "home" }, { label: "Search", icon: "search" }, { label: "Profile", icon: "person" }] });
+
+/** the kinds that hold a list: whether each entry has an icon or a body, the fewest entries it may keep, and what a new one starts with */
+export const LISTED: Record<string, Kind> = {
+  bottomNav: nav("Destinations"), navRail: nav("Destinations"),
+  toolbar: { ...nav("Actions"), start: [{ label: "Add", icon: "add" }, { label: "Share", icon: "share" }, { label: "More", icon: "more_vert" }] },
+  tabs: { icons: false, body: false, min: 1, noun: "Tabs", one: "Tab", start: [{ label: "One", icon: null }, { label: "Two", icon: null }, { label: "Three", icon: null }] },
+  select: { icons: false, body: false, min: 1, noun: "Options", one: "Option", start: [{ label: "Option 1", icon: null }, { label: "Option 2", icon: null }, { label: "Option 3", icon: null }] },
+  menu: { ...nav("Entries"), one: "Entry", start: [{ label: "Edit", icon: "edit" }, { label: "Share", icon: "share" }, { label: "Delete", icon: "delete" }] },
+  sheet: { ...nav("Actions"), start: [{ label: "Share", icon: "share" }, { label: "Copy link", icon: "link" }, { label: "Delete", icon: "delete" }] },
+  accordion: { icons: false, body: true, min: 1, noun: "Sections", one: "Section", start: [1, 2, 3].map((n) => ({ label: `Section ${n}`, icon: null, text: "Details go here." })) },
 };
 
-export const entriesOf = (item: Item): Entry[] => ((item.tabs as Entry[] | undefined) ?? []).map((t) => ({ label: t.label ?? "", icon: t.icon ?? null }));
+export const entriesOf = (item: Item): Entry[] => ((item.tabs as Entry[] | undefined) ?? []).map((t) => ({ label: t.label ?? "", icon: t.icon ?? null, ...(typeof t.text === "string" ? { text: t.text } : {}) }));
+
+/** the list and selection a new part of this kind starts with (nothing for a kind with no list) */
+export const startOf = (kind: string): Partial<Item> => (LISTED[kind] ? { tabs: clone(LISTED[kind].start), ...(kind === "accordion" || kind === "menu" || kind === "sheet" ? {} : { selected: 0 }) } : {});
 
 function edit(d: Design, id: string, fn: (item: Item, list: Entry[]) => Entry[]): Design {
   const next = clone(d);
@@ -26,7 +38,7 @@ export const renameEntry = (d: Design, id: string, i: number, patch: Partial<Ent
   edit(d, id, (_, l) => { if (!l[i]) throw new Error(`no entry ${i}`); l[i] = { ...l[i], ...patch }; return l; });
 
 export const addEntry = (d: Design, id: string): Design =>
-  edit(d, id, (item, l) => { const icons = LISTED[item.kind].icons; return [...l, { label: `${icons ? "Item" : "Option"} ${l.length + 1}`, icon: icons ? "star" : null }]; });
+  edit(d, id, (item, l) => { const k = LISTED[item.kind]; return [...l, { label: `${k.one} ${l.length + 1}`, icon: k.icons ? "star" : null, ...(k.body ? { text: "Details go here." } : {}) }]; });
 
 /** removing entry `i` also removes its link and shifts the links of the entries after it */
 export function removeEntry(d: Design, id: string, i: number): Design {

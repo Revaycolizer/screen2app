@@ -46,6 +46,10 @@ export function parseDesign(input: unknown): Model {
     const rel = { ...box, x: box.x - f.x, y: box.y - f.y };
     nodesByFrame.get(f.id)!.push({ type: "group", id: g.id, axis: g.axis === "y" ? "y" : "x", box: rel, parts });
   }
+  const opened = new Set<string>();
+  const allParts = [...held.values()].flatMap((h) => h.parts);
+  for (const p of allParts) for (const l of [p.action, ...Object.values(p.actions)]) if (l?.open) opened.add(l.open);
+  for (const p of allParts) if (opened.has(p.id)) p.overlay = true;
   const lists: Model["lists"] = [];
   const largeLists: Model["lists"] = []; // after every Phone list: generated tests use the first list
   const layoutOf = (f: Frame, screenId: string, into: Model["lists"]): Layout => {
@@ -82,5 +86,5 @@ export function parseDesign(input: unknown): Model {
     };
   });
   lists.push(...largeLists);
-  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), kinds: [...kinds].sort() };
+  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), kinds: [...kinds].sort() };
 }

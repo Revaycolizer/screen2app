@@ -2,6 +2,7 @@
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
 import { isKind } from "./kinds.ts";
+import { OPENABLE } from "./overlays.ts";
 import { sourceProblem } from "./source.ts";
 import { flowProblems } from "./validate-flow.ts";
 import { isLarge, layoutProblems } from "./validate-layouts.ts";
@@ -53,7 +54,9 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
     if (!isLarge(f)) frameIds.add(String(f.id)); // a Large layout is not a screen: nothing can link to it
   });
   problems.push(...layoutProblems(doc.frames as unknown[]));
-  const linkOk = (a: unknown) => isObj(a) && typeof a.to === "string" && (a.to === "back" || frameIds.has(a.to));
+  const openable = new Set<string>();
+  for (const g of Array.isArray(doc.groups) ? doc.groups : []) for (const it of isObj(g) && Array.isArray(g.items) ? g.items : []) if (isObj(it) && typeof it.id === "string" && OPENABLE.includes(String(it.kind))) openable.add(it.id);
+  const linkOk = (a: unknown) => isObj(a) && (typeof a.open === "string" ? openable.has(a.open) : typeof a.to === "string" && (a.to === "back" || frameIds.has(a.to)));
   (doc.groups as unknown[]).forEach((g, gi) => {
     if (!isObj(g) || !isNum(g.x) || !isNum(g.y) || !Array.isArray(g.items) || g.items.length === 0) return problems.push(`groups[${gi}]: needs x, y and items`);
     unique(g.id, `groups[${gi}]`);
@@ -65,8 +68,8 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       const sp = sourceProblem(it.kind, it.source, it);
       if (sp) problems.push(`${at}: ${sp}`);
       if (typeof it.label !== "string") problems.push(`${at}: label must be a string`);
-      if (it.action !== undefined && !linkOk(it.action)) problems.push(`${at}: action.to names no screen`);
-      if (isObj(it.actions)) for (const [slot, a] of Object.entries(it.actions)) if (!linkOk(a)) problems.push(`${at}: actions.${slot}.to names no screen`);
+      if (it.action !== undefined && !linkOk(it.action)) problems.push(`${at}: action names no screen or openable part`);
+      if (isObj(it.actions)) for (const [slot, a] of Object.entries(it.actions)) if (!linkOk(a)) problems.push(`${at}: actions.${slot} names no screen or openable part`);
     });
   });
   problems.push(...flowProblems(doc as Parameters<typeof flowProblems>[0]));

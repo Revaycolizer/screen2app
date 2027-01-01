@@ -25,5 +25,6 @@ declare module "one/ui" {
   export const Slider: { Root: Fn; Control: Fn; Track: Fn; Thumb: Fn };
   export const Button: Fn;
   export const Input: Fn;
+  export const Accordion: { Root: Fn; Item: Fn; Header: Fn; Trigger: Fn; Panel: Fn };
   export const Toolbar: { Root: Fn; Button: Fn };
 }
