@@ -13,6 +13,7 @@ import { isValidated } from "../netvalid.ts";
 import { nativeForms } from "./forms.ts";
 import { bundledIconFont, DEFAULT_ICON_FAMILY, iconFontCss } from "./iconfont.ts";
 import { iconSwitch } from "./iconSwitch.ts";
+import { desktopSource, hasCommands, hostSource } from "./desktop.ts";
 
 /** new and replaced files; `files` already holds the web tree (the old ui/Icon.tsx is kept as ui/IconWeb.tsx) */
 export function emitNative(model: Model, native: ResolvedNative, tuning: ClientTuning, _o: GenerateOptions, files: Map<string, string>): Map<string, string> {
@@ -28,5 +29,7 @@ export function emitNative(model: Model, native: ResolvedNative, tuning: ClientT
   out.set("native/anchors.ts", anchorSource(model));
   out.set("native/fieldorder.ts", fieldOrderSource(model));
   out.set("routes/_layout.native.tsx", layoutSource(model));
+  out.set("routes/_desktop.ts", desktopSource(model));
+  if (hasCommands(model)) out.set("native/commands.tsx", hostSource(model));
   return out;
 }

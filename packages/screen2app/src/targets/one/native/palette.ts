@@ -1,5 +1,6 @@
 // native/palette.ts and routes/_layout.native.tsx. Android.Icon takes a colour value, not a var(),
 // so the app gets the theme's roles as plain #rrggbb tables.
+import { hasCommands } from "./desktop.ts";
 import type { Model } from "../../../core/model.ts";
 import { ROLES } from "../../../theme/scheme.ts";
 import { header, lit } from "../jsx.ts";
@@ -22,6 +23,6 @@ export function paletteSource(model: Model): string {
 /** custom properties and light-dark() work on Android, so the web theme file is loaded as it is */
 export const layoutSource = (model: Model): string => [
   header("native layout: the theme", model.title),
-  `import { Slot } from "one";`, `import "../theme/theme.css";`, `import "../theme/icon-font.css";`, "",
-  "export default function Layout() {", "  return <Slot />;", "}",
+  `import { Slot } from "one";`, ...(hasCommands(model) ? [`import { DesktopCommands } from "../native/commands.tsx";`] : []), `import "../theme/theme.css";`, `import "../theme/icon-font.css";`, "",
+  "export default function Layout() {", hasCommands(model) ? "  return <><DesktopCommands /><Slot /></>;" : "  return <Slot />;", "}",
 ].join("\n");
