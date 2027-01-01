@@ -3,7 +3,7 @@ import { WIDE } from "./adapt.ts";
 import { isLargeFrame, LARGE } from "./layouts.ts";
 import type { Design, Item } from "./types.ts";
 
-const WORDS: Record<string, string> = { fab: "Add", topAppBar: "Title", text: "Text", button: "Button", textField: "Label" };
+const WORDS: Record<string, string> = { fab: "Add", topAppBar: "Title", text: "Text", button: "Button", textField: "Label", datePicker: "Date", timePicker: "Time" };
 
 /** the fields the schema requires on every node, with neutral defaults */
 export function newItem(d: Design, kind: string): Item {

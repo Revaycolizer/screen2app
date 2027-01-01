@@ -30,7 +30,7 @@ export function defaultSize(p: Sized): { w: number; h: number } {
     case "bottomNav": return { w: w ?? 412, h: 104 };
     case "navRail": return { w: 96, h: h ?? 800 };
     case "tabs": return { w: w ?? 412, h: 48 };
-    case "searchBar": case "textField": case "select": return { w: w ?? 380, h: 56 };
+    case "searchBar": case "textField": case "select": case "datePicker": case "timePicker": return { w: w ?? 380, h: 56 };
     case "button": case "extendedFab": case "splitButton": return { w: w ?? textWidth(p, 24), h: 56 };
     case "iconButton": return { w: 48, h: 48 };
     case "fab": return { w: w ?? 56, h: w ?? 56 };
