@@ -10,7 +10,7 @@ export function Selection({ wrap, id, kind, label, tick, zoom, onDuplicate, onRe
   const [r, setR] = useState<Rect | null>(null);
   useLayoutEffect(() => {
     const root = wrap.current;
-    const el = id && root ? root.querySelector(`[data-part="${CSS.escape(id)}"], [data-box="${CSS.escape(id)}"], [data-group="${CSS.escape(id)}"]`) : null;
+    const el = id && root ? root.querySelector(`[data-part=${JSON.stringify(id)}], [data-box=${JSON.stringify(id)}], [data-group=${JSON.stringify(id)}]`) : null;
     if (!el || !root) return setR(null);
     const a = el.getBoundingClientRect();
     const b = root.getBoundingClientRect();

@@ -23,7 +23,8 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 const files = walk(root).filter((f) => !/(^|\/)(package-lock\.json|bun\.lock)$/.test(f));
 const rel = (f: string) => f.slice(root.length + 1);
-const hits = (re: RegExp, skipContent = /\.sha256$/) =>
+// the generated icon font is base64: a name can turn up in it by chance
+const hits = (re: RegExp, skipContent = /(\.sha256|icon-font\.css)$/) =>
   files.filter((f) => re.test(rel(f)) || (!skipContent.test(f) && re.test(readFileSync(f, "utf8"))));
 
 test("root manifest: workspaces, author, engines, one pin", () => {

@@ -1,4 +1,5 @@
 import { Draft } from "./Draft.tsx";
+import { Pick } from "./Pick.tsx";
 import { defaultSize, desktopOf } from "../ops/desktop.ts";
 import { screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
@@ -28,9 +29,7 @@ export function DesktopSection({ design, act }: { design: Design; act: Actions }
           <Draft label={`Command ${i + 1} label`} value={c.label} onCommit={(v) => act.setCommand(i, { label: v })} />
           <Draft label={`Command ${i + 1} shortcut`} className="entry-icon" value={c.shortcut} onCommit={(v) => act.setCommand(i, { shortcut: v })} />
           <button className="ib" aria-label={`Remove ${c.label}`} onClick={() => act.removeCommand(i)}><Icon name="trash" /></button>
-          <select aria-label={`Command ${i + 1} goes to`} value={c.to} onChange={(e) => act.setCommand(i, { to: e.target.value })}>
-            {screens.map((s) => <option key={s.id} value={s.id}>{s.name || s.id}</option>)}<option value="back">Back</option>
-          </select>
+          <Pick label={`Command ${i + 1} goes to`} value={c.to} onChange={(v) => act.setCommand(i, { to: v })} options={[...screens.map((s) => ({ value: s.id, label: s.name || s.id })), { value: "back", label: "Back" }]} />
         </div>
       ))}
       <button className="add-entry" onClick={act.addCommand}><Icon name="plus" />Add a command</button>
