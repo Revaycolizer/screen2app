@@ -17,11 +17,11 @@ import { design, history, layoutOf } from "./state.ts";
 import { addLargeFor, commandsFor, convertFor, dropScreen, pitchOf, removeLargeFor } from "./useCommands.ts";
 import { useAi } from "./useAi.ts";
 import { useEditor } from "./useEditor.ts";
+import { useFontLinks } from "./useFontLinks.ts";
 import { useHeld } from "./useHeld.ts";
 import { useUi } from "./useUi.ts";
 import { extent, fitZoom } from "./zoom.ts";
 
-const link = (href: string) => Object.assign(document.createElement("link"), { rel: "stylesheet", href });
 const none = () => {};
 
 export function App() {
@@ -46,11 +46,7 @@ export function App() {
   });
   useEffect(() => { if (shown?.model && !fitted.current) { fitted.current = true; fit(); } });
   useEffect(() => { if (fitted.current) fit(); }, [s?.size]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const urls = [s?.fonts.fontCss, s?.fonts.iconFontCss].filter((u): u is string => !!u);
-    const tags = urls.map((u) => document.head.appendChild(link(u)));
-    return () => tags.forEach((t) => t.remove());
-  }, [s?.fonts]);
+  useFontLinks(s?.fonts);
 
   if (error) return <div className="fatal"><h1>Cannot open the design</h1><pre>{error}</pre></div>;
   if (!s || !built) return <div className="fatal">Loading...</div>;

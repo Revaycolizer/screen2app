@@ -8,7 +8,8 @@ import { mkTmp } from "./helpers/tmp.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const json = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
-const SKIP = new Set(["node_modules", ".cache", "out", "scratch", ".git"]);
+// build output is not ours to police: One writes .one/ and dist/ next to an app (check-loc skips them too)
+const SKIP = new Set(["node_modules", ".cache", "out", "scratch", ".git", ".one", "dist"]);
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?)$/;
 
 function walk(dir: string, out: string[] = []): string[] {

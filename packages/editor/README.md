@@ -74,3 +74,5 @@ merge command's rules, and conflicts are named in the dialog and marked in the f
 - Move works on a group, so every part of that group moves together; resize and new groups are not drawn yet.
 - It binds 127.0.0.1 only and refuses other hosts and origins; it reads and writes only the design file and the export folder.
 - If an edit makes the design invalid, the last valid drawing stays and Problems lists why; Export is off until fixed.
+
+The same editor also runs as a One app (web and a Linux window): [docs/editor-one.md](../../docs/editor-one.md).
