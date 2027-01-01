@@ -5,6 +5,7 @@ import { componentOf, customName, declProblems, setProblems } from "./components
 import { desktopProblems } from "./desktop.ts";
 import { renderProblems } from "./render.ts";
 import { dataProblems } from "./data.ts";
+import { serverProblems } from "./server.ts";
 import { isKind } from "./kinds.ts";
 import { OPENABLE } from "./overlays.ts";
 import { sourceProblem } from "./source.ts";
@@ -26,6 +27,7 @@ export type DesignDoc = {
   desktop?: unknown;
   renderMode?: unknown;
   data?: unknown;
+  server?: unknown;
   frames: Record<string, unknown>[];
   groups: { id: string; x: number; y: number; axis: string; items: Record<string, unknown>[] }[];
 };
@@ -64,6 +66,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
   problems.push(...declProblems(doc.components));
   problems.push(...desktopProblems(doc.desktop, frameIds));
   problems.push(...dataProblems(doc.data));
+  problems.push(...serverProblems(doc.server));
   problems.push(...renderProblems(doc as Parameters<typeof renderProblems>[0]));
   problems.push(...layoutProblems(doc.frames as unknown[]));
   const openable = new Set<string>();

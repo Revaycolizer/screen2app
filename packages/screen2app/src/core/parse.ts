@@ -3,6 +3,7 @@
 import { desktopOf } from "./desktop.ts";
 import { isRenderMode } from "./render.ts";
 import { dataOf } from "./data.ts";
+import { serverOf } from "./server.ts";
 import { buildFlow, flowedGroups, leavesOf, type Held } from "./flow-build.ts";
 import { DEFAULT_BREAKPOINTS } from "./flow-model.ts";
 import { formOf, groupBox, noValidation } from "./group-box.ts";
@@ -89,5 +90,5 @@ export function parseDesign(input: unknown): Model {
     };
   });
   lists.push(...largeLists);
-  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(isRenderMode(doc.renderMode) ? { renderMode: doc.renderMode } : {}), ...(dataOf(doc.data) ? { data: dataOf(doc.data)! } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
+  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(isRenderMode(doc.renderMode) ? { renderMode: doc.renderMode } : {}), ...(dataOf(doc.data) ? { data: dataOf(doc.data)! } : {}), ...(serverOf(doc.server) ? { server: serverOf(doc.server)! } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
 }

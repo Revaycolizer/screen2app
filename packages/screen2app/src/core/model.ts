@@ -1,4 +1,5 @@
 // The neutral model: what a design means, with no framework in it. Targets read only this.
+import type { DesignBlocks } from "./blocks.ts";
 import type { ScreenFlow } from "./flow-model.ts";
 import type { ThemeModel } from "./theme-model.ts";
 
@@ -86,15 +87,12 @@ export type Screen = Layout & {
 
 export type { ThemeModel } from "./theme-model.ts";
 
-export type Model = {
+export type Model = DesignBlocks & {
   title: string;
   brief: string;
   screens: Screen[];
   lists: ListSource[];
   theme: ThemeModel;
-  overlays?: string[]; // ids of the parts a press opens, sorted (absent when nothing is opened)
-  renderMode?: import("./render.ts").RenderMode; // web render mode of screens that set none; absent = ssg
-  data?: import("./data.ts").DataBlock; // tables in a database; absent when none
-  desktop?: import("./desktop.ts").Desktop; // window title, size, menu commands
+  overlays?: string[]; // ids of the parts a press opens, sorted; absent when none
   kinds: string[]; // every kind the design uses, sorted
 };
