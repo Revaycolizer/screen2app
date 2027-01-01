@@ -29,6 +29,7 @@ table, or a value flag with no value, exits 1 with `unknown flag` / `needs a val
 | `--install-timeout` | seconds | 120 | per install attempt (>= 1 is enforced only when an install runs) |
 | `--fetch-timeout` | seconds >= 1 | 15 | for the generic fetch step of `packages/resilience`; the generator has no fetch of its own |
 | `--native` | `android` | none | also emits the app name and Android id into `one.config.ts`, the native layout and the native data files; web output is unchanged when absent |
+| `--icon-font-file` | .ttf/.otf/.woff/.woff2 | none | embeds the icon font in the theme so Linux draws icons (up to 6 MB); needs `--native` and `--icon-font-family` |
 | `--app-name` | text | the design title | name of the Android app; needs `--native` |
 | `--android-id` | package id | `dev.screen2app.<slug>` | Java-style package (`<slug>` as in [android.md](android.md)): at least two segments, each starts with a letter, no Java keyword; needs `--native` |
 | `--data-url` | `http(s)` URL | none | base URL (no credentials, query or fragment) the app calls; none means bundled sample rows; needs `--native` |

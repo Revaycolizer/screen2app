@@ -1,14 +1,15 @@
 // What the native flag adds to the generated app: the resolved names and the one.config.ts text.
 import { header, lit } from "../jsx.ts";
 import { defaultAndroidId, validateAndroidId, validateAppName, titleHasSlug } from "./ids.ts";
+import type { IconFont } from "./iconfont.ts";
 import { checkDataUrl } from "./url.ts";
 
-export type ResolvedNative = { appName: string; androidId: string; dataUrl: string | null };
+export type ResolvedNative = { appName: string; androidId: string; dataUrl: string | null; iconFont: IconFont | null };
 
 /** options.extra.native -> checked names; undefined when the flag is off; throws Error on a bad value */
 export function resolveNative(title: string, raw: unknown): ResolvedNative | undefined {
   if (raw === undefined || raw === null) return undefined;
-  const r = raw as { platform?: unknown; appName?: string; androidId?: string; dataUrl?: unknown };
+  const r = raw as { platform?: unknown; appName?: string; androidId?: string; dataUrl?: unknown; iconFont?: IconFont };
   if (r.platform !== "android") throw new Error(`--native must be android, not ${String(r.platform)}`);
   const appName = (r.appName ?? title).trim();
   const badName = validateAppName(appName);
@@ -23,7 +24,7 @@ export function resolveNative(title: string, raw: unknown): ResolvedNative | und
     if ("error" in c) throw new Error(c.error);
     dataUrl = c.url;
   }
-  return { appName, androidId, dataUrl };
+  return { appName, androidId, dataUrl, iconFont: r.iconFont ?? null };
 }
 
 export function oneConfig(title: string, n?: ResolvedNative): string {
