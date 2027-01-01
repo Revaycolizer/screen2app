@@ -21,12 +21,16 @@ export function TopBar({ file, dirty, note, undo, redo, zoom, problems, mode, ac
       <button className="cmdbtn" onClick={onCommand} title="Command bar (Ctrl K)"><Icon name="command" />Commands<kbd>Ctrl K</kbd></button>
       <button className="ib" onClick={act.undo} disabled={!undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo" /></button>
       <button className="ib" onClick={act.redo} disabled={!redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon name="redo" /></button>
-      <span className="sep" />
-      <span className="zoom">
-        <button className="ib" onClick={() => act.zoom(zoom - 0.1)} aria-label="Zoom out" title="Zoom out (Ctrl+-)"><Icon name="minus" /></button>
-        <span>{Math.round(zoom * 100)}%</span>
-        <button className="ib" onClick={() => act.zoom(zoom + 0.1)} aria-label="Zoom in" title="Zoom in (Ctrl+=)"><Icon name="plus" /></button>
-      </span>
+      {mode === "design" && (
+        <>
+          <span className="sep" />
+          <span className="zoom">
+            <button className="ib" onClick={() => act.zoom(zoom - 0.1)} aria-label="Zoom out" title="Zoom out (Ctrl+-)"><Icon name="minus" /></button>
+            <span>{Math.round(zoom * 100)}%</span>
+            <button className="ib" onClick={() => act.zoom(zoom + 0.1)} aria-label="Zoom in" title="Zoom in (Ctrl+=)"><Icon name="plus" /></button>
+          </span>
+        </>
+      )}
       <button className={problems ? "state bad" : "state"} onClick={onProblems}><i className={problems ? "dot bad" : "dot"} />{problems ? `${problems} problem${problems > 1 ? "s" : ""}` : "No problems"}</button>
       <button onClick={act.save} disabled={!dirty} title="Save (Ctrl+S)"><Icon name="save" />Save</button>
       <button className="primary" onClick={onExport} disabled={problems > 0} title={problems ? "Fix the problems first" : "Export the One app"}><Icon name="export" />Export</button>
