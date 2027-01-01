@@ -1,4 +1,5 @@
 // The One (onestack.dev, v3) target: everything One-specific lives under this folder.
+import type { Part } from "../../core/model.ts";
 import { partsOf } from "./flowtest.ts";
 import type { Model } from "../../core/model.ts";
 import type { FileMap, GenerateOptions, Target } from "../../core/target.ts";
@@ -55,7 +56,10 @@ export const oneTarget: Target = {
     // runtime files for features a design does not use are left out, so such a design is generated as before
     if (!model.screens.some((s) => s.large)) files.delete("ui/Responsive.tsx");
     if (!model.kinds.includes("navRail")) files.delete("ui/NavRail.tsx");
-    if (!model.screens.some((x) => partsOf(x).some((p) => p.source === "one"))) files.delete("ui/OneSwitch.tsx");
+    const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
+    if (!uses((p) => p.source === "one" && p.kind === "switch")) files.delete("ui/OneSwitch.tsx");
+    if (!uses((p) => p.source === "one" && (p.kind === "datePicker" || p.kind === "timePicker"))) files.delete("ui/OneDateField.tsx");
+    if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
     if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);
     if (!flowed) files.delete("ui/FlowScreen.tsx"); // after the native files, which hold their own

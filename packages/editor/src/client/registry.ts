@@ -9,6 +9,7 @@ import { Checkbox } from "../../../screen2app/src/targets/one/runtime/ui/Checkbo
 import { Chip } from "../../../screen2app/src/targets/one/runtime/ui/Chip.tsx";
 import { CircularProgress } from "../../../screen2app/src/targets/one/runtime/ui/CircularProgress.tsx";
 import { Dialog } from "../../../screen2app/src/targets/one/runtime/ui/Dialog.tsx";
+import { DateField } from "../../../screen2app/src/targets/one/runtime/ui/DateField.tsx";
 import { Divider } from "../../../screen2app/src/targets/one/runtime/ui/Divider.tsx";
 import { ExtendedFab } from "../../../screen2app/src/targets/one/runtime/ui/ExtendedFab.tsx";
 import { Fab } from "../../../screen2app/src/targets/one/runtime/ui/Fab.tsx";
@@ -36,7 +37,7 @@ import { Unsupported } from "../../../screen2app/src/targets/one/runtime/ui/Unsu
 // ValidField needs a validated-form scope the editor does not run; it is drawn as the TextField it wraps.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const REGISTRY: Record<string, ComponentType<any>> = {
-  Badge, BottomNav, Box, Button, Card, Checkbox, Chip, CircularProgress, Dialog, Divider, ExtendedFab, Fab, IconButton, Image,
+  Badge, BottomNav, Box, Button, Card, Checkbox, Chip, CircularProgress, DateField, Dialog, Divider, ExtendedFab, Fab, IconButton, Image,
   LinearProgress, ListItem, LoadingIndicator, MapArt, NavRail, Placeholder, Radio, SearchBar, Select, Slider, Snackbar, Switch, Tabs, Text,
   TextField, Toolbar, TopAppBar, Unsupported, ValidField: TextField,
 };

@@ -32,6 +32,8 @@ export const SUPPORTED: Record<string, (p: Part, c: Ctx) => Emit> = {
   card: (p) => ({ component: "Card", file: "Card", props: [["label", p.label], ["supporting", p.supporting], ["icon", p.icon], ["variant", p.variant], ["height", defaultSize(p).h], ["noImage", p.noImage], ["src", p.src], ["fill", p.fill], ["onPress", go(p.action)]] }),
   textField: (p) => ({ component: p.validate ? "ValidField" : "TextField", file: p.validate ? "ValidField" : "TextField", props: [["label", p.label], ["supporting", p.supporting], ["icon", p.icon], ["variant", p.variant === "filled" ? "filled" : "outlined"]] }),
   select: (p) => ({ component: "Select", file: "Select", props: [["label", p.label], ["options", p.tabs.map((t) => t.label)], ["selected", p.selected], ["supporting", p.supporting], ["variant", p.variant === "filled" ? "filled" : "outlined"]] }),
+  datePicker: (p) => ({ component: "DateField", file: "DateField", props: [["label", p.label], ["supporting", p.supporting], ["variant", p.variant], ["type", "date"]] }),
+  timePicker: (p) => ({ component: "DateField", file: "DateField", props: [["label", p.label], ["supporting", p.supporting], ["variant", p.variant], ["type", "time"]] }),
   switch: (p) => ({ component: "Switch", file: "Switch", props: [["label", p.label], ["checked", p.checked], ["width", p.size]] }),
   checkbox: (p) => ({ component: "Checkbox", file: "Checkbox", props: [["label", p.label], ["checked", p.checked]] }),
   radio: (p, c) => ({ component: "Radio", file: "Radio", props: [["label", p.label], ["checked", p.checked], ["group", `${c.screenId}-radio`]] }),
