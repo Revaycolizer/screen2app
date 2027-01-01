@@ -3,6 +3,7 @@ import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
 import { Prop } from "./Controls.tsx";
 import { DesktopSection } from "./DesktopSection.tsx";
+import { RenderSection } from "./RenderSection.tsx";
 import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
 
@@ -47,6 +48,7 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
           <button className="wide" onClick={lc.convert} title="One layout of rows and columns that changes at phone, tablet and desktop widths. Every part stays."><Icon name="group" />Make responsive with containers</button>
         </>}
       </div>}
+      <RenderSection design={design} screen={frame} act={act} />
       <DesktopSection design={design} act={act} />
       <div className="insp-sec"><h3>Overview</h3><dl className="facts"><dt>Design</dt><dd>{String(design.title ?? "untitled")}</dd><dt>Screens</dt><dd>{screens.length}</dd><dt>Groups</dt><dd>{design.groups.length}</dd><dt>Parts</dt><dd>{parts}</dd></dl></div>
       <div className="insp-sec"><h3>Get started</h3>

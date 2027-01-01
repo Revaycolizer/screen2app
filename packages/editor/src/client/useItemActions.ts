@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { addEntry, removeEntry, renameEntry, type Entry } from "../ops/items.ts";
 import { setCustomProp } from "../ops/custom.ts";
+import { setRenderMode, type RenderMode } from "../ops/render.ts";
 import { addCommand, removeCommand, setCommand, setWindow } from "../ops/desktop.ts";
 import type { Command } from "../../../screen2app/src/core/desktop.ts";
 import type { Value } from "../../../screen2app/src/core/components.ts";
@@ -17,6 +18,7 @@ export function itemActions(up: (f: (x: State) => State) => void) {
     renameEntry: (id: string, i: number, patch: Partial<Entry>) => put((d) => renameEntry(d, id, i, patch), `entry:${id}:${i}:${Object.keys(patch)[0]}`),
     setCustomProp: (id: string, key: string, v: Value | null) => put((d) => setCustomProp(d, id, key, v), `prop:${id}:${key}`),
     setWindow: (p: { title?: string; menu?: string; size?: [number, number] | null }) => put((d) => setWindow(d, p), `window:${Object.keys(p)[0]}`),
+    setRenderMode: (screenId: string | null, mode: RenderMode | null) => put((d) => setRenderMode(d, screenId, mode), `render:${screenId ?? "app"}`),
     addCommand: () => put(addCommand),
     setCommand: (i: number, p: Partial<Command>) => put((d) => setCommand(d, i, p), `command:${i}:${Object.keys(p)[0]}`),
     removeCommand: (i: number) => put((d) => removeCommand(d, i)),

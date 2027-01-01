@@ -3,6 +3,7 @@
 import { ROLES } from "../theme/scheme.ts";
 import { componentOf, customName, declProblems, setProblems } from "./components.ts";
 import { desktopProblems } from "./desktop.ts";
+import { renderProblems } from "./render.ts";
 import { isKind } from "./kinds.ts";
 import { OPENABLE } from "./overlays.ts";
 import { sourceProblem } from "./source.ts";
@@ -22,6 +23,7 @@ export type DesignDoc = {
   theme?: Record<string, unknown>;
   components?: Record<string, unknown>;
   desktop?: unknown;
+  renderMode?: unknown;
   frames: Record<string, unknown>[];
   groups: { id: string; x: number; y: number; axis: string; items: Record<string, unknown>[] }[];
 };
@@ -59,6 +61,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
   });
   problems.push(...declProblems(doc.components));
   problems.push(...desktopProblems(doc.desktop, frameIds));
+  problems.push(...renderProblems(doc as Parameters<typeof renderProblems>[0]));
   problems.push(...layoutProblems(doc.frames as unknown[]));
   const openable = new Set<string>();
   for (const g of Array.isArray(doc.groups) ? doc.groups : []) for (const it of isObj(g) && Array.isArray(g.items) ? g.items : []) if (isObj(it) && typeof it.id === "string" && OPENABLE.includes(String(it.kind))) openable.add(it.id);

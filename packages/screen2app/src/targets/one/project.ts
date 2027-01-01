@@ -9,11 +9,17 @@ import { navSource } from "./motion.ts";
 import { oneConfig, type ResolvedNative } from "./native/config.ts";
 import { isValidated, validatedEndpoint, validatedNet, validatedParts } from "./netvalid.ts";
 
+/** a screen's route file: `+ssr` or `+spa` when its render mode is not the app's (the app's default is in one.config.ts) */
+export function routeFile(s: Model["screens"][number], app: string = "ssg"): string {
+  const suffix = s.render && s.render !== app ? `+${s.render}` : "";
+  return s.route === "/" ? `routes/index${suffix}.tsx` : `routes${s.route}${suffix}.tsx`;
+}
+
 export type ClientTuning = Record<string, unknown>;
 
 export function emitProject(model: Model, o: GenerateOptions, tuning: ClientTuning, native?: ResolvedNative): Map<string, string> {
   const f = new Map<string, string>();
-  f.set("one.config.ts", oneConfig(model.title, native));
+  f.set("one.config.ts", oneConfig(model.title, native, model.renderMode));
   f.set("tsconfig.json", `{\n  "extends": "./.one/types/tsconfig/app.json"\n}`);
   f.set(".gitignore", "/.one/\n/dist/\n/generated/\n/node_modules/");
   f.set("routes/_layout.web.tsx", [
@@ -26,7 +32,7 @@ export function emitProject(model: Model, o: GenerateOptions, tuning: ClientTuni
     "      </Head>", "      <Slot />", "      <TransitionMark />", "    </>", "  );", "}",
   ].join("\n"));
   for (const s of model.screens) {
-    const file = s.route === "/" ? "routes/index.tsx" : `routes${s.route}.tsx`;
+    const file = routeFile(s, model.renderMode);
     f.set(file, `${header(`route ${s.route} -> screen ${lit(s.id)}`, model.title)}\nexport { default } from "../screens/${s.ident}.tsx";`);
   }
   f.set("nav.ts", navSource(model.title, !!model.overlays?.length));
