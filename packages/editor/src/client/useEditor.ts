@@ -8,9 +8,9 @@ import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import { locate } from "../ops/find.ts";
 import { boxes, isFlowed, prune, withBoxIds } from "../ops/flow.ts";
 import { deleteBox, insertFlowed, parentBox, placeCopy } from "../ops/flow-edit.ts";
-import { post } from "./api.ts";
-import { itemActions } from "./useItemActions.ts";
-import { flowActions } from "./useFlowActions.ts";
+import { post, apiUrl } from "./api.ts";
+import { useItemActions } from "./useItemActions.ts";
+import { useFlowActions } from "./useFlowActions.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
 export type ExportReply = { ok: boolean; text: string };
@@ -19,19 +19,19 @@ export function useEditor() {
   const [s, setS] = useState<State | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch("/api/design").then((r) => r.json()).then((j) => (j.design ? setS(initial(j.file, j.design, j.fonts ?? {}, j.componentFiles ?? [])) : setError(j.error ?? "could not read the design")));
+    fetch(apiUrl("/api/design")).then((r) => r.json()).then((j) => (j.design ? setS(initial(j.file, j.design, j.fonts ?? {}, j.componentFiles ?? [])) : setError(j.error ?? "could not read the design")));
   }, []);
   const up = useCallback((f: (x: State) => State) => setS((x) => (x ? f(x) : x)), []);
   useEffect(() => { // a file added to components/ while the editor is open: look again when the window is back in front
-    const look = () => void fetch("/api/design").then((r) => r.json()).then((j) => Array.isArray(j.componentFiles) && up((x) => (JSON.stringify(x.files) === JSON.stringify(j.componentFiles) ? x : { ...x, files: j.componentFiles }))).catch(() => {});
+    const look = () => void fetch(apiUrl("/api/design")).then((r) => r.json()).then((j) => Array.isArray(j.componentFiles) && up((x) => (JSON.stringify(x.files) === JSON.stringify(j.componentFiles) ? x : { ...x, files: j.componentFiles }))).catch(() => {});
     window.addEventListener("focus", look);
     return () => window.removeEventListener("focus", look);
   }, [up]);
   const change = useCallback((f: (d: Design) => Design, key?: string) => up((x) => edit(x, f(design(x)), x.selected, key)), [up]);
 
   const act = {
-    ...flowActions(up, change),
-    ...itemActions(up),
+    ...useFlowActions(up, change),
+    ...useItemActions(up),
     select: (id: string | null) => up((x) => select(x, id)),
     screen: (id: string, layout?: "phone" | "large") => up((x) => ({ ...x, screen: id, ...(layout ? { layout } : {}) })),
     layout: (layout: "phone" | "large") => up((x) => ({ ...x, layout })),

@@ -13,7 +13,7 @@ import type { Design } from "../ops/types.ts";
 import { design, edit, type State } from "./state.ts";
 
 /** edits of a part's links and its own list of items; one that cannot be done leaves the design alone and says why in the status bar */
-export function itemActions(up: (f: (x: State) => State) => void) {
+export function useItemActions(up: (f: (x: State) => State) => void) {
   const attempt = useCallback((f: (x: State) => State) => up((x) => { try { return f(x); } catch (e) { return { ...x, note: e instanceof Error ? e.message : "could not do that" }; } }), [up]);
   const put = (f: (d: Design) => Design, key?: string) => attempt((x) => edit(x, f(design(x)), x.selected, key));
   return {

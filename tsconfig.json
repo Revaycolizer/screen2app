@@ -12,5 +12,5 @@
     "rootDirs": ["packages/screen2app/src/targets/one/runtime", "tests/typestubs", "packages"]
   },
   "include": ["packages", "tests", "scripts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "packages/editor/one"]
 }

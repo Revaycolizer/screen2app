@@ -8,7 +8,7 @@ import type { Design } from "../ops/types.ts";
 import { design, edit, type State } from "./state.ts";
 
 /** the actions on a screen's container tree; an edit that cannot be done leaves the design alone and says why in the status bar */
-export function flowActions(up: (f: (x: State) => State) => void, change: (f: (d: Design) => Design, key?: string) => void) {
+export function useFlowActions(up: (f: (x: State) => State) => void, change: (f: (d: Design) => Design, key?: string) => void) {
   const attempt = useCallback((f: (x: State) => State) => up((x) => { try { return f(x); } catch (e) { return { ...x, note: e instanceof Error ? e.message : "could not do that" }; } }), [up]);
   const put = (f: (d: Design) => Design, key?: string) => attempt((x) => edit(x, f(design(x)), x.selected, key));
   return {

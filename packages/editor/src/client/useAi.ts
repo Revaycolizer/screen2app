@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PublicSettings } from "../ai/providers.ts";
 import type { Design } from "../ops/types.ts";
-import { post } from "./api.ts";
+import { post, apiUrl } from "./api.ts";
 
 export type Draft = { provider: string; wire: string; baseUrl: string; model: string; key?: string; clearKey?: boolean };
 
@@ -9,7 +9,7 @@ export type Draft = { provider: string; wire: string; baseUrl: string; model: st
 export function useAi() {
   const [settings, setSettings] = useState<PublicSettings | null | undefined>(undefined);
   useEffect(() => {
-    fetch("/api/ai/settings").then((r) => r.json()).then((j) => setSettings(j.settings ?? null)).catch(() => setSettings(null));
+    fetch(apiUrl("/api/ai/settings")).then((r) => r.json()).then((j) => setSettings(j.settings ?? null)).catch(() => setSettings(null));
   }, []);
   const save = useCallback(async (d: Draft) => {
     const r = await post("/api/ai/settings", "PUT", d);
