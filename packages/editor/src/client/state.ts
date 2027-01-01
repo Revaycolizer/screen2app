@@ -12,6 +12,8 @@ export type State = {
   saved: string;
   file: string;
   fonts: Fonts;
+  /** the files in `components/` beside the design */
+  files: string[];
   selected: string | null;
   screen: string | null;
   /** which layout of the screen is being edited; "large" only counts while the screen has one */
@@ -26,8 +28,8 @@ export type State = {
 
 const BURST_MS = 1000;
 
-export const initial = (file: string, raw: Design, fonts: Fonts): State => withIds(raw, (d) => ({
-  h: start(d), saved: JSON.stringify(d), file, fonts, selected: null, screen: screenFrames(d)[0]?.id ?? null, layout: "phone", size: "phone", zoom: 0.6, note: "", last: null,
+export const initial = (file: string, raw: Design, fonts: Fonts, files: string[] = []): State => withIds(raw, (d) => ({
+  h: start(d), saved: JSON.stringify(d), file, fonts, files, selected: null, screen: screenFrames(d)[0]?.id ?? null, layout: "phone", size: "phone", zoom: 0.6, note: "", last: null,
 }));
 
 /** every container gets an id written in the file before the first edit, so ids do not move when the tree does */

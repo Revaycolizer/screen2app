@@ -31,7 +31,7 @@ export function parseDesign(input: unknown): Model {
   const flowed = flowedGroups(doc.frames, doc.groups); // placed by a container tree, not by position
   const held = new Map<string, { g: DesignDoc["groups"][number]; parts: Part[] }>();
   for (const g of doc.groups) {
-    const parts = g.items.map((it) => partOf(it, routes));
+    const parts = g.items.map((it) => partOf(it, routes, doc.components));
     parts.forEach((p) => kinds.add(p.kind));
     held.set(g.id, { g, parts });
     if (flowed.has(g.id)) continue;

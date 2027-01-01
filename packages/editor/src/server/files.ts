@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readComponentFiles } from "../../../screen2app/src/components-dir.ts";
 import { writeAtomic } from "../../../screen2app/src/merge/apply.ts";
 import type { Design } from "../ops/types.ts";
 
@@ -19,4 +20,9 @@ export function readDesign(path: string): { design?: Design; error?: string } {
 /** two-space JSON with a final newline, written in one step so a crash never leaves half a file */
 export function writeDesign(path: string, design: Design): void {
   writeAtomic(path, JSON.stringify(design, null, 2) + "\n");
+}
+
+/** the files in `components/` beside the design, so the editor can tell a declared component has its file (none when the folder is unreadable) */
+export function componentFiles(design: string): string[] {
+  try { return Object.keys(readComponentFiles(design)); } catch { return []; }
 }

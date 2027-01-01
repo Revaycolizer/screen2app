@@ -8,7 +8,7 @@ const WORDS: Record<string, string> = { fab: "Add", topAppBar: "Title", text: "T
 
 /** the fields the schema requires on every node, with neutral defaults */
 export function newItem(d: Design, kind: string): Item {
-  return { id: uniqueId(d, kind.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())), kind, label: WORDS[kind] ?? kind, icon: null, variant: "filled", ...startOf(kind) };
+  return { id: uniqueId(d, kind.replace(/^custom:/, "").replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()).replace(/^-/, "")), kind, label: kind.startsWith("custom:") ? "" : WORDS[kind] ?? kind, icon: null, variant: "filled", ...startOf(kind) };
 }
 
 /** add a node at the end of a group; with no group, start a new one on the frame (inset 16 dp, 100 dp down) */

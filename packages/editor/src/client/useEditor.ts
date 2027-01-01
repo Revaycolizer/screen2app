@@ -19,9 +19,14 @@ export function useEditor() {
   const [s, setS] = useState<State | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch("/api/design").then((r) => r.json()).then((j) => (j.design ? setS(initial(j.file, j.design, j.fonts ?? {})) : setError(j.error ?? "could not read the design")));
+    fetch("/api/design").then((r) => r.json()).then((j) => (j.design ? setS(initial(j.file, j.design, j.fonts ?? {}, j.componentFiles ?? [])) : setError(j.error ?? "could not read the design")));
   }, []);
   const up = useCallback((f: (x: State) => State) => setS((x) => (x ? f(x) : x)), []);
+  useEffect(() => { // a file added to components/ while the editor is open: look again when the window is back in front
+    const look = () => void fetch("/api/design").then((r) => r.json()).then((j) => Array.isArray(j.componentFiles) && up((x) => (JSON.stringify(x.files) === JSON.stringify(j.componentFiles) ? x : { ...x, files: j.componentFiles }))).catch(() => {});
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, [up]);
   const change = useCallback((f: (d: Design) => Design, key?: string) => up((x) => edit(x, f(design(x)), x.selected, key)), [up]);
 
   const act = {
@@ -75,7 +80,7 @@ export function useEditor() {
     save: async () => {
       if (!s) return;
       const r = await post("/api/design", "PUT", { design: design(s) });
-      up((x) => (r.ok ? markSaved(x) : { ...x, note: "Save failed" }));
+      up((x) => (r.ok ? { ...markSaved(x), files: r.body.componentFiles ?? x.files } : { ...x, note: "Save failed" }));
     },
     export: async (options: object): Promise<ExportReply> => {
       if (!s) return { ok: false, text: "" };

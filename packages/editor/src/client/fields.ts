@@ -29,7 +29,8 @@ const KEYS: Record<string, string[]> = {
   text: ["label", "size", "bold"], dialog: ["label", "supporting", "icon", "size"], snackbar: ["label"], searchBar: ["label"],
 };
 
-export const fieldsFor = (kind: string): Field[] => (KEYS[kind] ?? ["label"]).map((k) => DEFS[k]);
+/** a component of your own takes only the props it declares, so it has no built-in fields */
+export const fieldsFor = (kind: string): Field[] => (kind.startsWith("custom:") ? [] : KEYS[kind] ?? ["label"]).map((k) => DEFS[k]);
 
 /** what to store for a value typed into a field: empty optional text is removed, empty icon is null */
 export function coerce(f: Field, raw: string | boolean): Value {

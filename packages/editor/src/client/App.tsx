@@ -32,7 +32,7 @@ export function App() {
   const good = useRef<Built | null>(null);
   const center = useRef<HTMLElement>(null);
   const fitted = useRef(false);
-  const built = useMemo(() => (s ? build(design(s), s.fonts.iconFontFamily ?? null) : null), [s && design(s), s?.fonts]);
+  const built = useMemo(() => (s ? build(design(s), s.fonts.iconFontFamily ?? null, s.files) : null), [s && design(s), s?.fonts, s?.files]);
   if (built?.model) good.current = built;
   const shown = good.current;
   const preview = ui.mode === "preview";
@@ -54,7 +54,7 @@ export function App() {
 
   if (error) return <div className="fatal"><h1>Cannot open the design</h1><pre>{error}</pre></div>;
   if (!s || !built) return <div className="fatal">Loading...</div>;
-  const problems = built.problems;
+  const problems = [...built.problems, ...built.notes];
   const d = design(s);
   const model = shown?.model;
   const newScreen = () => act.addScreen(pitchOf(model));
@@ -71,7 +71,7 @@ export function App() {
       <main className="center" ref={center}>
         {model && preview && <><PreviewCanvas model={model} design={d} screen={s.screen} layout={layout} size={s.size} /><PreviewBar model={model} screen={s.screen} size={s.size} layout={layout} act={act} /></>}
         {model && !preview && <Canvas model={model} design={d} selected={preview ? null : s.selected} screen={s.screen} layout={layout} size={s.size} zoom={s.zoom} hand={ui.tool === "hand" || space} onSelect={preview ? none : act.select} onMove={preview ? none : act.move} onScreen={act.screen} onZoom={act.zoom} onDuplicate={act.duplicate} onRemove={act.remove} />}
-        {problems.length > 0 && <div className="banner">Showing the last valid version. Fix the problems to see your latest edit.</div>}
+        {built.problems.length > 0 && <div className="banner">Showing the last valid version. Fix the problems to see your latest edit.</div>}
         {ui.drawer && <section className="drawer"><h2>Problems</h2>{problems.length ? <ul>{problems.map((p, i) => <li key={i}>{p}</li>)}</ul> : <p className="muted">Nothing to fix.</p>}</section>}
         {!preview && <Tools tool={ui.tool} hasSelection={!!s.selected} onTool={ui.setTool} onInsert={() => ui.setInserting(true)} onScreen={newScreen} onAsk={() => ui.setAsking(true)} onDuplicate={() => s.selected && act.duplicate(s.selected)} onRemove={() => s.selected && act.remove(s.selected)} onFit={fit} />}
       </main>

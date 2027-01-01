@@ -1,6 +1,7 @@
 // Checks the shape the generator relies on (a subset of Canvas `isProject`) and the links.
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
+import { componentOf, customName, declProblems, setProblems } from "./components.ts";
 import { isKind } from "./kinds.ts";
 import { OPENABLE } from "./overlays.ts";
 import { sourceProblem } from "./source.ts";
@@ -18,6 +19,7 @@ export type DesignDoc = {
   paletteKey?: string;
   customPalette?: Record<string, string>;
   theme?: Record<string, unknown>;
+  components?: Record<string, unknown>;
   frames: Record<string, unknown>[];
   groups: { id: string; x: number; y: number; axis: string; items: Record<string, unknown>[] }[];
 };
@@ -53,6 +55,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
     unique(f.id, `frames[${i}]`);
     if (!isLarge(f)) frameIds.add(String(f.id)); // a Large layout is not a screen: nothing can link to it
   });
+  problems.push(...declProblems(doc.components));
   problems.push(...layoutProblems(doc.frames as unknown[]));
   const openable = new Set<string>();
   for (const g of Array.isArray(doc.groups) ? doc.groups : []) for (const it of isObj(g) && Array.isArray(g.items) ? g.items : []) if (isObj(it) && typeof it.id === "string" && OPENABLE.includes(String(it.kind))) openable.add(it.id);
@@ -64,7 +67,11 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       const at = `groups[${gi}].items[${ii}]`;
       if (!isObj(it)) return problems.push(`${at}: not an object`);
       unique(it.id, at);
-      if (!isKind(it.kind)) problems.push(`${at}: unknown kind "${String(it.kind)}"`);
+      const cn = customName(it.kind);
+      if (cn !== null) {
+        if (!isObj(doc.components) || !isObj(doc.components[cn])) problems.push(`${at}: kind "${String(it.kind)}" names a component the design does not declare (components.${cn})`);
+        else problems.push(...setProblems(componentOf(doc.components[cn]), it.props).map((p) => `${at}: ${p}`));
+      } else if (!isKind(it.kind)) problems.push(`${at}: unknown kind "${String(it.kind)}"`);
       const sp = sourceProblem(it.kind, it.source, it);
       if (sp) problems.push(`${at}: ${sp}`);
       if (typeof it.label !== "string") problems.push(`${at}: label must be a string`);

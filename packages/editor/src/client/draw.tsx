@@ -4,6 +4,7 @@ import { emitPart } from "../../../screen2app/src/targets/one/parts.ts";
 import { isFixed, placeProps } from "../../../screen2app/src/targets/one/screen.ts";
 import labels from "../../../screen2app/labels/en.json";
 import { Place, Screen } from "../../../screen2app/src/targets/one/runtime/ui/layout.tsx";
+import { CustomBox } from "./CustomBox.tsx";
 import { REGISTRY } from "./registry.ts";
 
 const noop = () => {};
@@ -19,6 +20,7 @@ export const posOf = (i: number, n: number) => (n === 1 ? "single" : i === 0 ? "
 export type View = { id: string; w: number; form: Layout["form"] };
 
 export function drawPart(p: Part, s: View, pos: string): ReactElement {
+  if (p.custom) return <CustomBox key={p.id} part={p.id} name={p.custom.name} values={p.custom.props} width={p.size ?? 380} height={p.size2 ?? 120} />;
   const e = emitPart({ ...p, validate: undefined }, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
   const C = REGISTRY[e.file] ?? REGISTRY.Unsupported;
   return <C key={p.id} {...liveProps(e.props)} />;

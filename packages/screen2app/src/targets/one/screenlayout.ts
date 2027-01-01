@@ -48,7 +48,7 @@ export function blockOf(n: Node, s: View, labels: Record<string, string>): Block
 }
 
 export const uiImports = (files: Set<string>, from: string) =>
-  [...files].sort().map((f) => (f === "layout" ? `import { Place, Screen } from "${from}ui/layout.tsx";` : `import { ${f} } from "${from}${uiDir(f)}/${f}.tsx";`));
+  [...files].sort().map((f) => (f.startsWith("Custom:") ? `import { ${f.slice(7)} as Custom${f.slice(7)} } from "${from}components/${f.slice(7)}.tsx";` : f === "layout" ? `import { Place, Screen } from "${from}ui/layout.tsx";` : `import { ${f} } from "${from}${uiDir(f)}/${f}.tsx";`));
 export const listImports = (lists: Set<string>, from: string) => [...lists].sort().map((l) => `import { ${l} } from "${from}lists/${l}.tsx";`);
 
 function sections(blocks: Block[]): Block[][] {

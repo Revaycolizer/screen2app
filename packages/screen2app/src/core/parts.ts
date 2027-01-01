@@ -1,5 +1,6 @@
 // Design item -> neutral Part (every optional field normalised, links resolved to routes).
 import type { Link, Part, Tab } from "./model.ts";
+import { componentOf, customName, valuesOf, type Component } from "./components.ts";
 import { validateOf } from "./validate-types.ts";
 
 type Routes = Map<string, { route: string }>;
@@ -22,7 +23,9 @@ function tabsOf(v: unknown): Tab[] {
     .map((t) => ({ label: typeof t.label === "string" ? t.label : "", icon: str(t.icon), ...(typeof t.text === "string" && t.text ? { text: t.text } : {}) }));
 }
 
-export function partOf(it: Record<string, unknown>, routes: Routes): Part {
+export function partOf(it: Record<string, unknown>, routes: Routes, components: Record<string, unknown> = {}): Part {
+  const name = customName(it.kind);
+  const comp: Component | null = name && components[name] ? componentOf(components[name]) : null;
   const actions: Record<string, Link> = {};
   if (typeof it.actions === "object" && it.actions !== null) {
     for (const slot of Object.keys(it.actions).sort()) {
@@ -43,8 +46,8 @@ export function partOf(it: Record<string, unknown>, routes: Routes): Part {
     selected: num(it.selected),
     checked: it.checked === true,
     value: num(it.value),
-    size: num(it.size),
-    size2: num(it.size2),
+    size: num(it.size) ?? comp?.size.w ?? null,
+    size2: num(it.size2) ?? comp?.size.h ?? null,
     fill: str(it.fill),
     bold: it.bold === true,
     src: str(it.src),
@@ -59,6 +62,7 @@ export function partOf(it: Record<string, unknown>, routes: Routes): Part {
     action: linkOf(it.action, routes),
     actions,
     ...(it.source === "one" ? { source: "one" as const } : {}),
+    ...(name && comp ? { custom: { name, props: valuesOf(comp, it.props) } } : {}),
     ...(validate ? { validate } : {}),
   };
 }

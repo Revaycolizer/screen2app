@@ -1,5 +1,6 @@
 // The One (onestack.dev, v3) target: everything One-specific lives under this folder.
 import type { Part } from "../../core/model.ts";
+import { customFiles, customWarnings } from "./custom.ts";
 import { partsOf } from "./flowtest.ts";
 import { oneFile, oneKinds } from "./onefiles.ts";
 import type { Model } from "../../core/model.ts";
@@ -64,12 +65,13 @@ export const oneTarget: Target = {
     const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
     for (const k of oneKinds) if (!uses((p) => p.source === "one" && p.kind === k)) files.delete(oneFile(k));
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
+    add(customFiles(model, o.extra));
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
     if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);
     if (!flowed) files.delete("ui/FlowScreen.tsx"); // after the native files, which hold their own
     return files;
   },
   warnings(model: Model, o: GenerateOptions): string[] {
-    return resolveNative(model.title, o.extra.native) ? iconWarnings(model) : [];
+    return [...(resolveNative(model.title, o.extra.native) ? iconWarnings(model) : []), ...customWarnings(model, o.extra)];
   },
 };
