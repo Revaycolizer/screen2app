@@ -1,26 +1,11 @@
 // radio: one option of a group; radios sharing `group` exclude each other (form value = label).
-import { useEffect, useState } from "react";
-import { useField } from "./Form.tsx";
 import { c, tag, type PartProps } from "./kit.ts";
+import { useRadio } from "./useRadio.ts";
 
 export type RadioProps = PartProps & { label: string; checked?: boolean; group: string };
 
-const groups = new Map<string, Set<(label: string) => void>>();
-
 export function Radio({ part, label, checked, group }: RadioProps) {
-  const [, setGroupValue] = useField(group, checked ? label : "");
-  const [on, setOn] = useState(!!checked);
-  useEffect(() => {
-    const set = groups.get(group) ?? new Set();
-    groups.set(group, set);
-    const listener = (picked: string) => setOn(picked === label);
-    set.add(listener);
-    return () => void set.delete(listener);
-  }, [group, label]);
-  const pick = () => {
-    setGroupValue(label);
-    for (const l of groups.get(group) ?? []) l(label);
-  };
+  const [on, pick] = useRadio(group, label, checked);
   return (
     <button
       {...tag(part)}
