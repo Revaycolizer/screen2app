@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 import { addEntry, removeEntry, renameEntry, type Entry } from "../ops/items.ts";
+import { setCustomProp } from "../ops/custom.ts";
+import type { Value } from "../../../screen2app/src/core/components.ts";
 import { setLink, type Link } from "../ops/links.ts";
 import type { Design } from "../ops/types.ts";
 import { design, edit, type State } from "./state.ts";
@@ -11,6 +13,7 @@ export function itemActions(up: (f: (x: State) => State) => void) {
   return {
     setLink: (id: string, slot: string, link: Link | null) => put((d) => setLink(d, id, slot, link), `link:${id}:${slot}`),
     renameEntry: (id: string, i: number, patch: Partial<Entry>) => put((d) => renameEntry(d, id, i, patch), `entry:${id}:${i}:${Object.keys(patch)[0]}`),
+    setCustomProp: (id: string, key: string, v: Value | null) => put((d) => setCustomProp(d, id, key, v), `prop:${id}:${key}`),
     addEntry: (id: string) => put((d) => addEntry(d, id)),
     removeEntry: (id: string, i: number) => put((d) => removeEntry(d, id, i)),
   };

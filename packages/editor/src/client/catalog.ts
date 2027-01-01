@@ -22,3 +22,7 @@ export function entries(query: string): Entry[] {
   const spaced = (s: string) => s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
   return all.filter((e) => !q || spaced(`${e.kind} ${e.hint} ${e.group}`).includes(q));
 }
+
+/** the designer's own components, as Insert entries under their own heading */
+export const customEntries = (names: string[], query: string): Entry[] =>
+  names.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase())).map((n) => ({ kind: `custom:${n}`, group: "Your components", hint: "A component of your own" }));

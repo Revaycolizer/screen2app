@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
-import { entries } from "./catalog.ts";
+import { customEntries, entries } from "./catalog.ts";
 import { Icon } from "./Icon.tsx";
 import { words } from "./kinds.ts";
 import { useNav } from "./useNav.ts";
 
 /** a menu over the canvas: type to narrow, arrows to move, Enter to insert, Esc to close */
-export function Insert({ onPick, onClose }: { onPick: (kind: string) => void; onClose: () => void }) {
+export function Insert({ components = [], onPick, onClose }: { components?: string[]; onPick: (kind: string) => void; onClose: () => void }) {
   const [q, setQ] = useState("");
-  const list = useMemo(() => entries(q), [q]);
+  const list = useMemo(() => [...entries(q), ...customEntries(components, q)], [q, components]);
   const { at, setAt, active, onKeyDown } = useNav(list.length, (i) => onPick(list[i].kind), onClose, q);
   return (
     <>

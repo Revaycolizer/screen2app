@@ -8,6 +8,7 @@ import { finalize, writeOutput, type WriteResult } from "./core/write.ts";
 import { oneTarget } from "./targets/one/index.ts";
 
 export { parseDesign, registerTarget, getTarget, targetNames, finalize, writeOutput };
+export { readComponentFiles } from "./components-dir.ts";
 export { mergeText, mergeDirs, mergeTrees } from "./merge/index.ts";
 export type { Model, Target, FileMap, GenerateOptions, WriteResult };
 

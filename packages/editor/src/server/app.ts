@@ -2,7 +2,7 @@ import { basename, dirname, resolve } from "node:path";
 import { aiRoute } from "./ai-routes.ts";
 import { defaultDir } from "./ai-store.ts";
 import { exportDesign, type ExportOptions } from "./export.ts";
-import { isDesign, readDesign, writeDesign } from "./files.ts";
+import { isDesign, readDesign, componentFiles, writeDesign } from "./files.ts";
 import { guard } from "./guard.ts";
 import { body, json, problems, send } from "./http.ts";
 import { page } from "./page.ts";
@@ -30,19 +30,19 @@ export function createHandler(cfg: Config) {
         if (pathname === "/client.css") return send(cfg.assets.css, "text/css");
         if (pathname === "/api/design") {
           const r = readDesign(cfg.file);
-          return json({ file: basename(cfg.file), fonts: cfg.fonts ?? {}, ...r }, r.design ? 200 : 422);
+          return json({ file: basename(cfg.file), fonts: cfg.fonts ?? {}, componentFiles: componentFiles(cfg.file), ...r }, r.design ? 200 : 422);
         }
       }
       if (req.method === "PUT" && pathname === "/api/design") {
         const { design } = await body(req);
         if (!isDesign(design)) return json({ error: "not a screen2app design" }, 400);
         writeDesign(cfg.file, design);
-        return json({ saved: true });
+        return json({ saved: true, componentFiles: componentFiles(cfg.file) });
       }
       if (req.method === "POST" && pathname === "/api/export") {
         const b = await body(req);
         const design = b.design ?? readDesign(cfg.file).design;
-        return json(exportDesign(design, root, b.options as ExportOptions));
+        return json(exportDesign(design, root, b.options as ExportOptions, cfg.file));
       }
       return send("not found", "text/plain", 404);
     } catch (e) {

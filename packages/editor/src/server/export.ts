@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { generate, getMergeAdapter, mergeTrees, writeOutput } from "../../../screen2app/src/index.ts";
+import { generate, getMergeAdapter, mergeTrees, readComponentFiles, writeOutput } from "../../../screen2app/src/index.ts";
 import { MARKER } from "../../../screen2app/src/core/write.ts";
 import { applyTree } from "../../../screen2app/src/merge/apply.ts";
 import { readTree } from "../../../screen2app/src/merge/index.ts";
@@ -28,12 +28,12 @@ const flagsFor = (n: ExportOptions["native"]): Flags => ({
 
 /** Generate the One app into `<root>/<name>`, byte-for-byte what the CLI writes for the same design and options.
  *  Over a folder this tool made, merge instead of replacing: hand edits stay, the design's changes arrive. */
-export function exportDesign(design: unknown, root: string, o: ExportOptions): ExportResult {
+export function exportDesign(design: unknown, root: string, o: ExportOptions, designFile?: string): ExportResult {
   if (!NAME.test(o.name)) throw new Error("the folder name may use letters, digits, dot, dash and underscore");
   const out = join(resolve(root), o.name);
   const g = generate(design, {
     target: "one", pageSize: o.pageSize, fontCss: o.fontCss, iconFontCss: o.iconFontCss, iconFontFamily: o.iconFontFamily,
-    extra: nativeExtra(flagsFor(o.native), design),
+    extra: { ...(designFile ? { components: readComponentFiles(designFile) } : {}), ...nativeExtra(flagsFor(o.native), design) },
   });
   const base = out + ".base";
   if (!(existsSync(join(out, MARKER)) && existsSync(base))) {

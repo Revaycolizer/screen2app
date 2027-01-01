@@ -27,6 +27,7 @@ export type Part = {
   noImage: boolean;
   trailingSwitch: boolean;
   overlay?: true; // hidden until a link opens it
+  custom?: { name: string; props: Record<string, string | number | boolean> }; // a component of the designer's own
   /** drawn by One's own control (skinned from the theme); absent means our kit */
   source?: "one";
   radiusTop: number | null;

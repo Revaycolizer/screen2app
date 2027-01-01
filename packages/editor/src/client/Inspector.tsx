@@ -5,6 +5,7 @@ import { FlowActions } from "./FlowActions.tsx";
 import { FlowFields } from "./FlowFields.tsx";
 import { BoxInfo } from "./BoxInfo.tsx";
 import { GroupInfo } from "./GroupInfo.tsx";
+import { CustomProps } from "./CustomProps.tsx";
 import { PartItems } from "./PartItems.tsx";
 import { PartLinks } from "./PartLinks.tsx";
 import type { Design } from "../ops/types.ts";
@@ -33,14 +34,15 @@ export function Inspector({ design, selected, screenId, act, onRemoveScreen, lc 
   return (
     <div className="scroll">
       <div className="insp-head"><span className="tile"><Icon kind={item.kind} size={18} /></span><div><h2>{String(item.label || words(item.kind))}</h2><small>{item.kind} · {item.id}</small></div></div>
-      <div className="insp-sec"><h3>Content</h3>
+      {fields.some((f) => !LOOK.has(f.type)) && <div className="insp-sec"><h3>Content</h3>
         {fields.filter((f) => !LOOK.has(f.type)).map((f) => <Prop key={f.key} label={f.label}><input type={f.type === "number" ? "number" : "text"} value={item[f.key] == null ? "" : String(item[f.key])} onChange={(e) => put(f)(e.target.value)} /></Prop>)}
-      </div>
+      </div>}
       {look.length > 0 && <div className="insp-sec"><h3>Appearance</h3>
         {look.map((f) => f.type === "select"
           ? <Seg key={f.key} value={String(item[f.key] ?? "filled")} options={VARIANTS} onChange={put(f)} />
           : <Prop key={f.key} label={f.label}><Switch on={item[f.key] === true} label={f.label} onChange={put(f)} /></Prop>)}
       </div>}
+      <CustomProps design={design} item={item} act={act} />
       <PartItems item={item} act={act} />
       <PartLinks design={design} item={item} act={act} />
       {placed ? <><FlowFields key={item.id} id={item.id} node={placed.node} act={act} /><FlowActions id={item.id} node={placed.node} top={false} act={act} /></> : (

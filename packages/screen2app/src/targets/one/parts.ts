@@ -3,10 +3,11 @@
 import { defaultSize } from "../../core/kinds.ts";
 import type { Link, Part } from "../../core/model.ts";
 import { code, type PropValue } from "./jsx.ts";
+import { customEmit } from "./custom.ts";
 import { ONE_KINDS } from "../../core/source.ts";
 
 export type Ctx = { frameW: number; screenId: string; pos: string; submitId: string | null; labels: Record<string, string>; rowVar?: string };
-type Props = [string, PropValue][];
+export type Props = [string, PropValue][];
 export type Emit = { component: string; file: string; props: Props };
 
 const go = (l: Link | null | undefined): PropValue => (!l ? undefined : l.open ? code(`() => go(${JSON.stringify("open:" + l.open)})`) : code(`() => go(${JSON.stringify(l.route ?? "back")}, ${JSON.stringify(l.transition)})`));
@@ -60,6 +61,7 @@ export const SUPPORTED: Record<string, (p: Part, c: Ctx) => Emit> = {
 SUPPORTED.bottomSheet = (p, c) => SUPPORTED.box({ ...p, checked: true }, c);
 
 export function emitPart(p: Part, c: Ctx): Emit {
+  if (p.custom) return { ...customEmit(p), props: [["part", p.id], ...customEmit(p).props] };
   const known = SUPPORTED[p.kind];
   const base = known ? known(p, c) : { component: "Unsupported", file: "Unsupported", props: [["kind", p.kind], ["label", p.label], ["width", defaultSize(p).w], ["height", defaultSize(p).h]] as Props };
   const one = p.source === "one" && ONE_KINDS.includes(p.kind) && !(p.kind === "textField" && p.validate);

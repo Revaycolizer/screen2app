@@ -1,4 +1,5 @@
 import type { Design } from "../ops/types.ts";
+import { namesOf } from "../ops/custom.ts";
 import { AiPanel } from "./AiPanel.tsx";
 import { AiSettings } from "./AiSettings.tsx";
 import type { Command } from "./commands.ts";
@@ -15,7 +16,7 @@ type Props = { d: Design; act: Actions; ui: Ui; ai: Ai; commands: () => Command[
 export function Popups({ d, act, ui, ai, commands }: Props) {
   return (
     <>
-      {ui.inserting && <Insert onPick={(k) => { act.insert(k); ui.setInserting(false); }} onClose={() => ui.setInserting(false)} />}
+      {ui.inserting && <Insert components={namesOf(d)} onPick={(k) => { act.insert(k); ui.setInserting(false); }} onClose={() => ui.setInserting(false)} />}
       {ui.asking && <AiPanel ai={ai} design={d} onApply={act.apply} onUndo={act.undo} onSettings={() => ui.setAiSettings(true)} onClose={() => ui.setAsking(false)} />}
       {ui.aiSettings && <AiSettings ai={ai} onClose={() => ui.setAiSettings(false)} />}
       {ui.exporting && <ExportDialog title={String(d.title ?? "app")} act={act} onClose={() => ui.setExporting(false)} />}
