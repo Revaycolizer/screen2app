@@ -18,6 +18,7 @@ function fields(o: Record<string, unknown>, at: string, dir: boolean, out: strin
   if (o.wrap !== undefined && typeof o.wrap !== "boolean") out.push(`${at}: wrap must be true or false`);
   if (o.columns !== undefined && !(Number.isInteger(o.columns) && (o.columns as number) >= 1 && (o.columns as number) <= 12)) out.push(`${at}: columns must be a whole number from 1 to 12`);
   for (const k of ["width", "height"]) if (o[k] !== undefined && !(o[k] === "fill" || o[k] === "hug" || (isNum(o[k]) && o[k] > 0))) out.push(`${at}: ${k} must be "fill", "hug" or a number above 0`);
+  if (o.maxWidth !== undefined && !(isNum(o.maxWidth) && o.maxWidth > 0)) out.push(`${at}: maxWidth must be a number above 0`);
   if (o.dir !== undefined && (!dir || (o.dir !== "row" && o.dir !== "column"))) out.push(`${at}: dir is "row" or "column", and can only be set under "at"`);
 }
 

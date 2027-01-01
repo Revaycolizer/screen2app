@@ -57,12 +57,10 @@ part is an ordinary part you can move and resize.
 
 The [editor](../packages/editor/README.md) draws both layouts and switches between them.
 
-## Containers (in progress)
+## Containers
 
 A screen can be built from containers instead of positions, so it is laid out once and adapts at three sizes:
 Phone, Tablet (from 600 px) and Desktop (from 1024 px). Set `breakpoints` at the top of the design to change them.
-The format is checked and read today; generating the app from it arrives in the next change, and until then the
-generator refuses such a design with a clear message.
 
 ```json
 { "id": "home", "name": "Pantry", "x": 0, "y": 0,
@@ -76,8 +74,20 @@ generator refuses such a design with a clear message.
 - A node is one of `box` (`row`, `column`, `grid` or `free`), `part` (an item id) or `group` (a group id). Each part
   is placed once; a group already placed by a container is not also placed by its position.
 - Box fields: `gap`, `pad` (0 to 200), `align` (`start` `center` `end` `stretch`), `justify` (`start` `center` `end`
-  `between` `around`), `wrap`, `columns` (1 to 12, for `grid`), `width` and `height` (`fill`, `hug` or a number).
+  `between` `around`), `wrap`, `columns` (1 to 12, for `grid`), `width` and `height` (`fill`, `hug` or a number),
+  `maxWidth` (the box is centred when it is wider). Parts and groups take `width`, `height` and `maxWidth`.
+- With no `width` a node stretches in a column and takes its content's width in a row.
 - `at: { tablet: {...}, desktop: {...} }` changes fields from that size up (Phone is the base); `dir` (`row` or `column`)
   can only be set there. `show: [sizes]` hides the node at the other sizes.
 - `free` keeps today's absolute layout: `w`, `h` and `group` children placed by their own x and y.
 - Limits: 12 levels, 500 nodes. A frame with `root` cannot also have a large layout.
+
+### What is generated
+
+One component per screen (`screens/HomeScreen.tsx`) with one element per container, and one stylesheet next to it
+(`screens/HomeScreen.css`): a class per node, the Phone rules first, then a media query per larger size holding only what
+changes. The pre-rendered page needs no script to pick a layout, so nothing flashes. A long screen splits into
+section files (`HomeScreenPart1.tsx` and its `.css`), each within 100 lines. A design with no `root` is generated as before.
+
+Not yet: the Android and Linux build refuses a design with containers, and the editor does not draw or edit them.
+A floating part (a dialog, a snackbar) is an ordinary item in the flow; put it in a `free` container to place it.

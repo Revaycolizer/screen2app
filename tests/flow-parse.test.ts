@@ -1,7 +1,6 @@
 // Containers (frame.root): the model of a screen built from rows, columns and grids.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generate } from "../packages/screen2app/src/index.ts";
 import { parseDesign } from "../packages/screen2app/src/core/parse.ts";
 import type { Flow } from "../packages/screen2app/src/core/flow-model.ts";
 import { pantry, withFlow } from "./helpers/flow.ts";
@@ -61,9 +60,4 @@ test("a free container keeps today's absolute layout: groups placed by their own
 test("groups used by a tree are not also placed by position", () => {
   const d = withFlow((_x, root) => { root.children = (root.children as unknown[]).slice(0, 2); });
   assert.deepEqual(home(d).nodes.map((n) => n.id), ["g-home-bar", "g-home-tabs"]);
-});
-
-test("until the export exists the generator refuses a tree instead of drawing it wrongly", () => {
-  assert.throws(() => generate(withFlow(), { target: "one" }), /screen "home" is built from containers \(root\), which the One target cannot generate yet/);
-  assert.doesNotThrow(() => generate(pantry(), { target: "one" }));
 });

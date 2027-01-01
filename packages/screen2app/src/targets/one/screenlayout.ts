@@ -1,5 +1,5 @@
 // One layout of a screen (the Phone layout, or the Large layout) as JSX, plus the section files a long layout splits into.
-import type { Layout, Model, Node, Screen } from "../../core/model.ts";
+import type { Layout, Model, Node, Part, Screen } from "../../core/model.ts";
 import { emitPart } from "./parts.ts";
 import { element, header, lit, prop } from "./jsx.ts";
 import { listIdent } from "./lists.ts";
@@ -9,16 +9,28 @@ import { uiDir, validatedForm } from "./screenvalid.ts";
 const MAX_BODY = 60;
 
 /** what placing and drawing a part needs to know about the layout it is in */
-type View = { id: string; w: number; form: Layout["form"]; /** height of a layout that grows with the window (a Large layout) */ anchorH?: number };
+export type View = { id: string; w: number; form: Layout["form"]; /** height of a layout that grows with the window (a Large layout) */ anchorH?: number };
 
-type Block = { lines: string[]; ui: Set<string>; lists: Set<string> };
+export type Block = { lines: string[]; ui: Set<string>; lists: Set<string> };
 
 function placeOpen(n: Node, frameW: number, w: number | undefined, axis: "x" | "y", anchorH?: number) {
   const p = placeProps(n, frameW, w, axis, anchorH);
   return `      <Place ${Object.entries(p).map(([k, v]) => prop(k, v)).filter(Boolean).join(" ")}>`;
 }
 
-function blockOf(n: Node, s: View, labels: Record<string, string>): Block {
+/** a run of parts as JSX lines: the part elements, with first/middle/last for connected runs */
+export function partLines(parts: Part[], s: View, labels: Record<string, string>, indent: string): { lines: string[]; ui: Set<string> } {
+  const ui = new Set<string>();
+  const lines = parts.map((p, i) => {
+    const pos = parts.length === 1 ? "single" : i === 0 ? "first" : i === parts.length - 1 ? "last" : "middle";
+    const e = emitPart(p, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
+    ui.add(e.file);
+    return element(e.component, e.props, indent);
+  });
+  return { lines, ui };
+}
+
+export function blockOf(n: Node, s: View, labels: Record<string, string>): Block {
   const ui = new Set<string>(["layout"]);
   const lists = new Set<string>();
   if (n.type === "list") {
@@ -27,12 +39,9 @@ function blockOf(n: Node, s: View, labels: Record<string, string>): Block {
   }
   const fixed = isFixed(n.parts);
   const lines = [placeOpen(n, s.w, fixed ? n.box.w : undefined, n.axis, s.anchorH)];
-  n.parts.forEach((p, i) => {
-    const pos = n.parts.length === 1 ? "single" : i === 0 ? "first" : i === n.parts.length - 1 ? "last" : "middle";
-    const e = emitPart(p, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
-    ui.add(e.file);
-    lines.push(element(e.component, e.props, "        "));
-  });
+  const inner = partLines(n.parts, s, labels, "        ");
+  inner.ui.forEach((u) => ui.add(u));
+  lines.push(...inner.lines);
   lines.push("      </Place>");
   return { ui, lists, lines };
 }
@@ -50,6 +59,16 @@ function sections(blocks: Block[]): Block[][] {
     size += b.lines.length;
   }
   return out;
+}
+
+/** the body inside the screen's form: a validated form when it has x-validate fields (Phone layout only), else a plain one, else as is */
+export function wrapForm(s: Screen, form: "valid" | "plain" | null, body: string[], labels: Record<string, string>): { inner: string[]; formImports: string[] } {
+  // a validated form is checked by the server with the Phone layout's ids, so only the Phone layout can be one
+  const vf = form === "valid" ? validatedForm(s, body, labels.submitError) : null;
+  const scope = [`      <FormScope onSubmit={(values) => client.postJson(${lit(`/api/forms/${s.ident}`)}, values)} errorText={${lit(labels.submitError)}}>`, ...body.map((x) => "  " + x), "      </FormScope>"];
+  const inner = vf ? vf.inner : form ? scope : body;
+  const formImports = vf ? vf.imports : form ? [`import { client } from "../net.ts";`, `import { FormScope } from "../ui/Form.tsx";`] : [];
+  return { inner, formImports };
 }
 
 export type Emitted = { files: Map<string, string>; ui: Set<string>; lists: Set<string>; partImports: string[]; formImports: string[]; element: string[] };
@@ -72,11 +91,7 @@ export function emitLayout(model: Model, s: Screen, l: Layout, labels: Record<st
       "  void tabs;", "  return (", "    <>", ...chunk.flatMap((b) => b.lines), "    </>", "  );", "}"].join("\n"));
     body.push(`      <${name} go={go} tabs={tabs} />`);
   });
-  // a validated form is checked by the server with the Phone layout's ids, so only the Phone layout can be one
-  const vf = l.form && !large ? validatedForm(s, body, labels.submitError) : null;
-  const scope = [`      <FormScope onSubmit={(values) => client.postJson(${lit(`/api/forms/${s.ident}`)}, values)} errorText={${lit(labels.submitError)}}>`, ...body.map((x) => "  " + x), "      </FormScope>"];
-  const inner = vf ? vf.inner : l.form ? scope : body;
-  const formImports = vf ? vf.imports : l.form ? [`import { client } from "../net.ts";`, `import { FormScope } from "../ui/Form.tsx";`] : [];
+  const { inner, formImports } = wrapForm(s, l.form && !large ? "valid" : l.form ? "plain" : null, body, labels);
   const partImports = parts.length > 1 ? parts.map((_, k) => `import { ${s.ident}${tag}Part${k + 1} } from "./${s.ident}${tag}Part${k + 1}.tsx";`) : [];
   const width = large ? ` ${prop("width", l.w)}` : "";
   const open = `    <Screen ${prop("id", s.id)} ${prop("bg", s.bg)}${width} ${prop("height", l.h)} ${prop("length", l.length)} ${prop("label", s.name)}${large ? " fill" : ""}>`;
