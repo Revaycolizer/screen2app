@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Pick } from "./Pick.tsx";
 import { checkBaseUrl, PRESETS, type Wire } from "../ai/providers.ts";
 import type { Ai } from "./useAi.ts";
 
@@ -38,8 +39,8 @@ export function AiSettings({ ai, onClose }: { ai: Ai; onClose: () => void }) {
     <div className="scrim" onClick={onClose} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="dialog" role="dialog" aria-label="AI provider" onClick={(e) => e.stopPropagation()}>
         <h2>AI provider</h2>
-        <label className="field"><span>Provider</span><select value={provider} onChange={(e) => pick(e.target.value)}>{PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-        {provider === "custom" && <label className="field"><span>Protocol</span><select value={wire} onChange={(e) => setWire(e.target.value as Wire)}><option value="openai">OpenAI-compatible</option><option value="anthropic">Anthropic</option></select></label>}
+        <label className="field"><span>Provider</span><Pick value={provider} onChange={pick} options={PRESETS.map((p) => ({ value: p.id, label: p.name }))} /></label>
+        {provider === "custom" && <label className="field"><span>Protocol</span><Pick value={wire} onChange={(v) => setWire(v as Wire)} options={[{ value: "openai", label: "OpenAI-compatible" }, { value: "anthropic", label: "Anthropic" }]} /></label>}
         <label className="field"><span>Base URL</span><input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://api.example.com/v1" spellCheck={false} />{!addr.ok && baseUrl && <small className="bad">{addr.error}</small>}</label>
         <label className="field"><span>API key{preset.needsKey ? "" : " (not needed here)"}</span>
           <input type="password" autoComplete="new-password" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} placeholder={kept ? "Saved. Type a new key to replace it" : "Paste your key"} /></label>

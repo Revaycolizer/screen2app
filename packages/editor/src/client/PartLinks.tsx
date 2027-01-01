@@ -1,4 +1,5 @@
 import { linkAt, openables, OPEN, slotsOf, targets, TRANSITIONS } from "../ops/links.ts";
+import { Pick } from "./Pick.tsx";
 import type { Item } from "../ops/types.ts";
 import type { Design } from "../ops/types.ts";
 import { Prop, Seg } from "./Controls.tsx";
@@ -18,11 +19,7 @@ export function PartLinks({ design, item, act }: { design: Design; item: Item; a
         return (
           <div key={s.key}>
             <Prop label={s.label}>
-              <select aria-label={`${s.label} goes to`} value={link?.to ?? ""} onChange={(e) => act.setLink(item.id, s.key, e.target.value ? { to: e.target.value, transition: link?.transition ?? dflt } : null)}>
-                <option value="">Nothing</option>
-                {to.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                {opens.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
+              <Pick label={`${s.label} goes to`} value={link?.to ?? ""} onChange={(v) => act.setLink(item.id, s.key, v ? { to: v, transition: link?.transition ?? dflt } : null)} options={[{ value: "", label: "Nothing" }, ...to.map((t) => ({ value: t.id, label: t.name })), ...opens.map((t) => ({ value: t.id, label: t.name }))]} />
             </Prop>
             {link && !link.to.startsWith(OPEN) && <Prop label="Opens with"><Seg value={link.transition} options={TRANSITIONS} onChange={(t) => act.setLink(item.id, s.key, { to: link.to, transition: t })} /></Prop>}
           </div>

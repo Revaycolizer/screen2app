@@ -1,4 +1,5 @@
 import { COLUMN_TYPES, TYPE_WORDS, type Column, type ColumnType } from "../ops/data.ts";
+import { Pick } from "./Pick.tsx";
 import { Draft } from "./Draft.tsx";
 import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
@@ -10,9 +11,7 @@ export function ColumnRow({ t, c, col, act }: { t: number; c: number; col: Colum
   return (
     <div className="col-row">
       <Draft label={`${at} name`} value={col.name} onCommit={(v) => set({ name: v })} />
-      <select aria-label={`${at} type`} value={col.type} onChange={(e) => set({ type: e.target.value as ColumnType })}>
-        {COLUMN_TYPES.map((k) => <option key={k} value={k}>{TYPE_WORDS[k]}</option>)}
-      </select>
+      <Pick label={`${at} type`} value={col.type} onChange={(v) => set({ type: v as ColumnType })} options={COLUMN_TYPES.map((k) => ({ value: k, label: TYPE_WORDS[k] }))} />
       <button className="ib" aria-label={`Remove column ${col.name}`} onClick={() => act.removeColumn(t, c)}><Icon name="trash" /></button>
       <label><input type="checkbox" aria-label={`${at} may be empty`} checked={!!col.optional} onChange={(e) => set({ optional: e.target.checked })} />May be empty</label>
       <label><input type="checkbox" aria-label={`${at} is unique`} checked={!!col.unique} onChange={(e) => set({ unique: e.target.checked })} />Unique</label>

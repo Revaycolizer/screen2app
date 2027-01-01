@@ -1,30 +1,26 @@
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useCommand } from "one";
 import type { Actions } from "./useEditor.ts";
 import type { State } from "./state.ts";
 
-const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? "");
-
 type Ui = { insert: () => void; escape: () => void; tool: (t: "select" | "hand") => void; palette: () => void };
 
-/** I, V, H, Ctrl+K, Esc, Delete, Ctrl+Z / Ctrl+Shift+Z, Ctrl+D, Ctrl+S, Ctrl+= / Ctrl+-: keys never act while a field has focus, except Ctrl+S */
+/** The same keys as the browser editor, as One commands (they are also the window's menu bar, see windowCommands.ts) */
 export function useShortcuts(s: State | null, act: Actions, ui: Ui) {
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey;
-      const k = e.key.toLowerCase();
-      if (mod && k === "s") return e.preventDefault(), void act.save();
-      if (typing(e) || !s) return;
-      if (mod && k === "z") return e.preventDefault(), void (e.shiftKey ? act.redo() : act.undo());
-      if (mod && k === "d" && s.selected) return e.preventDefault(), void act.duplicate(s.selected);
-      if (mod && (k === "=" || k === "+")) return e.preventDefault(), void act.zoom(s.zoom + 0.1);
-      if (mod && k === "-") return e.preventDefault(), void act.zoom(s.zoom - 0.1);
-      if (mod && k === "k") return e.preventDefault(), void ui.palette();
-      if (!mod && !e.altKey && (k === "v" || k === "h")) return e.preventDefault(), void ui.tool(k === "h" ? "hand" : "select");
-      if (!mod && !e.altKey && k === "i") return e.preventDefault(), void ui.insert();
-      if (k === "escape") { act.select(null); ui.escape(); }
-      if ((k === "delete" || k === "backspace") && s.selected) return e.preventDefault(), void act.remove(s.selected);
-    };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
-  }, [s, act, ui]);
+  // a command keeps the handler it was first given, so each one reads the latest state through this ref
+  const now = useRef({ s, act, ui });
+  now.current = { s, act, ui };
+  const run = (f: (s: State, a: Actions, u: Ui) => void) => () => { const n = now.current; if (n.s) f(n.s, n.act, n.ui); };
+  useCommand("file.save", () => void now.current.act.save());
+  useCommand("edit.undo", run((_, a) => a.undo()));
+  useCommand("edit.redo", run((_, a) => a.redo()));
+  useCommand("edit.duplicate", run((s, a) => s.selected && a.duplicate(s.selected)));
+  useCommand("edit.delete", run((s, a) => s.selected && a.remove(s.selected)));
+  useCommand("edit.deselect", () => { now.current.act.select(null); now.current.ui.escape(); });
+  useCommand("view.zoomIn", run((s, a) => a.zoom(s.zoom + 0.1)));
+  useCommand("view.zoomOut", run((s, a) => a.zoom(s.zoom - 0.1)));
+  useCommand("view.commands", () => now.current.ui.palette());
+  useCommand("tool.select", () => now.current.ui.tool("select"));
+  useCommand("tool.hand", () => now.current.ui.tool("hand"));
+  useCommand("insert.part", () => now.current.ui.insert());
 }

@@ -17,6 +17,7 @@ import { design, history, layoutOf } from "./state.ts";
 import { addLargeFor, commandsFor, convertFor, dropScreen, pitchOf, removeLargeFor } from "./useCommands.ts";
 import { useAi } from "./useAi.ts";
 import { useEditor } from "./useEditor.ts";
+import { iconFamily } from "./iconFamily.ts";
 import { useFontLinks } from "./useFontLinks.ts";
 import { useHeld } from "./useHeld.ts";
 import { useUi } from "./useUi.ts";
@@ -32,7 +33,7 @@ export function App() {
   const good = useRef<Built | null>(null);
   const center = useRef<HTMLElement>(null);
   const fitted = useRef(false);
-  const built = useMemo(() => (s ? build(design(s), s.fonts.iconFontFamily ?? null, s.files) : null), [s && design(s), s?.fonts, s?.files]);
+  const built = useMemo(() => (s ? build(design(s), iconFamily(s.fonts), s.files) : null), [s && design(s), s?.fonts, s?.files]);
   if (built?.model) good.current = built;
   const shown = good.current;
   const preview = ui.mode === "preview";

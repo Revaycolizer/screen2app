@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Pick } from "./Pick.tsx";
 import { SIZES, type Size } from "../../../screen2app/src/core/flow-model.ts";
 import { isBox, type Raw } from "../ops/flow.ts";
 import { Prop, Switch } from "./Controls.tsx";
@@ -26,14 +27,14 @@ export function FlowFields({ id, node, act, list }: Props) {
     <Prop label={label}><input type="number" min={0} value={own(node, size, key) === undefined ? "" : String(own(node, size, key))} placeholder={hint(key)} onChange={(e) => set(key, e.target.value === "" ? undefined : Number(e.target.value))} /></Prop>
   );
   const pick = (key: string, label: string, options: string[]) => (
-    <Prop label={label}><select value={String(own(node, size, key) ?? "")} onChange={(e) => set(key, e.target.value || undefined)}><option value="">{hint(key) ? `as ${hint(key)}` : "default"}</option>{options.map((o) => <option key={o}>{o}</option>)}</select></Prop>
+    <Prop label={label}><Pick value={String(own(node, size, key) ?? "")} onChange={(v) => set(key, v || undefined)} options={[{ value: "", label: hint(key) ? `as ${hint(key)}` : "default" }, ...options]} /></Prop>
   );
   const dim = (key: "width" | "height", label: string) => {
     const v = own(node, size, key);
     return (
       <Prop label={label}>
         <span className="pair">
-          <select aria-label={`${label} mode`} value={dimMode(v)} onChange={(e) => set(key, e.target.value === "auto" ? undefined : e.target.value === "fixed" ? 320 : e.target.value)}>{["auto", "fill", "hug", "fixed"].map((o) => <option key={o}>{o}</option>)}</select>
+          <Pick label={`${label} mode`} value={dimMode(v)} onChange={(x) => set(key, x === "auto" ? undefined : x === "fixed" ? 320 : x)} options={["auto", "fill", "hug", "fixed"]} />
           {typeof v === "number" && <input type="number" min={1} aria-label={`${label} in px`} value={v} onChange={(e) => set(key, Number(e.target.value) || undefined)} />}
         </span>
       </Prop>
