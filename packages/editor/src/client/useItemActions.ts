@@ -16,7 +16,7 @@ export function itemActions(up: (f: (x: State) => State) => void) {
     setLink: (id: string, slot: string, link: Link | null) => put((d) => setLink(d, id, slot, link), `link:${id}:${slot}`),
     renameEntry: (id: string, i: number, patch: Partial<Entry>) => put((d) => renameEntry(d, id, i, patch), `entry:${id}:${i}:${Object.keys(patch)[0]}`),
     setCustomProp: (id: string, key: string, v: Value | null) => put((d) => setCustomProp(d, id, key, v), `prop:${id}:${key}`),
-    setWindow: (p: { title?: string; size?: [number, number] | null }) => put((d) => setWindow(d, p), `window:${Object.keys(p)[0]}`),
+    setWindow: (p: { title?: string; menu?: string; size?: [number, number] | null }) => put((d) => setWindow(d, p), `window:${Object.keys(p)[0]}`),
     addCommand: () => put(addCommand),
     setCommand: (i: number, p: Partial<Command>) => put((d) => setCommand(d, i, p), `command:${i}:${Object.keys(p)[0]}`),
     removeCommand: (i: number) => put((d) => removeCommand(d, i)),

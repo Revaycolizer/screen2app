@@ -27,13 +27,15 @@ test("a design made for windows (containers or a Large layout) opens at a window
   assert.match(gen(d).files.get("routes/_desktop.ts")!, /size: \[1120, 760\]/);
 });
 
-test("the design sets the title and size, and the commands become menu entries that go to screens", () => {
-  const d = design({ title: "Pantry Desk", size: [900, 640], commands: [{ label: "Add item", shortcut: "Mod+N", to: "add" }, { label: "Go back", shortcut: "Alt+Left", to: "back" }] });
+test("the design sets the title and size, and the commands become a menu with shortcuts that go to screens", () => {
+  const d = design({ title: "Pantry Desk", size: [900, 640], menu: "Pantry", commands: [{ label: "Add item", shortcut: "Mod+N", to: "add" }, { label: "Go back", shortcut: "Alt+Left", to: "back" }] });
   const { files } = gen(d);
-  assert.match(files.get("routes/_desktop.ts")!, /title: "Pantry Desk", size: \[900, 640\]/);
-  const c = files.get("routes/_commands.ts")!;
-  assert.match(c, /"cmd\.0": \{ label: "Add item", shortcut: "Mod\+N" \}/);
-  assert.match(c, /"cmd\.1": \{ label: "Go back", shortcut: "Alt\+Left" \}/);
+  const w = files.get("routes/_desktop.ts")!;
+  assert.match(w, /title: "Pantry Desk", size: \[900, 640\]/);
+  assert.match(w, /"cmd\.0": \{ label: "Add item", shortcut: "Mod\+N" \}/);
+  assert.match(w, /"cmd\.1": \{ label: "Go back", shortcut: "Alt\+Left" \}/);
+  assert.match(w, /menu: \[\{ label: "Pantry", items: \["cmd\.0", "cmd\.1"\] \}\]/);
+  assert.ok(!files.has("routes/_commands.ts"), "One reads a menu's commands from this file, so they are not written twice");
   const h = files.get("native/commands.tsx")!;
   assert.match(h, /useCommand\("cmd\.0", \(\) => go\("\/add", "fade"\)\);/);
   assert.match(h, /useCommand\("cmd\.1", \(\) => go\("back"\)\);/);
@@ -41,9 +43,13 @@ test("the design sets the title and size, and the commands become menu entries t
   assert.ok(validateDesign(d).ok);
 });
 
-test("without commands there are no command files and the native layout is the one it was", () => {
+test("the menu is called Go unless the design names it", () => {
+  assert.match(gen(design({ commands: [{ label: "A", shortcut: "Mod+N", to: "add" }] })).files.get("routes/_desktop.ts")!, /menu: \[\{ label: "Go"/);
+});
+
+test("without commands there is no menu, no command file and the native layout is the one it was", () => {
   const { files } = gen(design({ title: "Only a title" }));
-  assert.ok(!files.has("routes/_commands.ts") && !files.has("native/commands.tsx"));
+  assert.ok(!files.has("native/commands.tsx") && !/menu:|commands:/.test(files.get("routes/_desktop.ts")!));
   assert.match(files.get("routes/_layout.native.tsx")!, /return <Slot \/>;/);
   assert.ok(!/DesktopCommands/.test(files.get("routes/_layout.native.tsx")!));
 });
@@ -52,6 +58,7 @@ test("the checker names each problem in the desktop block", () => {
   assert.match(problems(design({ title: "" })), /desktop\.title/);
   assert.match(problems(design({ size: [100, 600] })), /desktop\.size/);
   assert.match(problems(design({ size: [900] })), /desktop\.size/);
+  assert.match(problems(design({ menu: "" })), /desktop\.menu/);
   const cmd = (over: object) => design({ commands: [{ label: "A", shortcut: "Mod+N", to: "add", ...over }] });
   assert.match(problems(cmd({ label: "" })), /label/);
   assert.match(problems(cmd({ to: "nowhere" })), /names no screen/);

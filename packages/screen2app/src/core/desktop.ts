@@ -1,7 +1,7 @@
 // The desktop window of an app: its title and size, and the commands (menu entries with shortcuts) that go to a screen.
 // Neutral data: no target code here.
 export type Command = { label: string; shortcut: string; to: string };
-export type Desktop = { title?: string; size?: [number, number]; commands: Command[] };
+export type Desktop = { title?: string; size?: [number, number]; menu?: string; commands: Command[] };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 export const MAX_COMMANDS = 12;
@@ -25,6 +25,7 @@ export function desktopProblems(raw: unknown, screens: Set<string>): string[] {
   if (raw.title !== undefined && !(typeof raw.title === "string" && raw.title.trim() !== "" && raw.title.length <= 80)) out.push("desktop.title: must be text of 1 to 80 characters");
   const s = raw.size;
   if (s !== undefined && !(Array.isArray(s) && s.length === 2 && s.every((n) => Number.isInteger(n) && n >= 240 && n <= 4000))) out.push("desktop.size: needs [width, height], whole numbers between 240 and 4000");
+  if (raw.menu !== undefined && !(typeof raw.menu === "string" && raw.menu.trim() !== "" && raw.menu.length <= 30)) out.push("desktop.menu: must be text of 1 to 30 characters");
   if (raw.commands === undefined) return out;
   if (!Array.isArray(raw.commands) || raw.commands.length > MAX_COMMANDS) return [...out, `desktop.commands: a list of at most ${MAX_COMMANDS}`];
   const seen = new Set<string>();
@@ -45,5 +46,5 @@ export function desktopProblems(raw: unknown, screens: Set<string>): string[] {
 export function desktopOf(raw: unknown): Desktop | null {
   if (!isObj(raw)) return null;
   const cs = Array.isArray(raw.commands) ? raw.commands.filter(isObj).map((c) => ({ label: String(c.label), shortcut: String(c.shortcut), to: String(c.to) })) : [];
-  return { ...(typeof raw.title === "string" ? { title: raw.title } : {}), ...(Array.isArray(raw.size) ? { size: [Number(raw.size[0]), Number(raw.size[1])] as [number, number] } : {}), commands: cs };
+  return { ...(typeof raw.title === "string" ? { title: raw.title } : {}), ...(typeof raw.menu === "string" ? { menu: raw.menu } : {}), ...(Array.isArray(raw.size) ? { size: [Number(raw.size[0]), Number(raw.size[1])] as [number, number] } : {}), commands: cs };
 }

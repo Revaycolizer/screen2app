@@ -30,6 +30,15 @@ test("the size the editor shows as the default is the one a native build opens a
   assert.deepEqual(windowOf(setWindow(d0(), { size: [800, 600] })), [800, 600]);
 });
 
+test("the menu's name is set, and put back to the default when emptied", () => {
+  let d = setWindow(addCommand(d0()), { menu: "Pantry" });
+  assert.equal(desktopOf(d).menu, "Pantry");
+  assert.match(generate(d as never, { target: "one", extra: { native: { platform: "android" } } }).files.get("routes/_desktop.ts")!, /menu: \[\{ label: "Pantry"/);
+  d = setWindow(d, { menu: " " });
+  assert.equal(desktopOf(d).menu, undefined);
+  assert.throws(() => setWindow(d, { menu: "x".repeat(31) }), /menu/);
+});
+
 test("a command is added with a free shortcut and the first screen, edited, and removed", () => {
   let d = addCommand(addCommand(d0()));
   const cs = desktopOf(d).commands;
@@ -63,5 +72,5 @@ test("a command goes to the screen it names in the generated app", () => {
   const d = setCommand(addCommand(d0()), 0, { label: "Add item", shortcut: "Mod+N", to: "add" });
   const files = generate(d as never, { target: "one", extra: { native: { platform: "android" } } }).files;
   assert.match(files.get("native/commands.tsx")!, /go\("\/add", "fade"\)/);
-  assert.match(files.get("routes/_commands.ts")!, /"Mod\+N"/);
+  assert.match(files.get("routes/_desktop.ts")!, /"Mod\+N"/);
 });

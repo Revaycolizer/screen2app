@@ -6,12 +6,12 @@ import { isFlowed } from "./flow.ts";
 import { largeFrame, screenFrames } from "./layouts.ts";
 import type { Design } from "./types.ts";
 
-export type DesktopBlock = { title?: string; size?: [number, number]; commands: Command[] };
+export type DesktopBlock = { title?: string; size?: [number, number]; menu?: string; commands: Command[] };
 export { MAX_COMMANDS };
 
 export const desktopOf = (d: Design): DesktopBlock => {
   const b = (d.desktop ?? {}) as Partial<DesktopBlock>;
-  return { ...(b.title ? { title: b.title } : {}), ...(b.size ? { size: b.size } : {}), commands: b.commands ?? [] };
+  return { ...(b.title ? { title: b.title } : {}), ...(b.size ? { size: b.size } : {}), ...(b.menu ? { menu: b.menu } : {}), commands: b.commands ?? [] };
 };
 
 /** the window a native build opens when the design sets no size: a window's for a design made for windows, else the phone's */
@@ -26,14 +26,14 @@ function write(d: Design, f: (b: DesktopBlock) => DesktopBlock): Design {
   const b = f(desktopOf(next));
   const bad = desktopProblems(b, new Set([...screenFrames(next).map((s) => s.id)]));
   if (bad.length) throw new Error(bad[0].replace(/^desktop\.?/, ""));
-  if (!b.title && !b.size && b.commands.length === 0) delete next.desktop;
-  else next.desktop = { ...(b.title ? { title: b.title } : {}), ...(b.size ? { size: b.size } : {}), ...(b.commands.length ? { commands: b.commands } : {}) };
+  if (!b.title && !b.size && !b.menu && b.commands.length === 0) delete next.desktop;
+  else next.desktop = { ...(b.title ? { title: b.title } : {}), ...(b.size ? { size: b.size } : {}), ...(b.menu ? { menu: b.menu } : {}), ...(b.commands.length ? { commands: b.commands } : {}) };
   return next;
 }
 
 /** set the title and/or size; an empty title or a `null` size goes back to the default */
-export const setWindow = (d: Design, p: { title?: string; size?: [number, number] | null }): Design =>
-  write(d, (b) => ({ ...b, ...("title" in p ? { title: p.title?.trim() || undefined } : {}), ...("size" in p ? { size: p.size ?? undefined } : {}) }));
+export const setWindow = (d: Design, p: { title?: string; menu?: string; size?: [number, number] | null }): Design =>
+  write(d, (b) => ({ ...b, ...("title" in p ? { title: p.title?.trim() || undefined } : {}), ...("menu" in p ? { menu: p.menu?.trim() || undefined } : {}), ...("size" in p ? { size: p.size ?? undefined } : {}) }));
 
 export const addCommand = (d: Design): Design => write(d, (b) => {
   if (b.commands.length >= MAX_COMMANDS) throw new Error(`a window has at most ${MAX_COMMANDS} commands`);

@@ -28,7 +28,8 @@ export function DesktopSection({ design, act }: { design: Design; act: Actions }
         <Prop label="Height"><Draft label="Window height" type="number" value={String(h)} onCommit={size(1)} /></Prop>
       </div>
       {b.size && <button className="wide" onClick={() => act.setWindow({ size: null })}>Use the default size ({dw} × {dh})</button>}
-      <p className="insp-note">Where the app runs as a Linux window. Commands show as menu entries, and their shortcuts work in the window.</p>
+      <p className="insp-note">Where the app runs as a Linux window. Commands are entries of a menu bar under the title, and their shortcuts work in the window.</p>
+      {b.commands.length > 0 && <Prop label="Menu name"><Draft label="Menu name" value={b.menu ?? ""} placeholder="Go" onCommit={(v) => act.setWindow({ menu: v })} /></Prop>}
       {b.commands.map((c, i) => (
         <div className="entry body" key={i}>
           <Draft label={`Command ${i + 1} label`} value={c.label} onCommit={(v) => act.setCommand(i, { label: v })} />
