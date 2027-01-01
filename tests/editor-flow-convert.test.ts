@@ -29,7 +29,9 @@ test("Home reads top to bottom as a column; the bottom bar stays at the bottom; 
   assert.equal(root.box, "column");
   const [body, nav] = root.children as Raw[];
   assert.deepEqual([body.box, body.height, nav.group], ["column", "fill", "g-home-nav"], "the bottom bar stays below a body that takes the room left");
-  assert.deepEqual((body.children as Raw[]).map((c) => c.group), ["g-home-bar", "g-home-tabs", "g-home-list", "g-home-fab"]);
+  const [bar, tabs, list, fab] = body.children as Raw[];
+  assert.deepEqual([bar.group, tabs.group, list.group], ["g-home-bar", "g-home-tabs", "g-home-list"]);
+  assert.deepEqual([fab.box, fab.justify, fab.pad, (fab.children as Raw[])[0].group], ["row", "end", 16, "g-home-fab"], "the add button stays at the right, 16 in from the edge");
 });
 
 test("parts side by side become a row with the gap they had, left to right", () => {

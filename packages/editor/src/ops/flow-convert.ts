@@ -37,7 +37,16 @@ export function convertToFlow(d: Design, s: Screen): Design {
     const c = Math.max(1, n.list.columns);
     return { box: "grid", gap: 12, columns: c, at: { tablet: { columns: Math.min(4, c + 1) }, desktop: { columns: Math.min(4, c + 2) } }, children: n.list.rows.map((r) => ({ group: groupOf(r.id) })) };
   };
-  const children: Raw[] = rows.map((r) => (r.length === 1 ? leaf(r[0]) : { box: "row", gap: gapOf(gaps(r.map((n) => n.box), "x"), 8), children: r.map(leaf) }));
+  // a part alone on its row keeps where it sat across the screen: to the right, centred, or in from the left edge
+  const placed = (n: Node): Raw => {
+    const raw = leaf(n);
+    const left = Math.max(0, Math.round(n.box.x)), right = Math.max(0, Math.round(s.w - n.box.x - n.box.w));
+    if (n.type === "list" || (left <= 2 && right <= 2)) return raw;
+    const wide = n.box.w >= s.w * 0.7, edge = (v: number) => Math.min(200, v);
+    if (Math.abs(left - right) <= 12) return { box: "row", ...(wide ? {} : { justify: "center" }), pad: edge(Math.round((left + right) / 2)), children: [wide ? { ...raw, width: "fill" } : raw] };
+    return right < left ? { box: "row", justify: "end", pad: edge(right), children: [raw] } : { box: "row", pad: edge(left), children: [wide ? { ...raw, width: "fill" } : raw] };
+  };
+  const children: Raw[] = rows.map((r) => (r.length === 1 ? placed(r[0]) : { box: "row", gap: gapOf(gaps(r.map((n) => n.box), "x"), 8), children: r.map(leaf) }));
   const lead = rows.map((r) => ({ y: Math.min(...r.map((n) => n.box.y)), h: Math.max(...r.map((n) => n.box.y + n.box.h)) - Math.min(...r.map((n) => n.box.y)), x: 0, w: 0 }));
   const gap = gapOf(gaps(lead, "y"), 8);
   // a bottom bar stays at the bottom of the window: what is above it is one column that takes the room left
