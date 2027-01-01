@@ -34,6 +34,8 @@ export const oneTarget: Target = {
   description: "One 3.x web app (React + HTML/CSS), file routes, +api mock endpoints",
   mergeAdapter: oneMerge,
   emit(model: Model, o: GenerateOptions): FileMap {
+    const flowed = model.screens.find((x) => x.flow);
+    if (flowed) throw new Error(`invalid design:\n  - screen "${flowed.id}" is built from containers (root), which the One target cannot generate yet`);
     const files: FileMap = new Map();
     const add = (m: Map<string, string>) => m.forEach((v, k) => files.set(k, v));
     const tuning = (o.extra.client as ClientTuning | undefined) ?? DEFAULT_TUNING;

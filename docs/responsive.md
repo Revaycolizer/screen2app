@@ -56,3 +56,28 @@ part is an ordinary part you can move and resize.
 - Android phones are always below 768 dp; the Large layout on an Android tablet has not been run on a device.
 
 The [editor](../packages/editor/README.md) draws both layouts and switches between them.
+
+## Containers (in progress)
+
+A screen can be built from containers instead of positions, so it is laid out once and adapts at three sizes:
+Phone, Tablet (from 600 px) and Desktop (from 1024 px). Set `breakpoints` at the top of the design to change them.
+The format is checked and read today; generating the app from it arrives in the next change, and until then the
+generator refuses such a design with a clear message.
+
+```json
+{ "id": "home", "name": "Pantry", "x": 0, "y": 0,
+  "root": { "box": "column", "children": [
+    { "group": "g-home-bar" },
+    { "box": "row", "gap": 24, "at": { "desktop": { "gap": 48 } },
+      "children": [ { "group": "g-home-list", "width": "fill" }, { "group": "g-home-fab", "show": ["phone", "tablet"] } ] },
+    { "part": "nav-0", "show": ["phone"] } ] } }
+```
+
+- A node is one of `box` (`row`, `column`, `grid` or `free`), `part` (an item id) or `group` (a group id). Each part
+  is placed once; a group already placed by a container is not also placed by its position.
+- Box fields: `gap`, `pad` (0 to 200), `align` (`start` `center` `end` `stretch`), `justify` (`start` `center` `end`
+  `between` `around`), `wrap`, `columns` (1 to 12, for `grid`), `width` and `height` (`fill`, `hug` or a number).
+- `at: { tablet: {...}, desktop: {...} }` changes fields from that size up (Phone is the base); `dir` (`row` or `column`)
+  can only be set there. `show: [sizes]` hides the node at the other sizes.
+- `free` keeps today's absolute layout: `w`, `h` and `group` children placed by their own x and y.
+- Limits: 12 levels, 500 nodes. A frame with `root` cannot also have a large layout.

@@ -2,6 +2,7 @@
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
 import { isKind } from "./kinds.ts";
+import { flowProblems } from "./validate-flow.ts";
 import { isLarge, layoutProblems } from "./validate-layouts.ts";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -11,6 +12,7 @@ export type DesignDoc = {
   title?: string;
   brief?: string;
   frame?: string;
+  breakpoints?: { tablet: number; desktop: number };
   paletteKey?: string;
   customPalette?: Record<string, string>;
   theme?: Record<string, unknown>;
@@ -64,5 +66,6 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       if (isObj(it.actions)) for (const [slot, a] of Object.entries(it.actions)) if (!linkOk(a)) problems.push(`${at}: actions.${slot}.to names no screen`);
     });
   });
+  problems.push(...flowProblems(doc as Parameters<typeof flowProblems>[0]));
   return problems.length ? { ok: false, problems } : { ok: true, doc: doc as unknown as DesignDoc };
 }
