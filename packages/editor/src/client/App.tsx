@@ -11,7 +11,7 @@ import { build, type Built } from "./build.ts";
 import { useShortcuts } from "./shortcuts.ts";
 import { screenFrames } from "../ops/layouts.ts";
 import { design, history, layoutOf } from "./state.ts";
-import { addLargeFor, commandsFor, dropScreen, pitchOf, removeLargeFor } from "./useCommands.ts";
+import { addLargeFor, commandsFor, convertFor, dropScreen, pitchOf, removeLargeFor } from "./useCommands.ts";
 import { useAi } from "./useAi.ts";
 import { useEditor } from "./useEditor.ts";
 import { useHeld } from "./useHeld.ts";
@@ -55,7 +55,7 @@ export function App() {
   const model = shown?.model;
   const newScreen = () => act.addScreen(pitchOf(model));
   const layout = layoutOf(s);
-  const lc = { addLarge: addLargeFor(s, model, act), removeLarge: removeLargeFor(s, model, act) };
+  const lc = { addLarge: addLargeFor(s, model, act), removeLarge: removeLargeFor(s, model, act), convert: convertFor(s, model, act) };
   const hasLarge = !!model?.screens.find((x) => x.id === s.screen)?.large;
   const toggleDrawer = () => ui.setDrawer(!ui.drawer);
   return (
@@ -63,7 +63,7 @@ export function App() {
       <style>{shown?.css}</style>
       <TopBar file={s.file} dirty={dirty} note={s.note} undo={history(s).undo} redo={history(s).redo} zoom={s.zoom} problems={problems.length} mode={ui.mode} act={act} onMode={ui.setMode} onExport={() => ui.setExporting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} />
       <Rail panel={ui.panel} problems={problems.length} theme={ui.theme} onPanel={() => ui.setPanel(!ui.panel)} onInsert={() => ui.setInserting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} onTheme={ui.flip} />
-      <aside className="left"><div className="scroll">{model && <Layers model={model} screen={s.screen} layout={layout} size={s.size} selected={s.selected} act={act} onAddScreen={newScreen} onLarge={() => (hasLarge ? act.layout("large") : lc.addLarge(true))} />}</div></aside>
+      <aside className="left"><div className="scroll">{model && <Layers model={model} screen={s.screen} layout={layout} size={s.size} selected={s.selected} act={act} onAddScreen={newScreen} onAddFlow={() => act.addFlowScreen(pitchOf(model))} onLarge={() => (hasLarge ? act.layout("large") : lc.addLarge(true))} />}</div></aside>
       <main className="center" ref={center}>
         {model && <Canvas model={model} design={d} selected={preview ? null : s.selected} screen={s.screen} layout={layout} size={s.size} zoom={s.zoom} hand={ui.tool === "hand" || space} onSelect={preview ? none : act.select} onMove={preview ? none : act.move} onScreen={act.screen} onZoom={act.zoom} onDuplicate={act.duplicate} onRemove={act.remove} />}
         {problems.length > 0 && <div className="banner">Showing the last valid version. Fix the problems to see your latest edit.</div>}

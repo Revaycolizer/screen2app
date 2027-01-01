@@ -18,3 +18,8 @@
 .row .chev.shut { transform: rotate(-90deg); }
 .empty { margin: 8px; padding: 12px; border-radius: 8px; border: 1px dashed var(--control); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .row .chev { transition: none; } }
+.row.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.row.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.row.drop-inside { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.row.dim { opacity: 0.55; }
+.sec-h .adds { margin-left: auto; display: flex; gap: 2px; }

@@ -1,6 +1,7 @@
 import type { Model } from "../../../screen2app/src/core/model.ts";
 import { buildCommands, type Command } from "./commands.ts";
-import { isFlowed } from "../ops/flow.ts";
+import { boxes, isFlowed } from "../ops/flow.ts";
+import { locateNode } from "../ops/flow-tree.ts";
 import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import { ownedAll, ownedIds } from "./owned.ts";
 import { design, dirty, history, layoutOf, type State } from "./state.ts";
@@ -26,6 +27,12 @@ export const addLargeFor = (s: State, m: Model | null | undefined, act: Actions)
   if (cur) act.addLarge(cur.id, copy ? { owned: ownedIds(cur), width: cur.w } : undefined);
 };
 
+/** make the current screen responsive: a column of rows from where its parts are */
+export const convertFor = (s: State, m: Model | null | undefined, act: Actions) => () => {
+  const cur = current(s, m);
+  if (cur) act.convert(cur);
+};
+
 /** remove the current screen's Large layout with the parts drawn on it */
 export const removeLargeFor = (s: State, m: Model | null | undefined, act: Actions) => () => {
   const cur = current(s, m);
@@ -33,12 +40,23 @@ export const removeLargeFor = (s: State, m: Model | null | undefined, act: Actio
 };
 
 /** the commands the command bar can run right now */
+/** what the selection is in a screen of containers */
+const treeOf = (s: State): "none" | "part" | "box" | "top" => {
+  const n = s.selected ? locateNode(design(s), s.selected) : null;
+  return !n ? "none" : !n.parent ? "top" : boxes(design(s)).has(s.selected!) ? "box" : "part";
+};
+/** a screen laid out by position, with no large layout, can be made responsive */
+const convertible = (s: State) => {
+  const f = design(s).frames.find((x) => x.id === s.screen);
+  return !!f && !isFlowed(f) && !largeFrame(design(s), f.id);
+};
+
 export function commandsFor(s: State, m: Model | null | undefined, act: Actions, ui: Ui, problems: number, fit: () => void): Command[] {
   const h = history(s);
   return buildCommands({
     screens: screenFrames(design(s)).map((f) => ({ id: f.id, name: f.name })),
     hasLarge: !!(s.screen && largeFrame(design(s), s.screen)), layout: layoutOf(s),
-    flowed: isFlowed(design(s).frames.find((f) => f.id === s.screen)), size: s.size,
+    flowed: isFlowed(design(s).frames.find((f) => f.id === s.screen)), size: s.size, tree: treeOf(s), convertible: convertible(s),
     selected: !!s.selected, canUndo: h.undo, canRedo: h.redo, dirty: dirty(s), problems,
     theme: ui.theme, preview: ui.mode === "preview", panel: ui.panel, tool: ui.tool,
     go: {
@@ -47,6 +65,8 @@ export function commandsFor(s: State, m: Model | null | undefined, act: Actions,
       zoom: act.zoom, zoomBy: (d) => act.zoom(s.zoom + d), togglePanel: () => ui.setPanel(!ui.panel),
       togglePreview: () => ui.setMode(ui.mode === "preview" ? "design" : "preview"), flipTheme: ui.flip, showProblems: () => ui.setDrawer(true),
       tool: ui.setTool, goto: act.screen,
+      newFlowScreen: () => act.addFlowScreen(pitchOf(m)), convert: convertFor(s, m, act), wrap: (k) => s.selected && act.wrap(s.selected, k),
+      ungroup: () => s.selected && act.ungroup(s.selected), reorder: (d) => s.selected && act.reorder(s.selected, d),
     },
   });
 }

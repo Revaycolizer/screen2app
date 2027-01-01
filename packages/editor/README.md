@@ -23,9 +23,15 @@ Each screen has a Phone layout and, optionally, a Large layout (the `Phone | Lar
 [responsive screens](../../docs/responsive.md).
 
 A screen built from containers (`root` in the design file) is drawn at the size picked in the left panel, Phone, Tablet or
-Desktop, with the same rules the export writes, and its layers are a tree of containers. Click a container or a part to
-select it; insert puts a new part in the selected container, and delete, duplicate and undo keep the tree valid. Changing
-a container's settings is done in the design file for now.
+Desktop, with the same rules the export writes, and its layers are a tree of containers.
+
+- **Start one:** "Make responsive with containers" in the right panel (or `Ctrl+K`) turns a screen laid out by position into
+  a column of rows with every part kept; the button next to "+" in Screens adds an empty responsive screen.
+- **Edit:** click a container, group or part in the tree or on the canvas. Settings (gap, padding, align, justify, columns,
+  wrap, width, height, max width) are set for "All sizes" or "Tablet and up" / "Desktop and up"; "Shown on" hides it at a size.
+- **Arrange:** drag rows in the tree (top quarter = before, bottom = after, middle = inside a container), or use Earlier,
+  Later, Wrap in row/column/grid and Ungroup. An impossible move leaves the design alone and says why in the status bar.
+- Insert puts a new part in the selected container; delete, duplicate and undo keep the tree valid.
 
 ## Export
 Export writes the same files `screen2app design.json --target one` writes for the same flags, next to the

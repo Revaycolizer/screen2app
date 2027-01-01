@@ -91,3 +91,9 @@ section files (`HomeScreenPart1.tsx` and its `.css`), each within 100 lines. A d
 
 Not yet: the Android and Linux build refuses a design with containers, and the editor does not draw or edit them.
 A floating part (a dialog, a snackbar) is an ordinary item in the flow; put it in a `free` container to place it.
+
+### In the editor
+
+The editor starts, draws and edits container screens; see the [editor README](../packages/editor/README.md). A generated
+list (a run of list rows from your backend) is one item of its container: put it in a grid and it takes one cell, its rows
+stay in one column.

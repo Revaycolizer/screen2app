@@ -9,6 +9,7 @@ import { locate } from "../ops/find.ts";
 import { boxes, isFlowed, prune, withBoxIds } from "../ops/flow.ts";
 import { deleteBox, insertFlowed, parentBox, placeCopy } from "../ops/flow-edit.ts";
 import { post } from "./api.ts";
+import { flowActions } from "./useFlowActions.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
 export type ExportReply = { ok: boolean; text: string };
@@ -23,6 +24,7 @@ export function useEditor() {
   const change = useCallback((f: (d: Design) => Design, key?: string) => up((x) => edit(x, f(design(x)), x.selected, key)), [up]);
 
   const act = {
+    ...flowActions(up, change),
     select: (id: string | null) => up((x) => select(x, id)),
     screen: (id: string, layout?: "phone" | "large") => up((x) => ({ ...x, screen: id, ...(layout ? { layout } : {}) })),
     layout: (layout: "phone" | "large") => up((x) => ({ ...x, layout })),
@@ -32,7 +34,7 @@ export function useEditor() {
     redo: () => up(doRedo),
     set: (id: string, key: string, v: Value) => change((d) => setProp(d, id, key, v), `set:${id}:${key}`),
     move: (gid: string, x: number, y: number) => change((d) => moveGroup(d, gid, x, y), `move:${gid}`),
-    remove: (id: string) => change((d) => (locate(d, id) ? prune(deleteItem(d, id)) : boxes(d).get(id)?.parent ? deleteBox(d, id) : d)),
+    remove: (id: string) => change((d) => (locate(d, id) ? prune(deleteItem(d, id)) : boxes(d).get(id)?.parent ? deleteBox(d, id) : d.groups.some((g) => g.id === id) ? prune({ ...d, groups: d.groups.filter((g) => g.id !== id) }) : d)),
     duplicate: (id: string) => up((x) => {
       if (!locate(design(x), id)) return x; // a container is not duplicated
       const r = duplicateItem(design(x), id);

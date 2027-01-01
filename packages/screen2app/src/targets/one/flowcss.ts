@@ -19,7 +19,8 @@ const merged = (f: Fields, size: Size): BoxProps => Object.assign({}, f.props, R
 
 function base(f: Flow, size: Size, root: boolean): Decl {
   const m = merged(f, size);
-  const box: Decl = { ...width(m.width), ...height(m.height), ...(m.maxWidth ? { "max-width": px(m.maxWidth), "margin-left": "auto", "margin-right": "auto" } : {}) };
+  // a maximum width with side margins needs a width to fill up to it, or the box shrinks to its content in a column
+  const box: Decl = { ...width(m.width ?? (m.maxWidth ? "fill" : undefined)), ...height(m.height), ...(m.maxWidth ? { "max-width": px(m.maxWidth), "margin-left": "auto", "margin-right": "auto" } : {}) };
   if (f.type === "free") return { display: "block", "box-sizing": "border-box", position: "relative", ...width(m.width ?? f.w), height: px(f.h) };
   if (f.type === "leaf") {
     // no width of its own: it stretches in a column and hugs in a row, until the design says `fill` or a number

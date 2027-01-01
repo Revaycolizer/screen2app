@@ -1,26 +1,26 @@
-import { FIELDS } from "../../../screen2app/src/core/flow-model.ts";
 import { boxes } from "../ops/flow.ts";
 import type { Design } from "../ops/types.ts";
+import { FlowActions } from "./FlowActions.tsx";
+import { FlowFields } from "./FlowFields.tsx";
 import { Icon } from "./Icon.tsx";
+import { Seg } from "./Controls.tsx";
 import type { Actions } from "./useEditor.ts";
 
-type Raw = Record<string, unknown>;
-const show = (o: Raw) => FIELDS.filter((k) => o[k] !== undefined).map((k) => `${k} ${String(o[k])}`).join(" · ") || "none set";
 const NAMES: Record<string, string> = { row: "Row", column: "Column", grid: "Grid", free: "Free layout" };
+const KINDS = ["row", "column", "grid"];
 
-/** a container, as the file holds it: what it sets at Phone and from each larger size up */
+/** a container: what kind it is, its settings at each size, where it shows, and where it sits */
 export function BoxInfo({ design, id, act }: { design: Design; id: string; act: Actions }) {
   const b = boxes(design).get(id);
   if (!b) return null;
   const n = b.node;
-  const at = (n.at ?? {}) as Record<string, Raw>;
   const count = Array.isArray(n.children) ? n.children.length : 0;
   return (
     <div className="scroll">
       <div className="insp-head"><span className="tile"><Icon name="group" size={18} /></span><div><h2>{NAMES[String(n.box)] ?? "Container"}</h2><small>{id} · {count} inside</small></div></div>
-      <div className="insp-sec"><h3>Settings</h3>
-        <dl className="facts"><dt>Phone</dt><dd>{show(n)}</dd>{(["tablet", "desktop"] as const).map((z) => at[z] && <><dt key={z}>{z[0].toUpperCase() + z.slice(1)}</dt><dd>{show(at[z])}</dd></>)}<dt>Shown on</dt><dd>{Array.isArray(n.show) ? n.show.join(", ") : "every size"}</dd></dl>
-      </div>
+      {n.box !== "free" && <div className="insp-sec"><h3>Kind</h3><Seg value={String(n.box)} options={KINDS} onChange={(k) => act.setKind(id, k as "row" | "column" | "grid")} /></div>}
+      <FlowFields key={id} id={id} node={n} act={act} />
+      <FlowActions id={id} node={n} top={!b.parent} act={act} />
       <div className="insp-actions">
         <button className="danger" onClick={() => act.remove(id)} disabled={!b.parent} title={b.parent ? "Delete this container and everything in it" : "A screen needs its top container"}><Icon name="trash" />Delete</button>
       </div>

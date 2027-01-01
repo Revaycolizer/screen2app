@@ -4,7 +4,7 @@ export function StatusBar({ dirty, note, file, screens, parts, problems }: Props
   return (
     <footer className="status">
       <i className={dirty ? "dot unsaved" : "dot"} />
-      <span>{dirty ? "Unsaved changes" : note || "Saved"}</span>
+      <span className={note && note !== "Saved" ? "warn" : undefined}>{note && note !== "Saved" ? note : dirty ? "Unsaved changes" : "Saved"}</span>
       <span>{screens} screens · {parts} parts</span>
       <span className="grow" />
       <span className="mono">{file}</span>
