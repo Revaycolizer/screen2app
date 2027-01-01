@@ -3,14 +3,36 @@
 A local design editor. It opens a screen2app `design.json` in the browser, draws every screen with the
 generator's own UI kit (so the canvas is what the app will look like), lets you edit it, and exports the One app.
 
+## Run it
+
+You need [Bun](https://bun.com) and a clone of this repository (the editor is not published to a registry).
+
 ```sh
-bun run editor examples/pantry/design.json
+bun install                                   # once, from the repository root
+cp examples/pantry/design.json my-design.json # Save writes the file in place: work on a copy
+bun run editor my-design.json
 ```
 
-It prints `http://127.0.0.1:<port>/`. Bun bundles the browser code in memory at start-up; nothing is written
-to disk and no network is needed except for the font links you pass. Flags: `--port N`,
-`--font-css URL`, `--icon-font-css URL`, `--icon-font-family NAME` (the same as the generator's, so the canvas
-and the export use the same fonts).
+It prints `http://127.0.0.1:<port>/`; open that address in your browser. With no file it opens `design.json` in the
+current folder. Stop it with `Ctrl+C`.
+
+| flag | what it does |
+|---|---|
+| `--port N` | use this port (default: a free one). If it says the address is in use, an earlier editor is still running: stop it or pick another port |
+| `--icon-font-css URL` and `--icon-font-family NAME` | the icon font, so icons are drawn and not shown as words |
+| `--font-css URL` | the text font |
+
+With the fonts the examples use (they load from Google Fonts, so this needs a network; nothing else does):
+
+```sh
+bun run editor my-design.json \
+  --icon-font-css "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" --icon-font-family "Material Symbols Outlined" \
+  --font-css "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+```
+
+The font flags are the generator's own, so pass the same ones to both and the canvas and the exported app use the same
+fonts. Bun bundles the browser code in memory when it starts and writes nothing to disk, so after you change the
+editor's own code, stop it and start it again.
 
 ## What you can do
 Select a part on the canvas or in Layers, edit its content in the inspector, drag it to move its group, insert

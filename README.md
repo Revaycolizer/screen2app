@@ -18,28 +18,26 @@ bun install && bun run quickstart
 ```
 
 It installs One into `.cache/one`, generates `examples/pantry` into `out/pantry`, builds it, and prints
-`cd out/pantry && bash ../../scripts/one.sh dev` (http://127.0.0.1:3000/). Step by step:
+`cd out/pantry && bash ../../scripts/one.sh dev` (http://127.0.0.1:3000/). Step by step: `bun install`,
+`bun run install:one`, `bun run example pantry` (writes `out/pantry` and `out/pantry.base`), then
+`cd out/pantry && bash ../../scripts/one.sh build` (or `dev`).
 
-```sh
-bun install
-bun run install:one
-bun run example pantry          # writes out/pantry (and out/pantry.base)
-cd out/pantry && bash ../../scripts/one.sh build     # or: dev  (http://127.0.0.1:3000/)
-```
-
-Node alternative:
-```sh
-npm install && npm run quickstart
-npm run install:one && npm run example -- pantry
-```
-
-`npm install` works but is not locked (the lockfile is `bun.lock`). `npm test` now needs Bun; Node users
-run `npm run test:node`. `bun run example <ledger|pantry|trailhead> [outdir]` runs the CLI with the font URLs
+Node: `npm install && npm run quickstart`, or `npm run install:one && npm run example -- pantry`. It works but is not
+locked (the lockfile is `bun.lock`). `npm test` needs Bun; Node users run `npm run test:node`. `bun run example <ledger|pantry|trailhead> [outdir]` runs the CLI with the font URLs
 the examples use. Your own design (`bun packages/screen2app/bin/screen2app.ts ...` gives identical bytes):
 
 ```sh
 node packages/screen2app/bin/screen2app.ts my.json --out apps/my --target one
 ```
+
+## Design editor
+
+```sh
+cp examples/pantry/design.json my-design.json && bun run editor my-design.json
+```
+Open the address it prints (`http://127.0.0.1:<port>/`). It draws every screen with the app's own UI kit and lets you
+edit, make screens responsive (Phone, Tablet, Desktop), preview at each size and export the One app. Needs Bun; Save
+writes the file in place, so use a copy. Fonts, flags and keys: [packages/editor/README.md](packages/editor/README.md).
 
 ## Security
 
