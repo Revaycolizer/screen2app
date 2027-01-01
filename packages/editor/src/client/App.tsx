@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas } from "./Canvas.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Layers } from "./Layers.tsx";
+import { PreviewBar } from "./PreviewBar.tsx";
+import { PreviewCanvas } from "./PreviewCanvas.tsx";
 import { Popups } from "./Popups.tsx";
 import { Rail } from "./Rail.tsx";
 import { StatusBar } from "./StatusBar.tsx";
@@ -65,7 +67,8 @@ export function App() {
       <Rail panel={ui.panel} problems={problems.length} theme={ui.theme} onPanel={() => ui.setPanel(!ui.panel)} onInsert={() => ui.setInserting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} onTheme={ui.flip} />
       <aside className="left"><div className="scroll">{model && <Layers model={model} screen={s.screen} layout={layout} size={s.size} selected={s.selected} act={act} onAddScreen={newScreen} onAddFlow={() => act.addFlowScreen(pitchOf(model))} onLarge={() => (hasLarge ? act.layout("large") : lc.addLarge(true))} />}</div></aside>
       <main className="center" ref={center}>
-        {model && <Canvas model={model} design={d} selected={preview ? null : s.selected} screen={s.screen} layout={layout} size={s.size} zoom={s.zoom} hand={ui.tool === "hand" || space} onSelect={preview ? none : act.select} onMove={preview ? none : act.move} onScreen={act.screen} onZoom={act.zoom} onDuplicate={act.duplicate} onRemove={act.remove} />}
+        {model && preview && <><PreviewCanvas model={model} design={d} screen={s.screen} layout={layout} size={s.size} /><PreviewBar model={model} screen={s.screen} size={s.size} layout={layout} act={act} /></>}
+        {model && !preview && <Canvas model={model} design={d} selected={preview ? null : s.selected} screen={s.screen} layout={layout} size={s.size} zoom={s.zoom} hand={ui.tool === "hand" || space} onSelect={preview ? none : act.select} onMove={preview ? none : act.move} onScreen={act.screen} onZoom={act.zoom} onDuplicate={act.duplicate} onRemove={act.remove} />}
         {problems.length > 0 && <div className="banner">Showing the last valid version. Fix the problems to see your latest edit.</div>}
         {ui.drawer && <section className="drawer"><h2>Problems</h2>{problems.length ? <ul>{problems.map((p, i) => <li key={i}>{p}</li>)}</ul> : <p className="muted">Nothing to fix.</p>}</section>}
         {!preview && <Tools tool={ui.tool} hasSelection={!!s.selected} onTool={ui.setTool} onInsert={() => ui.setInserting(true)} onScreen={newScreen} onAsk={() => ui.setAsking(true)} onDuplicate={() => s.selected && act.duplicate(s.selected)} onRemove={() => s.selected && act.remove(s.selected)} onFit={fit} />}

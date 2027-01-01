@@ -32,3 +32,9 @@
 .shot :is(button, input, select, textarea) { all: revert; }
 .shot.flow { overflow: auto; border-radius: 16px; }
 .shot.flow.wide { border-radius: 8px; }
+.pv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 44px; box-sizing: border-box; }
+.pv-slot { position: relative; flex: none; }
+.previewbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; gap: 8px; align-items: center; padding: 4px; border-radius: 10px; background: var(--panel); box-shadow: var(--frame-shadow); }
+.previewbar select { height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0 8px; font: inherit; }
+.previewbar .seg { width: auto; }
+.previewbar button.seg-b { flex: none; padding: 0 14px; height: 26px; font-size: 12px; }

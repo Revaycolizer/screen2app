@@ -31,6 +31,8 @@ Desktop, with the same rules the export writes, and its layers are a tree of con
   wrap, width, height, max width) are set for "All sizes" or "Tablet and up" / "Desktop and up"; "Shown on" hides it at a size.
 - **Arrange:** drag rows in the tree (top quarter = before, bottom = after, middle = inside a container), or use Earlier,
   Later, Wrap in row/column/grid and Ungroup. An impossible move leaves the design alone and says why in the status bar.
+- **Preview** shows one screen alone, as large as fits (true size when there is room). Pick the screen and the window size
+  (Phone, Tablet, Desktop; or Phone and Large for a screen with a Large layout) in the bar at the top of the preview.
 - Insert puts a new part in the selected container; delete, duplicate and undo keep the tree valid.
 
 ## Export
