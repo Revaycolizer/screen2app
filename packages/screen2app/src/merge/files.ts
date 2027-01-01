@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkKeys, mergeNode } from "./keyed.ts";
+import { followRenames } from "./renames.ts";
 import { merge3Lines } from "./lines3.ts";
 import { conflict } from "./markers.ts";
 import type { Adapter, Result } from "./types.ts";
@@ -45,7 +46,8 @@ export function readTree(dir: string, rel = ""): Map<string, string> {
 export type TreeResult = { files: Map<string, string>; conflicts: number; conflicted: string[] };
 
 /** merges whole trees (maps of path -> text); a missing file counts as a one-sided delete or add */
-export function mergeTrees(base: Map<string, string>, ours: Map<string, string>, theirs: Map<string, string>, adapter: Adapter | null): TreeResult {
+export function mergeTrees(base0: Map<string, string>, ours0: Map<string, string>, theirs: Map<string, string>, adapter: Adapter | null): TreeResult {
+  const [base, ours] = followRenames(base0, ours0, theirs, adapter?.key);
   const files = new Map<string, string>();
   let conflicted: string[] = [];
   let conflicts = 0;

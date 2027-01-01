@@ -74,8 +74,8 @@ export type Screen = Layout & {
   name: string;
   note: string | null;
   route: string;
-  /** file-safe identifier, unique per design (PascalCase) */
-  ident: string;
+  render?: import("./render.ts").RenderMode; // this screen's web render mode; absent = the app's
+  ident: string; // file-safe, unique per design (PascalCase)
   bg: string;
   swipe: Record<string, Link>;
   /** the layout shown in windows 768 px wide and up; absent for a screen designed once */
@@ -93,7 +93,8 @@ export type Model = {
   lists: ListSource[];
   theme: ThemeModel;
   overlays?: string[]; // ids of the parts a press opens, sorted (absent when nothing is opened)
-  desktop?: import("./desktop.ts").Desktop; // the window title and size and the menu commands; absent when the design sets none
+  renderMode?: import("./render.ts").RenderMode; // web render mode of screens that set none; absent = ssg
+  desktop?: import("./desktop.ts").Desktop; // window title, size, menu commands; absent when unset
   /** every kind the design uses, sorted */
   kinds: string[];
 };

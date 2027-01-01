@@ -8,6 +8,8 @@ export type Adapter = {
   handles(path: string): boolean;
   parse(text: string): Node;
   print(n: Node): string;
+  /** the name a path keeps when the design renames it (a route's render-mode suffix): a file that goes from one path to another with the same key is a rename, and its edits follow it */
+  key?(path: string): string;
 };
 
 export type Result = { text: string; conflicts: number };

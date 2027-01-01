@@ -46,7 +46,7 @@ Details: [docs/security.md](docs/security.md). Dev tooling: [docs/development.md
 
 ## CLI flags
 
-Defaults and exit codes: [docs/cli.md](docs/cli.md). One design for phones and large windows: [docs/responsive.md](docs/responsive.md). Our kit or One's controls: [docs/sources.md](docs/sources.md). Menus, sheets, popovers and dialogs a press opens: [docs/overlays.md](docs/overlays.md). Components of your own: [docs/components.md](docs/components.md). The Linux window, menu commands and shortcuts: [docs/desktop.md](docs/desktop.md).
+Defaults and exit codes: [docs/cli.md](docs/cli.md). One design for phones and large windows: [docs/responsive.md](docs/responsive.md). Our kit or One's controls: [docs/sources.md](docs/sources.md). Menus, sheets, popovers and dialogs a press opens: [docs/overlays.md](docs/overlays.md). Components of your own: [docs/components.md](docs/components.md). The Linux window, menu commands and shortcuts: [docs/desktop.md](docs/desktop.md). How the web version renders: [docs/render-modes.md](docs/render-modes.md).
 
 | flag | value | what it does |
 |---|---|---|

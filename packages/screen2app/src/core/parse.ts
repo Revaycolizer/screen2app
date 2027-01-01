@@ -1,6 +1,7 @@
 // Canvas design JSON -> neutral Model. Screen membership is geometric, like Canvas
 // `frameOfGroup`: a group belongs to the first screen that contains its center.
 import { desktopOf } from "./desktop.ts";
+import { isRenderMode } from "./render.ts";
 import { buildFlow, flowedGroups, leavesOf, type Held } from "./flow-build.ts";
 import { DEFAULT_BREAKPOINTS } from "./flow-model.ts";
 import { formOf, groupBox, noValidation } from "./group-box.ts";
@@ -81,11 +82,11 @@ export function parseDesign(input: unknown): Model {
     if (built) lists.push(...built.lists);
     const phone = built ? { ...layoutOf(f, f.id, []), nodes: leavesOf(built.flow), form: formOf(leavesOf(built.flow)) } : layoutOf(f, f.id, lists);
     return {
-      id: f.id, name: f.name, note: typeof f.raw.note === "string" ? f.raw.note : null,
+      ...(isRenderMode(f.raw.render) ? { render: f.raw.render } : {}), id: f.id, name: f.name, note: typeof f.raw.note === "string" ? f.raw.note : null,
       route: routes.get(f.id)!.route, ident: routes.get(f.id)!.ident, w: phone.w, h: phone.h, length: phone.length,
       bg: typeof f.raw.bg === "string" ? f.raw.bg : "surface", swipe, nodes: phone.nodes, form: phone.form, ...(large ? { large } : {}), ...(built ? { flow: { root: built.flow, breakpoints } } : {}),
     };
   });
   lists.push(...largeLists);
-  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
+  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(isRenderMode(doc.renderMode) ? { renderMode: doc.renderMode } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
 }
