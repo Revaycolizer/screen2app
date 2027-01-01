@@ -57,6 +57,7 @@ export function partOf(it: Record<string, unknown>, routes: Routes): Part {
     note: str(it.note),
     action: linkOf(it.action, routes),
     actions,
+    ...(it.source === "one" ? { source: "one" as const } : {}),
     ...(validate ? { validate } : {}),
   };
 }
