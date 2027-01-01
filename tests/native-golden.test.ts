@@ -12,7 +12,7 @@ import { mkTmp } from "./helpers/tmp.ts";
 const NAMES = ["pantry", "trailhead", "ledger"];
 const REPLACED = new Set(["one.config.ts", "net.ts", "ui/Icon.tsx"]);
 const replaceSources = () => [...copyNative().keys(), ...copyNativeForms().keys()];
-const ADDED = /^(native\/.+|routes\/_layout\.native\.tsx|ui\/IconWeb\.tsx|ui\/IconAndroid\.tsx|ui\/[A-Za-z0-9]+\.tsx?)$/;
+const ADDED = /^(native\/.+|routes\/_layout\.native\.tsx|ui\/IconWeb\.tsx|ui\/IconAndroid\.tsx|theme\/icon-font\.css|ui\/[A-Za-z0-9]+\.tsx?)$/;
 
 test("flag on: every flag-off file is kept byte for byte except the replaced ones", () => {
   const replaced = new Set([...REPLACED, ...replaceSources()]);
@@ -41,7 +41,7 @@ test("ui/IconWeb.tsx is the old Icon and ui/Icon.tsx switches on ONE_PLATFORM", 
   assert.match(sw, /import \{ Icon as IconWeb \} from "\.\/IconWeb\.tsx";/);
   assert.match(sw, /import \{ Icon as IconAndroid \} from "\.\/IconAndroid\.tsx";/);
   assert.match(sw, /export type \{ IconProps \} from "\.\/IconWeb\.tsx";/);
-  assert.match(sw, /export const Icon = process\.env\.ONE_PLATFORM === "web" \? IconWeb : IconAndroid;/);
+  assert.match(sw, /export const Icon = process\.env\.ONE_PLATFORM === "android" \? IconAndroid : IconWeb;/);
 });
 
 test("copyNative maps folders, replace sources and a missing folder", () => {

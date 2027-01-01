@@ -22,6 +22,6 @@ export function paletteSource(model: Model): string {
 /** custom properties and light-dark() work on Android, so the web theme file is loaded as it is */
 export const layoutSource = (model: Model): string => [
   header("native layout: the theme", model.title),
-  `import { Slot } from "one";`, `import "../theme/theme.css";`, "",
+  `import { Slot } from "one";`, `import "../theme/theme.css";`, `import "../theme/icon-font.css";`, "",
   "export default function Layout() {", "  return <Slot />;", "}",
 ].join("\n");
