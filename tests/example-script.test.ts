@@ -22,7 +22,7 @@ test("example.sh generates pantry into a given folder", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(out, "routes/index.tsx")));
   assert.ok(existsSync(join(out, ".screen2app")));
-  assert.equal(count(out), 85);
+  assert.equal(count(out), 86);
 });
 
 test("example.sh with an unknown name exits 2 and lists the examples", () => {
