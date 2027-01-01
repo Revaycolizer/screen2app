@@ -1,6 +1,6 @@
 // Builds the container tree (`frame.root`) of a screen: each part, group and list once, in a Flow.
 import { defaultSize } from "./kinds.ts";
-import { LEAF_FIELDS, FIELDS, type Flow, type Over, type Size } from "./flow-model.ts";
+import { LEAF_FIELDS, LIST_FIELDS, FIELDS, type Flow, type Over, type Size } from "./flow-model.ts";
 import { extractLists } from "./lists.ts";
 import type { ListSource, Node, Part } from "./model.ts";
 
@@ -29,7 +29,8 @@ function leaf(raw: Raw, held: Held, st: State, id: string): Flow {
   } else node = held.group(raw.group as string);
   const found = extractLists(held.screenId, [node]); // one node at a time: a feed of cards needs a design to say so
   st.lists.push(...found.lists);
-  return { type: "leaf", ...common(raw, node.id, LEAF_FIELDS), node: found.nodes[0] };
+  const kept = found.nodes[0];
+  return { type: "leaf", ...common(raw, node.id, kept.type === "list" ? LIST_FIELDS : LEAF_FIELDS), node: kept };
 }
 
 function build(raw: Raw, held: Held, st: State): Flow {

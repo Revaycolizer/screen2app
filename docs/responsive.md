@@ -89,10 +89,11 @@ One component per screen (`screens/HomeScreen.tsx`) with one element per contain
 changes. The pre-rendered page needs no script to pick a layout, so nothing flashes. A long screen splits into
 section files (`HomeScreenPart1.tsx` and its `.css`), each within 100 lines. A design with no `root` is generated as before.
 
-Android uses the same files (`--native android`) and clears the status bar. Checked on an emulator at phone, tablet and
-desktop widths (by changing the display density): the rules change at the breakpoints and Trailhead's card feed is a 2,
-3 and 4 column grid. Linux builds the same screens but was not run.
+Android and Linux use the same files (`--native android`); Android also clears the status bar. Run on an emulator (display
+density changed) and on Linux (window of about 960 px, breakpoints moved to reach each size): the rules change at the
+breakpoints, Pantry's list is 1, 2 and 3 columns, Trailhead's cards 2, 3 and 4. Linux draws no icons.
 A floating part (a dialog, a snackbar) is an ordinary item; put it in a `free` container to place it.
 
 In the editor: see the [editor README](../packages/editor/README.md). Making a screen responsive turns a feed of cards into a grid, one
-cell per card. A generated list (rows from your backend) is one item: in a grid it takes one cell, its rows stay in one column.
+cell per card. A generated list (rows from your backend) takes `columns` (1 to 12) and `gap`, also under `at`, and lays its
+rows out as a grid: 1 column on a phone, 2 on a tablet and 3 on a desktop, for example.

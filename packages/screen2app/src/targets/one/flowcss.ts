@@ -46,15 +46,27 @@ export const declFor = (f: Flow, size: Size, root = false): Decl => {
   return d;
 };
 
-const rule = (cls: string, d: Decl) => `.${cls} { ${Object.entries(d).map(([k, v]) => `${k}: ${v};`).join(" ")} }`;
+const rule = (sel: string, d: Decl) => `${sel} { ${Object.entries(d).map(([k, v]) => `${k}: ${v};`).join(" ")} }`;
 
-/** CSS lines for one node: Phone rules, then a media query per larger size holding what differs from the size below */
-export function cssFor(cls: string, f: Flow, bp: Breakpoints, root = false): string[] {
-  const by = SIZES.map((s) => declFor(f, s, root));
-  const out = [rule(cls, by[0])];
+/** the rules for a selector: its Phone declarations, then a media query per larger size holding what differs from the size below */
+function ruleSet(sel: string, by: Decl[], bp: Breakpoints): string[] {
+  const out = [rule(sel, by[0])];
   for (const i of [1, 2]) {
     const diff = Object.fromEntries(Object.entries(by[i]).filter(([k, v]) => by[i - 1][k] !== v));
-    if (Object.keys(diff).length) out.push(`@media (min-width: ${i === 1 ? bp.tablet : bp.desktop}px) { ${rule(cls, diff)} }`);
+    if (Object.keys(diff).length) out.push(`@media (min-width: ${i === 1 ? bp.tablet : bp.desktop}px) { ${rule(sel, diff)} }`);
   }
   return out;
 }
+
+/** CSS lines for one node: Phone rules, then a media query per larger size holding what differs from the size below */
+export const cssFor = (cls: string, f: Flow, bp: Breakpoints, root = false): string[] => ruleSet(`.${cls}`, SIZES.map((s) => declFor(f, s, root)), bp);
+
+/** a generated list drawn as a grid: its columns and gap at a size (`columns` is the design's own count until the tree sets one) */
+export const gridDecl = (f: Flow, size: Size, columns: number): Decl => {
+  const m = merged(f, size);
+  const n = m.columns ?? columns;
+  return { display: "grid", "grid-template-columns": `repeat(${n}, minmax(0, 1fr))`, gap: px(m.gap ?? (n > 1 ? 16 : 3)) };
+};
+
+/** the rules of the class a generated list puts on its grid (`<cls>-grid`), Phone first and then what changes at Tablet and Desktop */
+export const gridCss = (cls: string, f: Flow, bp: Breakpoints, columns: number): string[] => ruleSet(`.${cls}-grid`, SIZES.map((s) => gridDecl(f, s, columns)), bp);

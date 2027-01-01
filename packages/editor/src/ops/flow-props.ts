@@ -1,7 +1,8 @@
 // Changing what a container or a part of a tree says: its settings per size, where it shows, its kind.
-import { FIELDS, LEAF_FIELDS, SIZES, type Size } from "../../../screen2app/src/core/flow-model.ts";
+import { FIELDS, LEAF_FIELDS, LIST_FIELDS, SIZES, type Size } from "../../../screen2app/src/core/flow-model.ts";
 import { clone } from "./find.ts";
 import { isBox, type Raw } from "./flow.ts";
+import { isListLeaf } from "./flow-list.ts";
 import { locateNode } from "./flow-tree.ts";
 import type { Design } from "./types.ts";
 
@@ -12,7 +13,7 @@ export function setNodeProp(d: Design, id: string, size: Size, key: string, valu
   const next = clone(d);
   const a = locateNode(next, id);
   if (!a) throw new Error(`nothing "${id}" in a tree`);
-  const allowed: readonly string[] = isBox(a.node) && a.node.box !== "free" ? FIELDS : LEAF_FIELDS;
+  const allowed: readonly string[] = isBox(a.node) && a.node.box !== "free" ? FIELDS : isListLeaf(next, id) ? LIST_FIELDS : LEAF_FIELDS;
   if (!allowed.includes(key)) throw new Error(`"${key}" is not a setting of this ${isBox(a.node) ? String(a.node.box) : "part"}`);
   if (key === "dir" && size === "phone") throw new Error('"dir" is set from tablet or desktop; the kind is the phone direction');
   const at = (a.node.at ?? {}) as Record<string, Raw>;
