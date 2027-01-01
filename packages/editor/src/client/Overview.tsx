@@ -2,6 +2,7 @@ import { isFlowed } from "../ops/flow.ts";
 import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
 import { Prop } from "./Controls.tsx";
+import { DesktopSection } from "./DesktopSection.tsx";
 import { Icon } from "./Icon.tsx";
 import type { Actions } from "./useEditor.ts";
 
@@ -46,6 +47,7 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
           <button className="wide" onClick={lc.convert} title="One layout of rows and columns that changes at phone, tablet and desktop widths. Every part stays."><Icon name="group" />Make responsive with containers</button>
         </>}
       </div>}
+      <DesktopSection design={design} act={act} />
       <div className="insp-sec"><h3>Overview</h3><dl className="facts"><dt>Design</dt><dd>{String(design.title ?? "untitled")}</dd><dt>Screens</dt><dd>{screens.length}</dd><dt>Groups</dt><dd>{design.groups.length}</dd><dt>Parts</dt><dd>{parts}</dd></dl></div>
       <div className="insp-sec"><h3>Get started</h3>
         <ul className="hint-list"><li><kbd>click</kbd>a part on the canvas to edit it</li><li><kbd>I</kbd>insert a part</li><li><kbd>H</kbd>hand tool, or hold <kbd>Space</kbd> and drag</li><li><kbd>Ctrl K</kbd>every command</li></ul></div>

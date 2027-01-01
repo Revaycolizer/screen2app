@@ -1,5 +1,6 @@
 // Canvas design JSON -> neutral Model. Screen membership is geometric, like Canvas
 // `frameOfGroup`: a group belongs to the first screen that contains its center.
+import { desktopOf } from "./desktop.ts";
 import { buildFlow, flowedGroups, leavesOf, type Held } from "./flow-build.ts";
 import { DEFAULT_BREAKPOINTS } from "./flow-model.ts";
 import { formOf, groupBox, noValidation } from "./group-box.ts";
@@ -86,5 +87,5 @@ export function parseDesign(input: unknown): Model {
     };
   });
   lists.push(...largeLists);
-  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), kinds: [...kinds].sort() };
+  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
 }

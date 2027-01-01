@@ -2,6 +2,7 @@
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
 import { componentOf, customName, declProblems, setProblems } from "./components.ts";
+import { desktopProblems } from "./desktop.ts";
 import { isKind } from "./kinds.ts";
 import { OPENABLE } from "./overlays.ts";
 import { sourceProblem } from "./source.ts";
@@ -20,6 +21,7 @@ export type DesignDoc = {
   customPalette?: Record<string, string>;
   theme?: Record<string, unknown>;
   components?: Record<string, unknown>;
+  desktop?: unknown;
   frames: Record<string, unknown>[];
   groups: { id: string; x: number; y: number; axis: string; items: Record<string, unknown>[] }[];
 };
@@ -56,6 +58,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
     if (!isLarge(f)) frameIds.add(String(f.id)); // a Large layout is not a screen: nothing can link to it
   });
   problems.push(...declProblems(doc.components));
+  problems.push(...desktopProblems(doc.desktop, frameIds));
   problems.push(...layoutProblems(doc.frames as unknown[]));
   const openable = new Set<string>();
   for (const g of Array.isArray(doc.groups) ? doc.groups : []) for (const it of isObj(g) && Array.isArray(g.items) ? g.items : []) if (isObj(it) && typeof it.id === "string" && OPENABLE.includes(String(it.kind))) openable.add(it.id);

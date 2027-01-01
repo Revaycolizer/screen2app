@@ -93,6 +93,7 @@ export type Model = {
   lists: ListSource[];
   theme: ThemeModel;
   overlays?: string[]; // ids of the parts a press opens, sorted (absent when nothing is opened)
+  desktop?: import("./desktop.ts").Desktop; // the window title and size and the menu commands; absent when the design sets none
   /** every kind the design uses, sorted */
   kinds: string[];
 };
