@@ -1,12 +1,12 @@
 // The server's middleware (routes/_middleware.ts and routes/api/_middleware.ts) and the policy they use (server/policy.ts).
 // One runs a _middleware.ts only on `one serve` (and Workers, Vercel): not in a static build and not on a device.
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { assets } from "../../assets/source.ts";
+import { here } from "./runtime.ts";
 import type { Model } from "../../core/model.ts";
 import { header, lit } from "./jsx.ts";
 
 export const POLICY_PATH = "server/policy.ts";
-const policySource = () => readFileSync(fileURLToPath(new URL("./runtime/server/policy.ts", import.meta.url)), "utf8");
+const policySource = () => assets.text(here("runtime/server/policy.ts"));
 
 /** the app has API routes to call: list endpoints and form endpoints */
 export const hasApi = (m: Model): boolean => m.lists.length > 0 || m.screens.some((s) => s.form);

@@ -21,7 +21,8 @@ function walk(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
-const files = walk(root).filter((f) => !/(^|\/)(package-lock\.json|bun\.lock)$/.test(f));
+// generated files (the embedded copy of the generator, the icon font css) repeat other files: the files they come from are the ones to police
+const files = walk(root).filter((f) => !/(^|\/)(package-lock\.json|bun\.lock)$/.test(f) && !/\.generated\.ts$/.test(f));
 const rel = (f: string) => f.slice(root.length + 1);
 // the generated icon font is base64: a name can turn up in it by chance
 const hits = (re: RegExp, skipContent = /(\.sha256|icon-font\.css)$/) =>
