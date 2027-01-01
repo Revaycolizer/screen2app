@@ -13,7 +13,7 @@ export type Held = {
   group: (id: string) => Node;
   part: (id: string) => Part;
 };
-type State = { n: number; lists: ListSource[] };
+type State = { ids: Map<Raw, string>; lists: ListSource[] };
 
 const pick = (o: Raw, keys: readonly string[]) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
 const over = (at: unknown, keys: readonly string[]): Over<never> =>
@@ -33,16 +33,28 @@ function leaf(raw: Raw, held: Held, st: State, id: string): Flow {
 }
 
 function build(raw: Raw, held: Held, st: State): Flow {
-  const id = typeof raw.id === "string" ? raw.id : `box${++st.n}`;
+  const id = st.ids.get(raw)!;
   if (raw.box === undefined) return leaf(raw, held, st, id);
   const children = (raw.children as Raw[]).map((c) => build(c, held, st));
   if (raw.box === "free") return { type: "free", ...common(raw, id, LEAF_FIELDS), w: raw.w as number, h: raw.h as number, children };
   return { type: "box", kind: raw.box as "row" | "column" | "grid", ...common(raw, id, FIELDS), children };
 }
 
+/** the id of every node of a tree, in order: the one it has, or box1, box2... for those without */
+export function idsOf(root: Raw): Map<Raw, string> {
+  const ids = new Map<Raw, string>();
+  let n = 0;
+  const walk = (r: Raw) => {
+    ids.set(r, typeof r.id === "string" ? r.id : `box${++n}`);
+    (Array.isArray(r.children) ? (r.children as Raw[]) : []).forEach(walk);
+  };
+  walk(root);
+  return ids;
+}
+
 /** the tree of `root`, and the lists its groups hold */
 export const buildFlow = (root: Raw, held: Held): { flow: Flow; lists: ListSource[] } => {
-  const st: State = { n: 0, lists: [] };
+  const st: State = { ids: idsOf(root), lists: [] };
   return { flow: build(root, held, st), lists: st.lists };
 };
 

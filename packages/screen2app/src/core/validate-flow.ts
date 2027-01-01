@@ -68,15 +68,18 @@ export function flowProblems(doc: { breakpoints?: unknown; frames: unknown[]; gr
     if (!isObj(b) || !Number.isInteger(b.tablet) || !Number.isInteger(b.desktop)) out.push("breakpoints: needs whole numbers tablet and desktop");
     else if ((b.tablet as number) < 320 || (b.desktop as number) <= (b.tablet as number)) out.push("breakpoints: tablet is at least 320 and desktop is above tablet");
   }
+  const rooted = new Set(doc.frames.flatMap((f) => (isObj(f) && f.root !== undefined ? [String(f.id)] : [])));
+  doc.frames.forEach((f, i) => { if (isObj(f) && typeof f.of === "string" && rooted.has(f.of)) out.push(`frames[${i}]: screen "${f.of}" is built from containers; it has sizes, not a large layout`); });
   const items = new Set(doc.groups.flatMap((g) => g.items.map((i) => String(i.id))));
   const holds = new Map(doc.groups.map((g) => [g.id, g.items.map((i) => String(i.id))]));
   const used = new Map<string, string>();
+  const boxIds = new Set<string>();
   doc.frames.forEach((f, i) => {
     if (!isObj(f) || f.root === undefined) return;
     const at = `frames[${i}].root`;
     if (f.of !== undefined || f.size !== undefined) return void out.push(`frames[${i}]: a large layout cannot have a root`);
     if (!isObj(f.root) || f.root.box === undefined) return void out.push(`${at}: must be a box (row, column, grid or free)`);
-    node(f.root, at, 0, false, { items, holds, used, boxIds: new Set(), nodes: 0, out });
+    node(f.root, at, 0, false, { items, holds, used, boxIds, nodes: 0, out });
   });
   return out;
 }

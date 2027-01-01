@@ -1,4 +1,6 @@
+import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import { locate } from "../ops/find.ts";
+import { boxes, withBoxIds } from "../ops/flow.ts";
 import { amend, canRedo, canUndo, commit, redo, start, undo, type History } from "../ops/history.ts";
 import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
@@ -13,6 +15,8 @@ export type State = {
   screen: string | null;
   /** which layout of the screen is being edited; "large" only counts while the screen has one */
   layout: "phone" | "large";
+  /** the size a screen of containers is drawn and edited at */
+  size: Size;
   zoom: number;
   note: string;
   /** the gesture the last edit belonged to, so a burst of edits (typing, dragging) is one undo step */
@@ -21,9 +25,12 @@ export type State = {
 
 const BURST_MS = 1000;
 
-export const initial = (file: string, d: Design, fonts: Fonts): State => ({
-  h: start(d), saved: JSON.stringify(d), file, fonts, selected: null, screen: screenFrames(d)[0]?.id ?? null, layout: "phone", zoom: 0.6, note: "", last: null,
-});
+export const initial = (file: string, raw: Design, fonts: Fonts): State => withIds(raw, (d) => ({
+  h: start(d), saved: JSON.stringify(d), file, fonts, selected: null, screen: screenFrames(d)[0]?.id ?? null, layout: "phone", size: "phone", zoom: 0.6, note: "", last: null,
+}));
+
+/** every container gets an id written in the file before the first edit, so ids do not move when the tree does */
+const withIds = (d: Design, make: (d: Design) => State): State => make(withBoxIds(d));
 
 export const design = (s: State): Design => s.h.present;
 /** the layout being edited: the Large one only if the current screen has it */
@@ -32,7 +39,7 @@ export const dirty = (s: State) => JSON.stringify(s.h.present) !== s.saved;
 export const history = (s: State) => ({ undo: canUndo(s.h), redo: canRedo(s.h) });
 
 /** drop a selection that no longer exists (after delete, undo or redo) */
-const settle = (s: State): State => (s.selected && !locate(design(s), s.selected) ? { ...s, selected: null } : s);
+const settle = (s: State): State => (s.selected && !locate(design(s), s.selected) && !boxes(design(s)).has(s.selected) ? { ...s, selected: null } : s);
 
 /** apply an edit. With a `key`, edits with the same key less than a second apart amend the last undo step. */
 export function edit(s: State, next: Design, select: string | null = s.selected, key?: string, now = Date.now()): State {

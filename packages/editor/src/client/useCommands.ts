@@ -1,5 +1,6 @@
 import type { Model } from "../../../screen2app/src/core/model.ts";
 import { buildCommands, type Command } from "./commands.ts";
+import { isFlowed } from "../ops/flow.ts";
 import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import { ownedAll, ownedIds } from "./owned.ts";
 import { design, dirty, history, layoutOf, type State } from "./state.ts";
@@ -37,11 +38,12 @@ export function commandsFor(s: State, m: Model | null | undefined, act: Actions,
   return buildCommands({
     screens: screenFrames(design(s)).map((f) => ({ id: f.id, name: f.name })),
     hasLarge: !!(s.screen && largeFrame(design(s), s.screen)), layout: layoutOf(s),
+    flowed: isFlowed(design(s).frames.find((f) => f.id === s.screen)), size: s.size,
     selected: !!s.selected, canUndo: h.undo, canRedo: h.redo, dirty: dirty(s), problems,
     theme: ui.theme, preview: ui.mode === "preview", panel: ui.panel, tool: ui.tool,
     go: {
       save: act.save, undo: act.undo, redo: act.redo, duplicate: () => s.selected && act.duplicate(s.selected), remove: () => s.selected && act.remove(s.selected),
-      insert: () => ui.setInserting(true), ask: () => ui.setAsking(true), aiSettings: () => ui.setAiSettings(true), newScreen: () => act.addScreen(pitchOf(m)), addLarge: addLargeFor(s, m, act), removeLarge: removeLargeFor(s, m, act), layout: act.layout, exportDesign: () => ui.setExporting(true), fit,
+      insert: () => ui.setInserting(true), ask: () => ui.setAsking(true), aiSettings: () => ui.setAiSettings(true), newScreen: () => act.addScreen(pitchOf(m)), addLarge: addLargeFor(s, m, act), removeLarge: removeLargeFor(s, m, act), layout: act.layout, size: act.size, exportDesign: () => ui.setExporting(true), fit,
       zoom: act.zoom, zoomBy: (d) => act.zoom(s.zoom + d), togglePanel: () => ui.setPanel(!ui.panel),
       togglePreview: () => ui.setMode(ui.mode === "preview" ? "design" : "preview"), flipTheme: ui.flip, showProblems: () => ui.setDrawer(true),
       tool: ui.setTool, goto: act.screen,

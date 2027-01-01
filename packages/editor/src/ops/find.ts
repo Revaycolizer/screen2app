@@ -11,7 +11,15 @@ export function locate(d: Design, id: string): Found | null {
 
 /** every id in the file: frames, groups and items share one namespace so a new id never collides */
 export const allIds = (d: Design): Set<string> =>
-  new Set([...d.frames.map((f) => f.id), ...d.groups.map((g) => g.id), ...d.groups.flatMap((g) => g.items.map((i) => i.id))]);
+  new Set([...d.frames.map((f) => f.id), ...d.groups.map((g) => g.id), ...d.groups.flatMap((g) => g.items.map((i) => i.id)), ...boxIds(d)]);
+
+type Raw = Record<string, unknown>;
+/** the ids the containers of a design have written */
+export const boxIds = (d: Design): string[] =>
+  d.frames.flatMap((f) => (f.root ? nodesOf(f.root as Raw).flatMap((n) => (typeof n.id === "string" ? [n.id] : [])) : []));
+
+/** a node and everything under it */
+export const nodesOf = (n: Raw): Raw[] => [n, ...(Array.isArray(n.children) ? (n.children as Raw[]).flatMap(nodesOf) : [])];
 
 export function uniqueId(d: Design, base: string): string {
   const taken = allIds(d);

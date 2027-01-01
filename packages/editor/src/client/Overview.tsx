@@ -1,3 +1,4 @@
+import { isFlowed } from "../ops/flow.ts";
 import { largeFrame, screenFrames } from "../ops/layouts.ts";
 import type { Design } from "../ops/types.ts";
 import { Prop } from "./Controls.tsx";
@@ -16,6 +17,7 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
   const screens = screenFrames(design);
   const frame = screens.find((f) => f.id === screenId) ?? screens[0];
   const large = frame ? largeFrame(design, frame.id) : undefined;
+  const flowed = isFlowed(frame);
   const parts = design.groups.reduce((n, g) => n + g.items.length, 0);
   return (
     <>
@@ -25,7 +27,8 @@ export function Overview({ design, screenId, act, onRemoveScreen, lc }: Props) {
         <Prop label="Note"><input value={String(frame.note ?? "")} placeholder="What this screen is for" onChange={(e) => act.setScreen(frame.id, { note: e.target.value })} /></Prop>
         <button className="danger wide" onClick={onRemoveScreen} disabled={screens.length < 2} title={screens.length < 2 ? "A design needs at least one screen" : "Delete this screen, both layouts and the parts on them"}><Icon name="trash" />Delete screen</button>
       </div>}
-      {frame && <div className="insp-sec"><h3>Layouts</h3>
+      {frame && flowed && <div className="insp-sec"><h3>Sizes</h3><p className="insp-note">Built from containers: one layout that changes at {String((design.breakpoints as { tablet?: number } | undefined)?.tablet ?? 600)} px (tablet) and {String((design.breakpoints as { desktop?: number } | undefined)?.desktop ?? 1024)} px (desktop). Switch the size in the left panel.</p></div>}
+      {frame && !flowed && <div className="insp-sec"><h3>Layouts</h3>
         {large ? <>
           <Prop label="Large width"><input type="number" min={320} value={px(large.w, 1280)} onChange={(e) => act.setLarge(frame.id, { w: Number(e.target.value) })} /></Prop>
           <Prop label="Large height"><input type="number" min={320} value={px(large.h, 800)} onChange={(e) => act.setLarge(frame.id, { h: Number(e.target.value) })} /></Prop>
