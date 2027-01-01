@@ -12,7 +12,7 @@ function FieldShell({ part, label, supporting, variant = "outlined", type = "dat
       <span data-field style={{ display: "flex", alignItems: "center", gap: 12, height: 56, boxSizing: "border-box", padding: "0 16px", position: "relative", background: filled ? c("surfaceContainerHighest") : c("surface"), border: filled ? "none" : `1px solid ${c("outline")}`, borderRadius: filled ? `${r(12)} ${r(12)} 0 0` : r(12) }}>
         {children}
         <Icon name={type === "time" ? "schedule" : "calendar_today"} color={c("onSurfaceVariant")} />
-        {label && <span style={{ position: "absolute", left: 16, top: filled ? 8 : -9, fontSize: 12, lineHeight: "16px", color: c("primary"), background: filled ? "transparent" : c("surface"), padding: filled ? 0 : "0 4px" }}>{label}</span>}
+        {label && <span style={{ position: "absolute", left: 16, top: filled ? 8 : -9, fontSize: 12, lineHeight: "16px", color: c("primary"), background: filled ? "transparent" : c("surface"), padding: filled ? 0 : "0 4px", marginLeft: filled ? 0 : -4 }}>{label}</span>}
         {filled && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 2, background: c("primary") }} />}
       </span>
       {supporting && <span style={{ display: "block", fontSize: 12, padding: "4px 16px 0" }}>{supporting}</span>}

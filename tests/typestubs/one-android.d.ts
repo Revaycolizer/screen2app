@@ -15,10 +15,16 @@ declare module "one" {
 
 declare module "one/ui" {
   import type { CSSProperties, ReactElement, ReactNode } from "react";
-  type Part = { style?: CSSProperties; children?: ReactNode };
-  // only what the generated runtime uses: the headless Switch
-  export const Switch: {
-    Root: (p: Part & { checked?: boolean; onCheckedChange?: (checked: boolean) => void; "aria-label"?: string }) => ReactElement;
-    Thumb: (p: Part) => ReactElement;
-  };
+  type P = { style?: CSSProperties; children?: ReactNode; [k: string]: unknown };
+  type Fn = (p: P) => ReactElement;
+  // only what the generated runtime uses
+  export const Switch: { Root: Fn; Thumb: Fn };
+  export const Checkbox: { Root: Fn };
+  export const Radio: { Root: Fn };
+  export const RadioGroup: Fn;
+  export const Slider: { Root: Fn; Control: Fn; Track: Fn; Thumb: Fn };
+  export const Button: Fn;
+  export const Tabs: { Root: Fn; List: Fn; Tab: Fn };
+  export const Input: Fn;
+  export const Toolbar: { Root: Fn; Button: Fn };
 }

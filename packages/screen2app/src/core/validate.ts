@@ -62,7 +62,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       if (!isObj(it)) return problems.push(`${at}: not an object`);
       unique(it.id, at);
       if (!isKind(it.kind)) problems.push(`${at}: unknown kind "${String(it.kind)}"`);
-      const sp = sourceProblem(it.kind, it.source);
+      const sp = sourceProblem(it.kind, it.source, it);
       if (sp) problems.push(`${at}: ${sp}`);
       if (typeof it.label !== "string") problems.push(`${at}: label must be a string`);
       if (it.action !== undefined && !linkOk(it.action)) problems.push(`${at}: action.to names no screen`);
