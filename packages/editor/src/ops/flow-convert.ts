@@ -27,14 +27,25 @@ const gaps = (boxes: Box[], axis: "x" | "y") => boxes.slice(1).map((b, i) => (ax
 /** a screen laid out by position becomes a column of rows, in reading order, with the gaps it had; nothing is lost */
 export function convertToFlow(d: Design, s: Screen): Design {
   if (s.flow || s.large) throw new Error("this screen is already responsive or has a large layout");
-  if (s.nodes.some((n) => n.type === "list" && n.list.itemKind === "card")) throw new Error("a feed of cards is not converted yet");
   const next = clone(d);
   const frame = next.frames.find((f) => f.id === s.id)!;
   const rows = rowsOf(s.nodes);
-  const leaf = (n: Node): Raw => ({ group: n.id });
+  // a feed of cards becomes a grid of them, one cell each, with more columns at larger sizes
+  const groupOf = (partId: string) => next.groups.find((g) => g.items.some((i) => i.id === partId))!.id;
+  const leaf = (n: Node): Raw => {
+    if (n.type !== "list" || n.list.itemKind !== "card") return { group: n.id };
+    const c = Math.max(1, n.list.columns);
+    return { box: "grid", gap: 12, columns: c, at: { tablet: { columns: Math.min(4, c + 1) }, desktop: { columns: Math.min(4, c + 2) } }, children: n.list.rows.map((r) => ({ group: groupOf(r.id) })) };
+  };
   const children: Raw[] = rows.map((r) => (r.length === 1 ? leaf(r[0]) : { box: "row", gap: gapOf(gaps(r.map((n) => n.box), "x"), 8), children: r.map(leaf) }));
   const lead = rows.map((r) => ({ y: Math.min(...r.map((n) => n.box.y)), h: Math.max(...r.map((n) => n.box.y + n.box.h)) - Math.min(...r.map((n) => n.box.y)), x: 0, w: 0 }));
-  frame.root = { box: "column", gap: gapOf(gaps(lead, "y"), 8), children };
+  const gap = gapOf(gaps(lead, "y"), 8);
+  // a bottom bar stays at the bottom of the window: what is above it is one column that takes the room left
+  const last = rows.at(-1);
+  const bar = last?.length === 1 && last[0].type === "group" && last[0].parts.length === 1 && last[0].parts[0].kind === "bottomNav";
+  frame.root = bar && children.length > 1
+    ? { box: "column", gap, children: [{ box: "column", gap, height: "fill", children: children.slice(0, -1) }, children.at(-1)!] }
+    : { box: "column", gap, children };
   return withBoxIds(next);
 }
 

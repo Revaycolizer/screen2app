@@ -35,7 +35,6 @@ export const oneTarget: Target = {
   mergeAdapter: oneMerge,
   emit(model: Model, o: GenerateOptions): FileMap {
     const flowed = model.screens.find((x) => x.flow);
-    if (flowed && resolveNative(model.title, o.extra.native)) throw new Error(`invalid design:\n  - screen "${flowed.id}" is built from containers (root), which the Android build cannot generate yet`);
     const files: FileMap = new Map();
     const add = (m: Map<string, string>) => m.forEach((v, k) => files.set(k, v));
     const tuning = (o.extra.client as ClientTuning | undefined) ?? DEFAULT_TUNING;
@@ -53,9 +52,9 @@ export const oneTarget: Target = {
     // runtime files for features a design does not use are left out, so such a design is generated as before
     if (!model.screens.some((s) => s.large)) files.delete("ui/Responsive.tsx");
     if (!model.kinds.includes("navRail")) files.delete("ui/NavRail.tsx");
-    if (!flowed) files.delete("ui/FlowScreen.tsx");
     add(emitValidationFiles(model, o.extra.validation as ValidationOptions | undefined));
     if (native) for (const [k, v] of emitNative(model, native, tuning, o, files)) files.set(k, v);
+    if (!flowed) files.delete("ui/FlowScreen.tsx"); // after the native files, which hold their own
     return files;
   },
   warnings(model: Model, o: GenerateOptions): string[] {

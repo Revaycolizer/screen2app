@@ -6,6 +6,7 @@ import { addFlowScreen, convertToFlow } from "../packages/editor/src/ops/flow-co
 import { boxes } from "../packages/editor/src/ops/flow.ts";
 import { screenFrames } from "../packages/editor/src/ops/layouts.ts";
 import type { Design } from "../packages/editor/src/ops/types.ts";
+import { readFileSync } from "node:fs";
 import { pantry } from "./helpers/flow.ts";
 
 const d0 = () => pantry() as unknown as Design;
@@ -22,11 +23,13 @@ test("every Pantry screen converts, builds, and keeps every part in the same ord
   }
 });
 
-test("Home reads top to bottom as a column; the add button is its own row", () => {
+test("Home reads top to bottom as a column; the bottom bar stays at the bottom; the add button is its own row", () => {
   const s = build(d0(), null).model!.screens[0];
   const root = convertToFlow(d0(), s).frames[0].root as Raw;
   assert.equal(root.box, "column");
-  assert.deepEqual((root.children as Raw[]).map((c) => c.group), ["g-home-bar", "g-home-tabs", "g-home-list", "g-home-fab", "g-home-nav"]);
+  const [body, nav] = root.children as Raw[];
+  assert.deepEqual([body.box, body.height, nav.group], ["column", "fill", "g-home-nav"], "the bottom bar stays below a body that takes the room left");
+  assert.deepEqual((body.children as Raw[]).map((c) => c.group), ["g-home-bar", "g-home-tabs", "g-home-list", "g-home-fab"]);
 });
 
 test("parts side by side become a row with the gap they had, left to right", () => {
@@ -35,8 +38,8 @@ test("parts side by side become a row with the gap they had, left to right", () 
     { id: "g-c", x: 216, y: 300, axis: "x", items: [{ id: "c1", kind: "button", label: "Two", icon: null, variant: "filled" }] });
   d.groups.splice(d.groups.findIndex((g) => g.id === "g-home-list"), 1);
   const s = build(d, null).model!.screens[0];
-  const kids = (convertToFlow(d, s).frames[0].root as Raw).children as Raw[];
-  const row = kids.find((c) => c.box === "row")!;
+  const findRow = (n: Raw): Raw | null => (n.box === "row" ? n : ((n.children ?? []) as Raw[]).map(findRow).find(Boolean) ?? null);
+  const row = findRow(convertToFlow(d, s).frames[0].root as Raw)!;
   assert.deepEqual((row.children as Raw[]).map((c) => c.group), ["g-b", "g-c"]);
   assert.equal(typeof row.gap, "number");
   assert.deepEqual(build(convertToFlow(d, s), null).problems, []);
@@ -50,4 +53,22 @@ test("a screen that is already responsive, or has a large layout, is refused; a 
   assert.deepEqual(build(r.design, null).problems, []);
   assert.deepEqual([...boxes(r.design).values()].filter((b) => b.frame.id === r.id).map((b) => b.node.box), ["column"]);
   assert.equal(r.design.frames.length, 5);
+});
+
+test("a feed of cards becomes a grid with one cell per card and more columns at larger sizes", () => {
+  const d = JSON.parse(readFileSync(new URL("../examples/trailhead/design.json", import.meta.url), "utf8")) as Design;
+  const explore = build(d, null).model!.screens.find((s) => s.id === "explore")!;
+  const feed = explore.nodes.find((n) => n.type === "list")!;
+  assert.equal(feed.type === "list" && feed.list.itemKind, "card");
+  const out = convertToFlow(d, explore);
+  assert.deepEqual(build(out, null).problems, []);
+  const find = (n: Raw): Raw | null => (n.box === "grid" ? n : ((n.children ?? []) as Raw[]).map(find).find(Boolean) ?? null);
+  const grid = find(out.frames.find((f) => f.id === "explore")!.root as Raw)!;
+  const cards = feed.type === "list" ? feed.list.rows.map((r) => r.id) : [];
+  const ids = (grid.children as Raw[]).map((c) => String(c.group));
+  const placed = ids.flatMap((id) => out.groups.find((g) => g.id === id)!.items.map((i) => i.id));
+  assert.deepEqual(placed, cards, "every card once, in order");
+  const at = grid.at as Record<string, { columns: number }>;
+  assert.ok(at.tablet.columns > (grid.columns as number) && at.desktop.columns > at.tablet.columns, "more columns as the window grows");
+  assert.deepEqual([...partIds(out, "explore")].sort(), [...partIds(d, "explore")].sort());
 });

@@ -3,7 +3,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generate } from "../packages/screen2app/src/index.ts";
 import { pantry, withFlow } from "./helpers/flow.ts";
-import { NATIVE } from "./helpers/native.ts";
 
 const gen = (d: unknown) => generate(d, { target: "one" }).files;
 const lines = (s: string) => s.split("\n").length;
@@ -24,10 +23,6 @@ test("only designs with containers get FlowScreen; old designs are generated as 
   assert.ok(!old.has("ui/FlowScreen.tsx") && !old.has("screens/HomeScreen.css"));
   assert.ok(![...old.values()].some((t) => t.includes("FlowScreen")));
   assert.ok(gen(withFlow()).get("screens/DetailScreen.tsx") === old.get("screens/DetailScreen.tsx"), "other screens are untouched");
-});
-
-test("the Android build refuses containers until it can draw them", () => {
-  assert.throws(() => generate(withFlow(), { target: "one", extra: { native: NATIVE } }), /cannot generate yet/);
 });
 
 test("a form on a screen of containers is still a form", () => {
