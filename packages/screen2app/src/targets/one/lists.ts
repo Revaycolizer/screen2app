@@ -21,7 +21,7 @@ const TEMPLATES = {
   card: `<Card key={r.id} part={r.id} label={r.label} supporting={r.supporting} icon={r.icon} variant={r.variant} height={r.height ?? 223} noImage={r.noImage} src={r.src} fill={r.fill} onPress={r.to ? () => go(r.to as string, r.t ?? undefined) : undefined} />`,
 };
 
-export function emitList(model: Model, l: ListSource, pageSize: number, labels: Record<string, string>): Map<string, string> {
+export function emitList(model: Model, l: ListSource, pageSize: number, labels: Record<string, string>, flow = false): Map<string, string> {
   const id = fileId(l.id);
   const name = listIdent(l);
   const comp = l.itemKind === "card" ? "Card" : "ListItem";
@@ -49,14 +49,14 @@ export function emitList(model: Model, l: ListSource, pageSize: number, labels: 
     `import { Feed } from "../ui/Feed.tsx";`, `import { ListScroll } from "../ui/ListScroll.tsx";`, `import { ${comp} } from "../ui/${comp}.tsx";`,
     ...(comp === "ListItem" ? [`import { runPosOf } from "../ui/kit.ts";`] : []), "",
     `const text = { ${text} };`, "",
-    `export function ${name}({ go }: { go: (to: string, t?: string) => void }) {`,
+    flow ? `export function ${name}({ go, gridClass }: { go: (to: string, t?: string) => void; gridClass?: string }) {` : `export function ${name}({ go }: { go: (to: string, t?: string) => void }) {`,
     `  const fault = useSearchParams().get("fault");`,
     `  const fetchPage = useMemo(() => httpFetchPage<Row>(client.getJson, ${lit(`/api/lists/${id}`)}, fault ? { fault } : {}), [fault]);`,
     `  const list = usePaged({ fetchPage, limit: ${pageSize}, key: (r: Row) => r.seq });`,
     "  const breaker = useBreaker();",
     "  return (",
     `    <ListScroll>`,
-    `    <Feed id=${lit(l.id)} status={list.status} hasMore={list.hasMore} count={list.items.length} breaker={breaker} columns={${l.columns}} text={text} onMore={list.loadMore} onRetry={list.retry}>`,
+    `    <Feed id=${lit(l.id)} status={list.status} hasMore={list.hasMore} count={list.items.length} breaker={breaker} columns={${l.columns}}${flow ? " gridClass={gridClass}" : ""} text={text} onMore={list.loadMore} onRetry={list.retry}>`,
     `      {list.items.map((${l.itemKind === "card" ? "r" : "r, i"}) => ${TEMPLATES[l.itemKind]})}`,
     "    </Feed>", "    </ListScroll>", "  );", "}",
   ].join("\n"));

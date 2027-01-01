@@ -17,6 +17,7 @@ import type { ValidationOptions } from "./validation.ts";
 import { emitValidationFiles } from "./validationrt.ts";
 import { SUPPORTED } from "./parts.ts";
 import { themeCss } from "./themecss.ts";
+import { leavesOf } from "../../core/flow-build.ts";
 
 /** network tuning written into the app's net.ts; override with options.extra.client */
 const DEFAULT_TUNING: ClientTuning = {
@@ -43,7 +44,8 @@ export const oneTarget: Target = {
     add(emitProject(model, o, tuning, native));
     files.set("theme/theme.css", themeCss(model, o.iconFontFamily));
     for (const s of model.screens) add(emitScreen(model, s, o.labels));
-    for (const l of model.lists) add(emitList(model, l, o.pageSize, o.labels));
+    const flowLists = new Set(model.screens.flatMap((x) => (x.flow ? leavesOf(x.flow.root) : [])).flatMap((n) => (n.type === "list" ? [n.list.id] : [])));
+    for (const l of model.lists) add(emitList(model, l, o.pageSize, o.labels, flowLists.has(l.id)));
     splitFlow(emitFlowTest(model, o.labels)).forEach((t, i) => files.set(flowFileName(i), t));
     add(emitMotion(model));
     const motionTest = emitFlowMotion(model);

@@ -1,7 +1,7 @@
 // Walks a container tree into JSX lines and CSS: one element per node, each part drawn once.
 import type { Breakpoints, Flow } from "../../core/flow-model.ts";
 import type { Node } from "../../core/model.ts";
-import { cssFor } from "./flowcss.ts";
+import { cssFor, gridCss } from "./flowcss.ts";
 import { prop } from "./jsx.ts";
 import { listIdent } from "./lists.ts";
 import { blockOf, partLines, type View } from "./screenlayout.ts";
@@ -22,13 +22,14 @@ function leaf(n: Node, f: Flow, cls: string, w: Walk, depth: number): Piece {
   const open = [ind + tag(cls, n.type === "group" ? ` ${prop("data-group", n.id)}` : "")];
   if (n.type === "list") {
     lists.add(listIdent(n.list));
-    open.push(`${ind}  <${listIdent(n.list)} go={go} />`);
+    open.push(`${ind}  <${listIdent(n.list)} go={go} ${prop("gridClass", cls + "-grid")} />`);
   } else {
     const inner = partLines(n.parts, w.view, w.labels, ind + "  ");
     inner.ui.forEach((u) => ui.add(u));
     open.push(...inner.lines);
   }
-  return { open, kids: [], close: [ind + "</div>"], css: cssFor(cls, f, w.bp), ui, lists };
+  const css = n.type === "list" ? [...cssFor(cls, f, w.bp), ...gridCss(cls, f, w.bp, n.list.columns)] : cssFor(cls, f, w.bp);
+  return { open, kids: [], close: [ind + "</div>"], css, ui, lists };
 }
 
 export function walk(f: Flow, w: Walk, depth = 0): Piece {

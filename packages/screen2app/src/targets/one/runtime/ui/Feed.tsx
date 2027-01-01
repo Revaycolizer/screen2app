@@ -14,6 +14,8 @@ export type FeedProps = Kids & {
   /** "closed" | "open" | "half-open" from the network client */
   breaker: string;
   columns?: number;
+  /** a class of the screen's stylesheet that sets the grid (columns and gap at each window size) */
+  gridClass?: string;
   text: FeedText;
   onMore: () => void;
   onRetry: () => void;
@@ -23,12 +25,12 @@ const note = (children: ReactNode, role = "status") => (
   <p role={role} style={{ margin: 0, padding: "8px 16px", fontSize: 13, color: c("onSurfaceVariant") }}>{children}</p>
 );
 
-export function Feed({ id, status, hasMore, count, breaker, columns = 1, text, onMore, onRetry, children }: FeedProps) {
+export function Feed({ id, status, hasMore, count, breaker, columns = 1, gridClass, text, onMore, onRetry, children }: FeedProps) {
   const pill = { ...resetButton, height: 40, padding: "0 16px", border: "none", borderRadius: r(20), background: c("secondaryContainer"), color: c("onSecondaryContainer"), fontSize: 14, fontWeight: 500, alignSelf: "center" } as const;
   return (
     <section data-list={id} aria-busy={status === "loading"} style={{ display: "flex", flexDirection: "column", gap: 3, width: "100%" }}>
       {breaker !== "closed" && note(text.paused, "alert")}
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: columns > 1 ? 16 : 3 }}>{children}</div>
+      <div className={gridClass} style={gridClass ? { display: "grid" } : { display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: columns > 1 ? 16 : 3 }}>{children}</div>
       {status === "loading" && note(text.loading)}
       {status === "done" && count === 0 && note(text.empty)}
       {status === "error" && (

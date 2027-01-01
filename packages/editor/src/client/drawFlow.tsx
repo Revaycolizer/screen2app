@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { Flow, Size } from "../../../screen2app/src/core/flow-model.ts";
 import type { Screen } from "../../../screen2app/src/core/model.ts";
-import { declFor } from "../../../screen2app/src/targets/one/flowcss.ts";
+import { declFor, gridDecl } from "../../../screen2app/src/targets/one/flowcss.ts";
 import { FlowScreen } from "../../../screen2app/src/targets/one/runtime/ui/FlowScreen.tsx";
 import { drawNode, drawPart, posOf, type View } from "./draw.tsx";
 
@@ -16,7 +16,8 @@ export function drawFlow(s: Screen, size: Size, frame: { w: number; h: number })
     const style = styleOf(declFor(n, size, root));
     if (n.type === "leaf") {
       const parts = n.node.type === "list" ? n.node.list.rows : n.node.parts;
-      return <div key={n.id} data-group={n.id} style={style}>{parts.map((p, i) => drawPart(p, view, posOf(i, parts.length)))}</div>;
+      const grid = n.node.type === "list" ? styleOf(gridDecl(n, size, n.node.list.columns)) : {};
+      return <div key={n.id} data-group={n.id} style={{ ...style, ...grid }}>{parts.map((p, i) => drawPart(p, view, posOf(i, parts.length)))}</div>;
     }
     const inner = n.type === "free" ? n.children.flatMap((c) => (c.type === "leaf" ? [drawNode(c.node, { ...view, w: n.w })] : [])) : n.children.map((c) => draw(c, false));
     return <div key={n.id} data-box={n.id} style={style}>{inner}</div>;

@@ -95,4 +95,5 @@ desktop widths (by changing the display density): the rules change at the breakp
 A floating part (a dialog, a snackbar) is an ordinary item; put it in a `free` container to place it.
 
 In the editor: see the [editor README](../packages/editor/README.md). Making a screen responsive turns a feed of cards into a grid, one
-cell per card. A generated list (rows from your backend) is one item: in a grid it takes one cell, its rows stay in one column.
+cell per card. A generated list (rows from your backend) takes `columns` (1 to 12) and `gap`, also under `at`, and lays its
+rows out as a grid: 1 column on a phone, 2 on a tablet and 3 on a desktop, for example.

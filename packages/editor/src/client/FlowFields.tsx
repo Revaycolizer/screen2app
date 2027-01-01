@@ -14,10 +14,10 @@ const own = (n: Raw, size: Size, key: string): unknown => (size === "phone" ? n 
 const inherited = (n: Raw, size: Size, key: string): unknown => SIZES.slice(0, SIZES.indexOf(size) + 1).reduce<unknown>((v, z) => own(n, z, key) ?? v, undefined);
 const dimMode = (v: unknown) => (typeof v === "number" ? "fixed" : v === undefined ? "auto" : String(v));
 
-type Props = { id: string; node: Raw; act: Actions };
+type Props = { id: string; node: Raw; act: Actions; /** a generated list: its rows are a grid with columns and a gap */ list?: boolean };
 
 /** a node's layout settings: pick the size they apply from, change them, say where it shows */
-export function FlowFields({ id, node, act }: Props) {
+export function FlowFields({ id, node, act, list }: Props) {
   const [size, setSize] = useState<Size>("phone");
   const box = isBox(node) && node.box !== "free";
   const set = (key: string, v: string | number | boolean | undefined) => act.setNode(id, size, key, v);
@@ -45,8 +45,8 @@ export function FlowFields({ id, node, act }: Props) {
       <div className="insp-sec"><h3>Layout</h3>
         <div className="seg" role="group" aria-label="Edit for">{SIZES.map((z) => <button key={z} className={z === size ? "seg-b on" : "seg-b"} aria-pressed={z === size} onClick={() => setSize(z)} title={z === "phone" ? "Settings that apply at every size unless a larger size changes them" : `Changes only from ${SIZE_LABEL[z].toLowerCase()} width up`}>{SCOPE[z]}</button>)}</div>
         {box && size !== "phone" && node.box !== "grid" && pick("dir", "Direction", ["row", "column"])}
-        {box && node.box === "grid" && num("columns", "Columns")}
-        {box && num("gap", "Gap")}{box && num("pad", "Padding")}
+        {(list || (box && node.box === "grid")) && num("columns", "Columns")}
+        {(list || box) && num("gap", "Gap")}{box && num("pad", "Padding")}
         {box && pick("align", "Align", ALIGN)}{box && pick("justify", "Justify", JUSTIFY)}
         {box && node.box !== "grid" && <Prop label="Wrap"><Switch on={inherited(node, size, "wrap") === true} label="Wrap" onChange={(v) => set("wrap", v ? true : undefined)} /></Prop>}
         {dim("width", "Width")}{dim("height", "Height")}{num("maxWidth", "Max width")}

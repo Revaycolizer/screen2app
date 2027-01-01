@@ -13,7 +13,7 @@ test("Home is one component with one tree, each part once, plus its stylesheet",
   assert.match(home, /import "\.\/HomeScreen\.css";/);
   assert.match(home, /<FlowScreen id="home" bg="surface" label="Pantry">/);
   for (const id of ["home-bar", "home-tabs", "home-fab", "nav-0"]) assert.equal(home.split(`part="${id}"`).length - 1, 1, id);
-  assert.match(home, /<GHomeList go=\{go\} \/>/, "the list is still the generated list");
+  assert.match(home, /<GHomeList go=\{go\} gridClass="[^"]+" \/>/, "the list is still the generated list");
   assert.ok(!home.includes("<Screen ") && !home.includes("<Place ") && !home.includes("Responsive"));
   assert.ok(f.has("screens/HomeScreen.css") && f.has("ui/FlowScreen.tsx"));
 });
