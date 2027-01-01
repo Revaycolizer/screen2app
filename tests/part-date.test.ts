@@ -47,3 +47,12 @@ test("the editor can insert and draw them, and edit their label, hint and style"
   assert.deepEqual(fieldsFor("datePicker").map((x) => x.key), ["label", "supporting", "variant"]);
   assert.deepEqual(defaultSize({ kind: "datePicker", label: "", icon: null }), { w: 380, h: 56 });
 });
+
+test("a date or time field inserted from the menu starts with a plain label, not the kind's name", async () => {
+  const { insertItem } = await import("../packages/editor/src/ops/insert.ts");
+  const d = pantry() as never;
+  const frame = (d as { frames: { id: string }[] }).frames[0].id;
+  const made = insertItem(d, "datePicker", { frameId: frame });
+  const item = (made.design.groups.flatMap((g: { items: { id: string; label: string }[] }) => g.items) as { id: string; label: string }[]).find((i) => i.id === made.id)!;
+  assert.equal(item.label, "Date");
+});
