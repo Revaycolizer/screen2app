@@ -17,7 +17,7 @@ A Linux window has no server of its own. It talks to the editor on this computer
 icon font (without one, icons are drawn as their names). Before building it:
 
 ```
-bun packages/editor/bin/icon-font.ts      # writes one/icon-font.css (not committed)
+bun packages/editor/bin/prepare.ts        # writes one/icon-font.css and the embedded generator files (not committed)
 bun run editor design.json --port 4860
 ```
 

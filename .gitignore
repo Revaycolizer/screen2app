@@ -11,3 +11,4 @@ dist/
 package-lock.json
 packages/editor/one/routes/routes.d.ts
 packages/editor/one/icon-font.css
+packages/screen2app/src/assets/embedded.generated.ts

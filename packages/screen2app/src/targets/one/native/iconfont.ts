@@ -1,6 +1,7 @@
 // The icon font of a native build that has no Android icons (Linux): embedded in the theme CSS as a data: URL,
 // because a generated file is text and a remote font or @import is not loaded there.
-import { readFileSync } from "node:fs";
+import { toBase64 } from "../../../assets/base64.ts";
+import { assets, pkg } from "../../../assets/source.ts";
 
 export type IconFont = { mime: string; format: string; base64: string };
 
@@ -17,7 +18,7 @@ export function checkIconFont(bytes: Uint8Array): IconFont | { error: string } {
   if (bytes.length > MAX) return { error: `the icon font is ${Math.round(bytes.length / 1048576)} MB; the most is ${MAX / 1048576} MB` };
   const kind = KINDS.find((k) => k.magic.every((b, i) => bytes[i] === b));
   if (!kind) return { error: "the icon font must be a .ttf, .otf, .woff or .woff2 file" };
-  return { mime: kind.mime, format: kind.format, base64: Buffer.from(bytes).toString("base64") };
+  return { mime: kind.mime, format: kind.format, base64: toBase64(bytes) };
 }
 
 export const DEFAULT_ICON_FAMILY = "Material Symbols Outlined";
@@ -26,7 +27,7 @@ let bundled: IconFont | undefined;
 /** the font shipped with the generator (Material Symbols Outlined), read once */
 export function bundledIconFont(): IconFont {
   if (!bundled) {
-    const r = checkIconFont(readFileSync(new URL("../../../../assets/MaterialSymbolsOutlined.woff2", import.meta.url)));
+    const r = checkIconFont(assets.bytes(pkg("screen2app/assets/MaterialSymbolsOutlined.woff2")));
     if ("error" in r) throw new Error(`the bundled icon font is unusable: ${r.error}`);
     bundled = r;
   }

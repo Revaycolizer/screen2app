@@ -1,6 +1,6 @@
 // Standard Schema inputs of the emitter: the --schemas file (line cap, literal-key scan, imports) and --deps.
-import { existsSync, readFileSync } from "node:fs";
-import { MAX_LINES } from "../../core/write.ts";
+import { assets } from "../../assets/source.ts";
+import { MAX_LINES } from "../../core/finalize.ts";
 
 /** pins offered in the "add --deps" hint (the versions this repo tested) */
 const KNOWN: Record<string, string> = { zod: "4.6.7", valibot: "1.6.0", arktype: "3.0.6" };
@@ -23,8 +23,8 @@ export function parseDeps(list: string[] = []): Deps {
 
 /** reads the schemas file; refuses a missing file or one that would not fit the line cap once copied */
 export function readSchemas(path: string): string {
-  if (!existsSync(path)) throw new Error(`--schemas file not found: ${path}`);
-  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n").replace(/\n*$/, "\n");
+  if (!assets.exists(path)) throw new Error(`--schemas file not found: ${path}`);
+  const text = assets.text(path).replace(/\r\n?/g, "\n").replace(/\n*$/, "\n");
   const lines = text.split("\n").length - 1;
   if (lines > MAX_LINES) throw new Error(`schemas file has ${lines} lines; max ${MAX_LINES}; split it`);
   const rel = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.[^"']*)["']/.exec(text);
