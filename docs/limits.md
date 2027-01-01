@@ -4,7 +4,7 @@ What the generator does not do today. Each line holds for the current code.
 
 ## Targets and platforms
 
-- The one target is `one`. No automated test runs the app on Android. Android: Pantry, Trailhead and Ledger build with the ARM64 `--target android` and run on an x86_64 emulator, checked by hand with screenshots; no real device. iOS, macOS and Windows are not checked. Linux: `--target linux` builds and the app runs in a Fedora container under Wayland (window about 960 px); it draws icons only with `--icon-font-file`, otherwise their names show as text. Not run on a real desktop.
+- The one target is `one`. No automated test runs the app on Android. Android: Pantry, Trailhead and Ledger build with the ARM64 `--target android` and run on an x86_64 emulator, checked by hand with screenshots; no real device. iOS, macOS and Windows are not checked. Linux: `--target linux` builds and the app runs in a Fedora container under Wayland (window about 960 px), with its icons drawn from the font bundled in every `--native` build. Not run on a real desktop.
 - Android: see [docs/android.md](android.md).
 - Phone frames only: a design with `frame` other than `phone` is rejected.
 

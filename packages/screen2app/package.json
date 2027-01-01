@@ -11,7 +11,8 @@
   "files": [
     "bin",
     "src",
-    "labels"
+    "labels",
+    "assets"
   ],
   "engines": {
     "node": "^22.18.0 || >=24"

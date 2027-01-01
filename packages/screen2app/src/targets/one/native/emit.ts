@@ -11,7 +11,7 @@ import { nativeNet, sampleSource } from "./net.ts";
 import { nativeNetForms } from "./netforms.ts";
 import { isValidated } from "../netvalid.ts";
 import { nativeForms } from "./forms.ts";
-import { embedIconFont } from "./iconfont.ts";
+import { bundledIconFont, DEFAULT_ICON_FAMILY, iconFontCss } from "./iconfont.ts";
 import { iconSwitch } from "./iconSwitch.ts";
 
 /** new and replaced files; `files` already holds the web tree (the old ui/Icon.tsx is kept as ui/IconWeb.tsx) */
@@ -20,10 +20,8 @@ export function emitNative(model: Model, native: ResolvedNative, tuning: ClientT
   for (const [k, v] of nativeForms(model, files)) out.set(k, v);
   out.set("ui/IconWeb.tsx", files.get("ui/Icon.tsx") ?? "");
   out.set("ui/Icon.tsx", iconSwitch(model.title));
-  if (native.iconFont) {
-    if (!_o.iconFontFamily) throw new Error("--icon-font-file needs --icon-font-family, the family name the font declares");
-    out.set("theme/theme.css", embedIconFont(files.get("theme/theme.css") ?? "", _o.iconFontFamily, native.iconFont));
-  }
+  if (native.iconFont && !_o.iconFontFamily) throw new Error("--icon-font-file needs --icon-font-family, the family name the font declares");
+  out.set("theme/icon-font.css", iconFontCss(native.iconFont ? _o.iconFontFamily! : DEFAULT_ICON_FAMILY, native.iconFont ?? bundledIconFont()));
   out.set("net.ts", isValidated(model) ? nativeNetForms(model, tuning, native) : nativeNet(model, tuning, native));
   if (native.dataUrl === null) out.set("native/sample.ts", sampleSource(model));
   out.set("native/palette.ts", paletteSource(model));

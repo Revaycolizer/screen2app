@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { parseArgs, UsageError } from "../packages/screen2app/bin/flags.ts";
 import { nativeExtra } from "../packages/screen2app/bin/nativeflags.ts";
 import { generate } from "../packages/screen2app/src/index.ts";
-import { checkIconFont, embedIconFont } from "../packages/screen2app/src/targets/one/native/iconfont.ts";
+import { bundledIconFont, checkIconFont, DEFAULT_ICON_FAMILY, iconFontCss } from "../packages/screen2app/src/targets/one/native/iconfont.ts";
 import { example, NATIVE } from "./helpers/native.ts";
 
 const TTF = Uint8Array.from([0, 1, 0, 0, 9, 9, 9, 9]);
@@ -26,20 +26,32 @@ test("a font file is recognised by its first bytes, and anything else or too big
   assert.match((checkIconFont(new Uint8Array(7 * 1024 * 1024)) as { error: string }).error, /the most is 6 MB/);
 });
 
-test("the font is declared right after the theme's header line, with its bytes as a data: URL", () => {
-  const css = embedIconFont("/* head */\n:root { --a: 1; }", "Icons X", { mime: "font/ttf", format: "truetype", base64: "QUJD" });
-  assert.deepEqual(css.split("\n").map((l) => l.slice(0, 21)), ["/* head */", '@font-face { font-fam', ":root { --a: 1; }"]);
-  assert.match(css, /font-family: "Icons X"; .*src: url\(data:font\/ttf;base64,QUJD\) format\("truetype"\); \}/);
+test("the icon CSS declares the font from a data: URL and points the theme's icon variable at it", () => {
+  const css = iconFontCss("Icons X", { mime: "font/ttf", format: "truetype", base64: "QUJD" });
+  assert.match(css, /@font-face \{ font-family: "Icons X"; .*src: url\(data:font\/ttf;base64,QUJD\) format\("truetype"\); \}/);
+  assert.match(css, /:root \{ --md-icon-font: "Icons X", sans-serif; \}/);
 });
 
-test("a native build with a font embeds it in the theme, and one without is the web theme as it was", () => {
-  const font = checkIconFont(TTF) as { mime: string; format: string; base64: string };
-  const withFont = gen({ iconFont: font }).get("theme/theme.css")!;
-  assert.match(withFont, /@font-face \{ font-family: "Material Symbols Outlined"; .*base64,AAEAAAkJCQk=/);
-  const plain = gen({}).get("theme/theme.css")!;
-  assert.ok(!plain.includes("@font-face"));
-  assert.equal(plain, generate(example("pantry"), { target: "one", iconFontFamily: "Material Symbols Outlined", pageSize: 2 }).files.get("theme/theme.css") ?? plain);
-  assert.throws(() => gen({ iconFont: font }, null), /--icon-font-file needs --icon-font-family/);
+test("every native build carries the bundled font, with no flag, and the layout loads it after the theme", () => {
+  const f = gen({});
+  const css = f.get("theme/icon-font.css")!;
+  const font = bundledIconFont();
+  assert.equal(font.mime, "font/woff2");
+  assert.ok(font.base64.length > 100_000, "the whole font, not a stub");
+  assert.ok(css.includes(`font-family: "${DEFAULT_ICON_FAMILY}"`) && css.includes(font.base64));
+  const layout = f.get("routes/_layout.native.tsx")!;
+  assert.ok(layout.indexOf('import "../theme/theme.css"') < layout.indexOf('import "../theme/icon-font.css"'));
+  assert.ok(!f.get("theme/theme.css")!.includes("@font-face"), "the web theme is not touched");
+});
+
+test("a design without --native has no icon font file, and --icon-font-file replaces the bundled font", () => {
+  const web = generate(example("pantry"), { target: "one", pageSize: 2 }).files;
+  assert.ok(!web.has("theme/icon-font.css") && ![...web.values()].some((v) => v.includes("icon-font.css")));
+  const mine = checkIconFont(TTF) as { mime: string; format: string; base64: string };
+  const css = gen({ iconFont: mine }, "My Icons").get("theme/icon-font.css")!;
+  assert.match(css, /font-family: "My Icons"; .*base64,AAEAAAkJCQk=/);
+  assert.ok(!css.includes(bundledIconFont().base64.slice(0, 200)));
+  assert.throws(() => gen({ iconFont: mine }, null), /--icon-font-file needs --icon-font-family/);
 });
 
 test("the Android icon is used on Android only; every other platform draws the font", () => {

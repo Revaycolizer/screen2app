@@ -58,7 +58,7 @@ Defaults and exit codes: [docs/cli.md](docs/cli.md). One design for phones and l
 | `--labels` | file | JSON with the runtime UI text |
 | `--icon-font-css` / `--icon-font-family` / `--font-css` | URL / name | icon and text font stylesheets, icon family |
 | `--client` | file | JSON tuning for the retry, breaker and limiter of the app |
-| `--native` / `--app-name` / `--android-id` / `--data-url` / `--icon-font-file` | `android` / text / id / URL / font file | Android build (the font file is for Linux icons), see [docs/android.md](docs/android.md) |
+| `--native` / `--app-name` / `--android-id` / `--data-url` / `--icon-font-file` | `android` / text / id / URL / font file | Android build (the font file replaces the bundled icon font), see [docs/android.md](docs/android.md) |
 | `--validator` | `builtin` or `standard-schema` | form validation engine |
 | `--schemas` / `--deps` | file / `name@ver,...` | schema module and the packages it needs |
 | `--offline` | | skip `npm install`, print the command |
