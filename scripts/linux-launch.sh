@@ -3,6 +3,12 @@
 # in a Fedora 44 container (podman or docker) and draws the editor in a window on your desktop.
 set -eu
 here="$(dirname "$(readlink -f "$0")")"
+if [ "${1:-}" = "--install-shortcut" ]; then
+  apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"; mkdir -p "$apps"
+  printf '[Desktop Entry]\nType=Application\nName=screen2app editor\nComment=Design screens and export a One app\nExec="%s"\nIcon=%s\nTerminal=false\nCategories=Development;\n' \
+    "$here/screen2app-editor" "$here/icon.png" > "$apps/screen2app-editor.desktop"
+  echo "Added screen2app editor to your applications menu."; exit 0
+fi
 docs="${HOME}/Documents/screen2app"
 mkdir -p "$docs"
 
