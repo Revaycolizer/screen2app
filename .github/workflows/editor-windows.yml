@@ -62,7 +62,7 @@ jobs:
         shell: pwsh
         working-directory: ${{ env.APP_DIR }}
         run: |
-          $p = Start-Process -FilePath ".\.one\native\windows\one-windows-host.exe" -PassThru
+          $p = Start-Process -FilePath ".\.one\native\windows\one-windows-host.exe" -PassThru -RedirectStandardOutput "$env:GITHUB_WORKSPACE\windows-out.log" -RedirectStandardError "$env:GITHUB_WORKSPACE\windows-err.log"
           Start-Sleep -Seconds 40
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -78,4 +78,6 @@ jobs:
           path: |
             windows-screen.png
             windows-status.txt
+            windows-out.log
+            windows-err.log
           if-no-files-found: warn
