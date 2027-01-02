@@ -65,8 +65,10 @@ bar opens the Projects list.
 Export creates a zip of the whole One project (the generator runs inside the app):
 
 - Linux: `~/Documents/screen2app/<name>.zip`.
-- Android: `Download/<name>.zip` (public Downloads). If Android refuses that write, the zip stays in the app's
-  `Documents/exports` and the share sheet opens instead. Checked on an emulator: `unzip -t` clean, 73 files.
+- Android: the folder chooser opens and the zip is written into the folder you pick (choose Downloads). Writing
+  straight to `/Download` is not done: on a real phone Android can accept that and keep nothing. The message says
+  "Saved" only when the file is there with the right size; otherwise the share sheet opens and a copy stays in the
+  app's `Documents/exports`.
 
 ## Projects and the window title
 
