@@ -1,0 +1,34 @@
+/* The editor's own motion: things arrive rather than appear. One easing and a few durations, the same curve the exported
+   app uses for its screens (packages/motion). Everything stops for people who ask for reduced motion. */
+:root { --mo-ease: cubic-bezier(0.2, 0, 0, 1); --mo-fast: 120ms; --mo-mid: 200ms; }
+
+/* feedback: buttons, rows and chips ease between their states, and press in a little */
+button, .row, .chipbtn, .cmdbtn, .it, .seg-b { transition: background-color var(--mo-fast) var(--mo-ease), color var(--mo-fast) var(--mo-ease), border-color var(--mo-fast) var(--mo-ease), box-shadow var(--mo-fast) var(--mo-ease), transform 80ms var(--mo-ease); }
+button:active:not(:disabled), .chipbtn:active, .cmdbtn:active, .seg-b:active { transform: scale(0.97); }
+button:disabled { transition: opacity var(--mo-fast) var(--mo-ease); }
+
+/* dialogs and the command bar: the scrim fades in, the box rises into place */
+.scrim, .cmd-scrim { animation: mo-fade var(--mo-mid) var(--mo-ease) both; }
+.dialog { animation: mo-rise var(--mo-mid) var(--mo-ease) both; }
+
+/* menus and pickers */
+.pop, .pop-list, .ss-pop { animation: mo-drop var(--mo-fast) var(--mo-ease) both; transform-origin: top center; }
+
+/* the banner and the Problems drawer slide in from their edge */
+.banner { animation: mo-drop var(--mo-mid) var(--mo-ease) both; }
+.drawer { animation: mo-up var(--mo-mid) var(--mo-ease) both; }
+
+/* the selection box and the phone in Preview settle in */
+.sel { animation: mo-fade var(--mo-fast) var(--mo-ease) both; }
+.pv-slot { animation: mo-rise 260ms var(--mo-ease) both; }
+
+@keyframes mo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes mo-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes mo-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  button, .row, .chipbtn, .cmdbtn, .it, .seg-b { transition: none; }
+  button:active:not(:disabled), .chipbtn:active, .cmdbtn:active, .seg-b:active { transform: none; }
+  .scrim, .cmd-scrim, .dialog, .pop, .pop-list, .ss-pop, .banner, .drawer, .sel, .pv-slot { animation: none; }
+}

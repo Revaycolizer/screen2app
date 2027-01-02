@@ -8,6 +8,7 @@ import "../src/client/styles/data.css";
 import "../src/client/styles/designs.css";
 import "../src/client/styles/inspector.css";
 import "../src/client/styles/live.css";
+import "../src/client/styles/motion.css";
 import "../src/client/styles/panels.css";
 import "../src/client/styles/popover.css";
 import "../src/client/styles/server.css";
