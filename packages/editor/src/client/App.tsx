@@ -22,7 +22,7 @@ import { design, history, layoutOf } from "./state.ts";
 import { addLargeFor, commandsFor, convertFor, dropScreen, pitchOf, removeLargeFor } from "./useCommands.ts";
 import { useAi } from "./useAi.ts";
 import { useEditor } from "./useEditor.ts";
-import { iconFamily } from "./iconFamily.ts";
+import { iconFamily } from "./iconFamily";
 import { useFontLinks } from "./useFontLinks.ts";
 import { CompactBar } from "./CompactBar.tsx";
 import { useCompact } from "./useCompact";

@@ -1,6 +1,6 @@
 import { Slot } from "one";
 import "../styles.ts";
-import "../iconFont.ts";
+import "../iconFont";
 
 export default function Layout() {
   return <Slot />;
