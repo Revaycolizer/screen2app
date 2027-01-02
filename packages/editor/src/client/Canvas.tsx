@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
+import type { Style } from "./styleVars.ts";
 import type { Layout, Model, Screen } from "../../../screen2app/src/core/model.ts";
 import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import { locate } from "../ops/find.ts";
@@ -74,7 +75,7 @@ export function Canvas({ shown, model, design, selected, screen, layout, size, z
   return (
     <div className={hand ? "canvas hand" : "canvas"} ref={(el) => { scroller.current = el; return zoomRef(el); }} onPointerDown={pan} onClick={hand ? undefined : () => onSelect(null)}>
       <div className="wrap" ref={wrap} style={{ width: W * zoom, height: H * zoom }}>
-        <div className={zoom < 0.45 ? "stage far" : "stage"} style={{ width: W, height: H, transform: `scale(${zoom})`, "--z": zoom } as CSSProperties} onClickCapture={hand ? undefined : pick} onPointerDownCapture={hand ? undefined : press}>
+        <div className={zoom < 0.45 ? "stage far" : "stage"} style={{ width: W, height: H, transform: `scale(${zoom})`, "--z": zoom } as Style} onClickCapture={hand ? undefined : pick} onPointerDownCapture={hand ? undefined : press}>
           {drawn(model, design, size).map(({ s, l, f, large, spot }) => (
             <div key={f.id} data-frame={s.id} data-layout={large ? "large" : "phone"} data-flowed={s.flow ? "" : undefined} className={"frame" + (s.id === screen && large === (layout === "large") ? " current" : "")} style={{ left: spot.x + 40, top: spot.y + TOP, width: spot.w, height: spot.h }}>
               <div className="frame-name"><b>{s.name}</b><i>{large ? `Large · ${l.w} × ${l.h}` : s.flow ? `${SIZE_LABEL[size]} · ${spot.w} px` : s.large ? `Phone · ${s.route}` : s.route}</i></div>

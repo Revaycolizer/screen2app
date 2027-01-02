@@ -21,7 +21,7 @@ export function useDrag(design: Design, zoom: number, onSelect: (id: string) => 
   });
   const up = useRef(() => {
     drag.current = null;
-    window.removeEventListener("pointermove", move.current);
+    window.removeEventListener("pointermove", move.current as EventListener);
   });
   useEffect(() => up.current, []);
   return (e: PointerEvent) => {
@@ -31,7 +31,7 @@ export function useDrag(design: Design, zoom: number, onSelect: (id: string) => 
     if (!id || !f || e.button !== 0) return;
     onSelect(id);
     drag.current = { gid: f.group.id, px: e.clientX, py: e.clientY, gx: f.group.x, gy: f.group.y, moved: false };
-    window.addEventListener("pointermove", move.current);
+    window.addEventListener("pointermove", move.current as EventListener);
     window.addEventListener("pointerup", up.current, { once: true });
   };
 }

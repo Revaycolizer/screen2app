@@ -9,10 +9,10 @@ export function useHeld(code: string): boolean {
     const down = (e: KeyboardEvent) => { if (e.code === code && !typing(e)) { e.preventDefault(); set(true); } };
     const up = (e: KeyboardEvent) => { if (e.code === code) { e.preventDefault(); set(false); } };
     const off = () => set(false);
-    window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
+    window.addEventListener("keydown", down as EventListener);
+    window.addEventListener("keyup", up as EventListener);
     window.addEventListener("blur", off);
-    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", off); };
+    return () => { window.removeEventListener("keydown", down as EventListener); window.removeEventListener("keyup", up as EventListener); window.removeEventListener("blur", off); };
   }, [code]);
   return on;
 }
