@@ -3,6 +3,12 @@
 # in a Fedora 44 container (podman or docker) and draws the editor in a window on your desktop.
 set -eu
 here="$(dirname "$(readlink -f "$0")")"
+if [ "${1:-}" = "--install-shortcut" ]; then
+  apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"; mkdir -p "$apps"
+  printf '[Desktop Entry]\nType=Application\nName=screen2app editor\nComment=Design screens and export a One app\nExec="%s"\nIcon=%s\nTerminal=false\nCategories=Development;\n' \
+    "$here/screen2app-editor" "$here/icon.png" > "$apps/screen2app-editor.desktop"
+  echo "Added screen2app editor to your applications menu."; exit 0
+fi
 docs="${HOME}/Documents/screen2app"
 mkdir -p "$docs"
 
@@ -27,7 +33,17 @@ if ! "$engine" image inspect "$image" >/dev/null 2>&1; then
   "$engine" build -t "$image" -f "$here/Containerfile" "$here"
 fi
 
-size="${SCREEN2APP_SIZE:-1500x860}"
+# the editor window is 1600x960 plus its title and menu bar: give the container screen that much, but never more than fits on yours
+size="${SCREEN2APP_SIZE:-}"
+if [ -z "$size" ]; then
+  dims="$(xdpyinfo 2>/dev/null | awk '/dimensions:/{print $2}')"
+  sw="${dims%x*}"; sh="${dims#*x}"
+  [ -n "$sw" ] || { sw=1920; sh=1080; }
+  w=$((sw - 40)); h=$((sh - 60))
+  [ "$w" -gt 1640 ] && w=1640; [ "$h" -gt 1020 ] && h=1020
+  size="${w}x${h}"
+  if [ "$w" -lt 1640 ] || [ "$h" -lt 1020 ]; then echo "Your screen is small: the editor window may be cut off. Try a larger screen or SCREEN2APP_SIZE=WxH." >&2; fi
+fi
 xauth="${XAUTHORITY:-$HOME/.Xauthority}"
 extra=""
 [ -e /dev/dri ] && extra="--device /dev/dri"
@@ -40,6 +56,6 @@ exec "$engine" run --rm --network=host --ipc=host --security-opt label=disable $
   -v "$here/app":/app:ro -v "$docs":/ehome/Documents/screen2app \
   "$image" sh -c "
     mkdir -p /tmp/xdg && chmod 700 /tmp/xdg
-    weston --backend=x11 --width=${size%x*} --height=${size#*x} --socket=wl-s2a >/tmp/weston.log 2>&1 &
+    weston --backend=x11 --shell=kiosk --width=${size%x*} --height=${size#*x} --socket=wl-s2a >/tmp/weston.log 2>&1 &
     sleep 5
     cd /app && WAYLAND_DISPLAY=wl-s2a GDK_BACKEND=wayland ./run"

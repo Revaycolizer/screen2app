@@ -55,15 +55,15 @@ jobs:
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, linux]
+    needs: [android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: editor-android
           path: dist
-          merge-multiple: true
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,5 +71,5 @@ jobs:
           cd dist
           sha256sum * > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --prerelease --title "$GITHUB_REF_NAME" \
-            --notes "Early alpha of the screen2app editor. Android: install the APK (allow installs from unknown sources). Linux: extract the archive and run ./screen2app-editor; see README.txt inside." \
-            screen2app-editor-android-arm64.apk screen2app-editor-linux-x86_64.tar.gz SHA256SUMS
+            --notes "Early alpha of the screen2app editor. Install the Android APK (allow installs from unknown sources). A Linux build is not part of this release: One's Linux host needs glibc 2.43 or newer." \
+            screen2app-editor-android-arm64.apk SHA256SUMS
