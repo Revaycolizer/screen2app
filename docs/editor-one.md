@@ -63,19 +63,27 @@ bar opens a Designs dialog: open, create, or pick a file.
 Export creates a zip of the whole One project (the generator runs inside the app):
 
 - Linux: `~/Documents/screen2app/<name>.zip`.
-- Android: `Documents/exports/<name>.zip` in the app's storage, then the share sheet opens so the zip can be
-  saved to Downloads, Drive or sent. The share sheet only takes files from the app cache, so a copy goes there.
+- Android: `Download/<name>.zip` (public Downloads). If Android refuses that write, the zip stays in the app's
+  `Documents/exports` and the share sheet opens instead. Checked on an emulator: the zip was pulled with adb
+  and `unzip -t` reported no errors (73 files).
 
 ## Phone layout
 
 Under 760 px wide (a phone, or a narrow browser) the editor shows one pane at a time: a bar along the bottom
 switches between Layers, Canvas and Properties, and has Preview and Commands. Wider windows are unchanged.
 
-## Not done yet
+## Checked, and not done
 
-- Touch gestures on the canvas (pinch zoom, two-finger pan) and drag-reorder in the layers tree.
-- Android export writes the zip to the app's own storage and opens the share sheet; choose "Save to
-  Downloads" there. It has no fixed public folder.
-- Seen working on the phone emulator: the compact layout, the Insert picker, adding a part, and the
-  share sheet with the zip. Not re-checked by hand on Linux or the phone: the theme switch, a mouse drag
-  of a part in the Linux window, and the icon font in the Linux window (run `one build --target linux` and look).
+Checked on the Android emulator: the phone layout, the Insert picker, adding a part, selecting by tapping,
+deselecting by tapping the canvas, the dark and light switch from the command palette (kept after a restart,
+and the drawn screens stay light), and the zip in Downloads. In the Linux window the icon font draws glyphs.
+
+Not done or not confirmed:
+
+- **Touch on the canvas (Android).** Dragging a part does not move it, and pinch and two-finger pan are not
+  written. A tap on a drawn part also operates the part itself (a Select opens its list), because the drawn
+  screens are live components there.
+- **Linux window input.** A mouse drag of a part, the theme switch and Ctrl+wheel could not be confirmed:
+  the scripted keyboard and mouse stopped reaching the window in the last runs. Ctrl+= and Ctrl+- do zoom,
+  and Ctrl+Z, Ctrl+S and the Insert picker worked in earlier runs.
+- **Layers tree drag-reorder** is browser-only.
