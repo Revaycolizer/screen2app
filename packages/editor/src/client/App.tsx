@@ -12,6 +12,8 @@ import { Tools } from "./Tools.tsx";
 import { TopBar } from "./TopBar.tsx";
 import { build, type Built } from "./build.ts";
 import { useShortcuts } from "./shortcuts.ts";
+import { store } from "./store";
+import { useWindowTitle } from "./useWindowTitle.ts";
 import { screenFrames } from "../ops/layouts.ts";
 import { design, history, layoutOf } from "./state.ts";
 import { addLargeFor, commandsFor, convertFor, dropScreen, pitchOf, removeLargeFor } from "./useCommands.ts";
@@ -45,12 +47,14 @@ export function App() {
     if (el && shown?.model && s) act.zoom(fitZoom({ w: el.clientWidth, h: el.clientHeight - 56 }, extent(shown.model, design(s), s.size)));
   };
   useShortcuts(s, act, {
+    project: ui.setProject, projects: () => ui.setDesigns(true), exportIt: () => ui.setExporting(true), settings: () => ui.setSettings(true),
     insert: () => !preview && ui.setInserting(true), palette: () => ui.setPalette(true), tool: ui.setTool,
     escape: () => { ui.setInserting(false); ui.setPalette(false); ui.setMode("design"); },
   });
   useEffect(() => { if (shown?.model && !fitted.current) { fitted.current = true; fit(); } });
   useEffect(() => { if (fitted.current) fit(); }, [s?.size]); // eslint-disable-line react-hooks/exhaustive-deps
   useFontLinks(s?.fonts);
+  useWindowTitle(String(s ? design(s).title ?? "" : ""), dirty);
 
   if (error) return <div className="fatal"><h1>Cannot open the design</h1><pre>{error}</pre></div>;
   if (!s || !built) return <div className="fatal">Loading...</div>;
@@ -65,7 +69,7 @@ export function App() {
   return (
     <div className={"app" + (ui.panel ? "" : " no-left") + (preview ? " preview" : "") + (compact ? ` compact view-${ui.view}` : "") + (ui.theme === "dark" ? " theme-dark" : "")}>
       <style>{shown?.css}</style>
-      <TopBar center={model && <SizeSwitch model={model} screen={s.screen} size={s.size} layout={layout} act={act} onConvert={lc.convert} />} file={s.file} dirty={dirty} note={s.note} undo={history(s).undo} redo={history(s).redo} zoom={s.zoom} problems={problems.length} mode={ui.mode} act={act} onMode={ui.setMode} onExport={() => ui.setExporting(true)} onDesigns={() => ui.setDesigns(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} />
+      <TopBar center={model && <SizeSwitch model={model} screen={s.screen} size={s.size} layout={layout} act={act} onConvert={lc.convert} />} file={store.designs ? String(d.title ?? s.file) : s.file} dirty={dirty} note={s.note} undo={history(s).undo} redo={history(s).redo} zoom={s.zoom} problems={problems.length} mode={ui.mode} act={act} onMode={ui.setMode} onExport={() => ui.setExporting(true)} onDesigns={() => ui.setDesigns(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} />
       <Rail panel={ui.panel} problems={problems.length} theme={ui.theme} onPanel={() => ui.setPanel(!ui.panel)} onInsert={() => ui.setInserting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} onTheme={ui.flip} />
       <aside className="left"><div className="scroll">{model && <Layers model={model} screen={s.screen} layout={layout} size={s.size} selected={s.selected} act={act} onAddScreen={newScreen} onAddFlow={() => act.addFlowScreen(pitchOf(model))} onLarge={() => (hasLarge ? act.layout("large") : lc.addLarge(true))} />}</div></aside>
       <main className="center" ref={center}>

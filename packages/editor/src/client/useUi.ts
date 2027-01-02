@@ -9,6 +9,8 @@ import { loadTheme, saveTheme } from "./themeStore";
 export function useUi() {
   const [exporting, setExporting] = useState(false);
   const [designs, setDesigns] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const [project, setProject] = useState<"new" | "rename" | null>(null);
   const [view, setView] = useState<View>("canvas");
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState(true);
@@ -20,7 +22,7 @@ export function useUi() {
   const [tool, setTool] = useState<Tool>("select");
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const flip = () => { const t = other(theme); saveTheme(t); setTheme(t); };
-  return { view, setView, exporting, setExporting, designs, setDesigns, drawer, setDrawer, panel, setPanel, inserting, setInserting, palette, setPalette, asking, setAsking, aiSettings, setAiSettings, mode, setMode, tool, setTool, theme, flip };
+  return { view, setView, exporting, setExporting, designs, setDesigns, settings, setSettings, project, setProject, drawer, setDrawer, panel, setPanel, inserting, setInserting, palette, setPalette, asking, setAsking, aiSettings, setAiSettings, mode, setMode, tool, setTool, theme, flip };
 }
 
 export type Ui = ReturnType<typeof useUi>;

@@ -10,6 +10,7 @@ import { boxes, isFlowed, prune, withBoxIds } from "../ops/flow.ts";
 import { deleteBox, insertFlowed, parentBox, placeCopy } from "../ops/flow-edit.ts";
 import { store, type ExportReply, type Loaded } from "./store";
 import { useItemActions } from "./useItemActions.ts";
+import { useColorActions } from "./useColorActions.ts";
 import { useFlowActions } from "./useFlowActions.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
@@ -32,6 +33,7 @@ export function useEditor() {
   const act = {
     ...useFlowActions(up, change),
     ...useItemActions(up),
+    ...useColorActions(change, () => (s ? design(s) : null)),
     select: (id: string | null) => up((x) => select(x, id)),
     screen: (id: string, layout?: "phone" | "large") => up((x) => ({ ...x, screen: id, ...(layout ? { layout } : {}) })),
     layout: (layout: "phone" | "large") => up((x) => ({ ...x, layout })),

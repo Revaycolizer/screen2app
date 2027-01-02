@@ -18,6 +18,15 @@ const FAMILIES: Record<string, string> = {
 /** Canvas `scaleR`: square x0.35, rounded x1, full x1.6 */
 const SHAPE: Record<string, number> = { square: 0.35, rounded: 1, full: 1.6 };
 
+/** the design's colour variables as --color-<name>, in name order; a dark value pairs with the light one when the theme has both modes */
+function colorLines(model: Model, hex: (c: string) => string): string[] {
+  const t = model.theme;
+  return Object.entries(model.colors ?? {}).map(([n, c]) => {
+    const v = t.modes === "both" ? `light-dark(${hex(c.light)}, ${hex(c.dark ?? c.light)})` : hex(t.modes === "dark" ? (c.dark ?? c.light) : c.light);
+    return `  --color-${n}: ${v};`;
+  });
+}
+
 export function themeCss(model: Model, iconFamily: string | null): string {
   const t = model.theme;
   if (iconFamily !== null && !ICON_FAMILY.test(iconFamily)) throw new Error(`icon font family ${JSON.stringify(iconFamily)} is not allowed: use letters, digits, space, _ or -`);
@@ -31,6 +40,7 @@ export function themeCss(model: Model, iconFamily: string | null): string {
     `  color-scheme: ${scheme};`,
     ...ROLES.map((r) => `  --md-${r}: ${value(r)};`),
     "  --md-shadow: #000000;",
+    ...colorLines(model, hex),
     `  --md-shape: ${SHAPE[t.shape] ?? 1};`,
     `  --md-font: ${FAMILIES[t.font] ?? FAMILIES.roboto};`,
     `  --md-icon-font: ${iconFamily ? `'${iconFamily}', ` : ""}sans-serif;`,

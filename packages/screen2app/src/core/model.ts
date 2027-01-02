@@ -1,8 +1,8 @@
 // The neutral model: what a design means, with no framework in it. Targets read only this.
 import type { DesignBlocks } from "./blocks.ts";
 import type { ScreenFlow } from "./flow-model.ts";
+import type { Colors } from "./colors.ts";
 import type { ThemeModel } from "./theme-model.ts";
-
 /** `to` is a screen id or "back"; `route` is that screen's route (null for back); `open` names a part to open instead */
 export type Link = { to: string; route: string | null; transition: string; open?: string };
 
@@ -94,6 +94,7 @@ export type Model = DesignBlocks & {
   screens: Screen[];
   lists: ListSource[];
   theme: ThemeModel;
+  colors?: Colors; // the design's colour variables; absent when it has none
   overlays?: string[]; // ids of the parts a press opens, sorted; absent when none
   kinds: string[]; // every kind the design uses, sorted
 };
