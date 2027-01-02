@@ -5,3 +5,4 @@
   from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); opacity: var(--fo); }
   to { transform: translate(var(--tx), var(--ty)) scale(var(--ts)); opacity: var(--to); }
 }
+@media (prefers-reduced-motion: reduce) { .pv-move { animation-duration: 1ms; } }

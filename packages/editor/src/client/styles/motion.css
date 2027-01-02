@@ -27,3 +27,8 @@ button:disabled { transition: opacity var(--mo-fast) var(--mo-ease); }
 @keyframes mo-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes mo-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
+@media (prefers-reduced-motion: reduce) {
+  button, .row, .chipbtn, .cmdbtn, .it, .seg-b { transition: none; }
+  button:active:not(:disabled), .chipbtn:active, .cmdbtn:active, .seg-b:active { transform: none; }
+  .scrim, .cmd-scrim, .dialog, .pop, .pop-list, .ss-pop, .banner, .drawer, .sel, .pv-slot { animation: none; }
+}
