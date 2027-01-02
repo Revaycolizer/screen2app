@@ -55,7 +55,7 @@ const ratio = (a: string, b: string) => {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 };
-const themes = { light: vars(block(':root, [data-theme="light"] {')), dark: vars(block('[data-theme="dark"] {')) };
+const themes = { light: vars(block(':root, [data-theme="light"] {')), dark: vars(block('[data-theme="dark"], .theme-dark {')) };
 const pairs: [string, string][] = [
   ["text", "panel"], ["text", "shell"], ["text", "side"], ["text", "canvas"], ["muted", "panel"], ["muted", "side"], ["muted", "shell"],
   ["hint", "panel"], ["hint", "side"], ["hint", "shell"], ["accent-text", "accent-weak"], ["accent-ink", "accent"],

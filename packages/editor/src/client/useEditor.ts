@@ -8,22 +8,22 @@ import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import { locate } from "../ops/find.ts";
 import { boxes, isFlowed, prune, withBoxIds } from "../ops/flow.ts";
 import { deleteBox, insertFlowed, parentBox, placeCopy } from "../ops/flow-edit.ts";
-import { post, apiUrl } from "./api.ts";
+import { store, type ExportReply, type Loaded } from "./store";
 import { useItemActions } from "./useItemActions.ts";
 import { useFlowActions } from "./useFlowActions.ts";
 import { design, dirty, doRedo, doUndo, edit, initial, layoutOf, markSaved, select, zoomTo, type State } from "./state.ts";
 
-export type ExportReply = { ok: boolean; text: string };
+export type { ExportReply };
 
 export function useEditor() {
   const [s, setS] = useState<State | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch(apiUrl("/api/design")).then((r) => r.json()).then((j) => (j.design ? setS(initial(j.file, j.design, j.fonts ?? {}, j.componentFiles ?? [])) : setError(j.error ?? "could not read the design")));
+    store.load().then((j) => (j.design ? setS(initial(j.file, j.design, j.fonts ?? {}, j.componentFiles ?? [])) : setError(j.error ?? "could not read the design")));
   }, []);
   const up = useCallback((f: (x: State) => State) => setS((x) => (x ? f(x) : x)), []);
   useEffect(() => { // a file added to components/ while the editor is open: look again when the window is back in front
-    const look = () => void fetch(apiUrl("/api/design")).then((r) => r.json()).then((j) => Array.isArray(j.componentFiles) && up((x) => (JSON.stringify(x.files) === JSON.stringify(j.componentFiles) ? x : { ...x, files: j.componentFiles }))).catch(() => {});
+    const look = () => void store.componentFiles().then((f) => f && up((x) => (JSON.stringify(x.files) === JSON.stringify(f) ? x : { ...x, files: f })));
     window.addEventListener("focus", look);
     return () => window.removeEventListener("focus", look);
   }, [up]);
@@ -79,16 +79,18 @@ export function useEditor() {
     setLarge: (screenId: string, patch: { w?: number; h?: number }) => change((d) => setLarge(d, screenId, patch), `large:${screenId}:${Object.keys(patch)[0]}`),
     save: async () => {
       if (!s) return;
-      const r = await post("/api/design", "PUT", { design: design(s) });
-      up((x) => (r.ok ? { ...markSaved(x), files: r.body.componentFiles ?? x.files } : { ...x, note: "Save failed" }));
+      const r = await store.save(design(s));
+      up((x) => (r.ok ? { ...markSaved(x), files: r.componentFiles ?? x.files } : { ...x, note: "Save failed" }));
     },
-    export: async (options: object): Promise<ExportReply> => {
-      if (!s) return { ok: false, text: "" };
-      const r = await post("/api/export", "POST", { design: design(s), options: { ...s.fonts, ...options } });
-      const b = r.body;
-      if (!r.ok) return { ok: false, text: (b.problems ?? [b.error]).join("\n") };
-      return { ok: true, text: `${b.mode === "merged" ? "Merged into" : "Created"} ${b.out} (${b.files} files)${b.conflicts.length ? `. Conflicts in: ${b.conflicts.join(", ")}` : ""}` };
+    /** switch to another design (from the Designs dialog): save the open one first, so nothing is lost */
+    openDesign: async (get: () => Promise<Loaded | null>) => {
+      if (s && dirty(s)) { const r = await store.save(design(s)); if (!r.ok) return up((x) => ({ ...x, note: "Save failed" })); }
+      const l = await get();
+      if (!l) return;
+      if (l.design) setS(initial(l.file, l.design, l.fonts ?? {}, l.componentFiles ?? []));
+      else up((x) => ({ ...x, note: l.error ?? "not a design" }));
     },
+    export: async (options: object): Promise<ExportReply> => (s ? store.exportProject(design(s), { ...s.fonts, ...options }) : { ok: false, text: "" }),
   };
   return { s, error, act, dirty: s ? dirty(s) : false };
 }

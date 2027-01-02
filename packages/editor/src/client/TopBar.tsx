@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
 import { Icon } from "./Icon.tsx";
+import { store } from "./store";
 import type { Actions } from "./useEditor.ts";
 
 export type Mode = "design" | "preview";
 
-type Props = { center?: ReactNode; file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onCommand: () => void; onProblems: () => void };
+type Props = { center?: ReactNode; file: string; dirty: boolean; note: string; undo: boolean; redo: boolean; zoom: number; problems: number; mode: Mode; act: Actions; onMode: (m: Mode) => void; onExport: () => void; onDesigns: () => void; onCommand: () => void; onProblems: () => void };
 
-export function TopBar({ center, file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onCommand, onProblems }: Props) {
+export function TopBar({ center, file, dirty, note, undo, redo, zoom, problems, mode, act, onMode, onExport, onDesigns, onCommand, onProblems }: Props) {
   const failed = note === "Save failed";
   return (
     <header className="top">
       <div className="crumb">
-        <span className="mark">S</span><span>screen2app</span><span>/</span><b>{file}</b>
+        <span className="mark">S</span><span className="brand">screen2app</span><span className="brand">/</span>{store.designs ? <button className="crumb-file" onClick={onDesigns} title="Your designs: switch, start a new one or open a file"><b>{file}</b></button> : <b>{file}</b>}
         <span className={failed ? "state bad" : "state"}><i className={dirty ? "dot unsaved" : failed ? "dot bad" : "dot"} />{dirty ? "Unsaved changes" : note || "Saved"}</span>
       </div>
       <nav className="modes" aria-label="Mode">
