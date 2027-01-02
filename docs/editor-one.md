@@ -65,10 +65,9 @@ bar opens the Projects list.
 Export creates a zip of the whole One project (the generator runs inside the app):
 
 - Linux: `~/Documents/screen2app/<name>.zip`.
-- Android: the zip is added to the public Downloads folder through MediaStore, which needs no storage permission
-  (writing to `/Download` by path does not work on a phone: Android can accept it and keep nothing). The message
-  says "Saved" only when Android reports the stored file at the right size; otherwise it says why, the share sheet
-  opens, and a copy stays in the app's `Documents/exports`.
+- Android: added to the public Downloads folder through MediaStore, which needs no storage permission (a write by
+  path can be accepted and keep nothing on a phone). "Saved" shows only when the stored size is read back; otherwise
+  the message says why, the share sheet opens, and a copy stays in the app's `Documents/exports`.
 
 ## Projects and the window title
 
