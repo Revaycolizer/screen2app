@@ -11,12 +11,16 @@ import { drawScreen } from "./draw.tsx";
 import { drawFlow } from "./drawFlow.tsx";
 import { SIZE_LABEL, viewPlan, type Spot } from "./sizes.ts";
 import { Selection } from "./Selection.tsx";
+import { TOUCH } from "./touch"; // no extension: the Android build picks touch.android.ts
 import { useDrag } from "./useDrag.ts";
 import { usePan } from "./usePan.ts";
 import { useWheelZoom } from "./useWheelZoom.ts";
 import { INERT, NATIVE } from "./platform.ts";
 import { hitPart } from "./hitPart.ts";
 import { extent, TOP } from "./zoom.ts";
+
+/** on a phone a finger pans the canvas only with the Hand tool: with Select, a drag is for moving the selected part (inline: the native host ignores this as a stylesheet rule) */
+const LOCKED = { overflow: "hidden", touchAction: "none" } as unknown as Style;
 
 type Props = {
   /** changes when a narrow window brings the canvas back into view, so the outline is measured again */ shown?: string;
@@ -73,7 +77,7 @@ export function Canvas({ shown, model, design, selected, screen, layout, size, z
   };
 
   return (
-    <div className={hand ? "canvas hand" : "canvas"} ref={(el) => { scroller.current = el; return zoomRef(el); }} onPointerDown={pan} onClick={hand ? undefined : () => onSelect(null)}>
+    <div className={hand ? "canvas hand" : "canvas"} style={TOUCH && !hand ? LOCKED : undefined} ref={(el) => { scroller.current = el; return zoomRef(el); }} onPointerDown={pan} onClick={hand ? undefined : () => onSelect(null)}>
       <div className="wrap" ref={wrap} style={{ width: W * zoom, height: H * zoom }}>
         <div className={zoom < 0.45 ? "stage far" : "stage"} style={{ width: W, height: H, transform: `scale(${zoom})`, "--z": zoom } as Style} onClickCapture={hand ? undefined : pick} onPointerDownCapture={hand ? undefined : press}>
           {drawn(model, design, size).map(({ s, l, f, large, spot }) => (
