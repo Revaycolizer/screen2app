@@ -1,6 +1,7 @@
 name: editor-windows
 
-# Builds the editor as a Windows app on a Windows runner, starts it, and keeps a screenshot. Run by hand.
+# Builds an app as a Windows app on a Windows runner, starts it and keeps screenshots (the editor is also driven by clicks).
+# Run by hand. The design of "hello" and the driving script are in .github/windows/.
 on:
   workflow_dispatch:
     inputs:
@@ -43,7 +44,7 @@ jobs:
             bun packages/editor/bin/prepare.ts
             "APP_DIR=$env:GITHUB_WORKSPACE\packages\editor\one" | Add-Content $env:GITHUB_ENV
           } else {
-            $design = if ($app -eq "pantry") { "examples/pantry/design.json" } else { ".github/windows-hello.json" }
+            $design = if ($app -eq "pantry") { "examples/pantry/design.json" } else { ".github/windows/hello.json" }
             $out = Join-Path $env:RUNNER_TEMP "app"
             bun packages/screen2app/bin/screen2app.ts $design --out $out --target one --native android --app-name $app --android-id dev.screen2app.smoke
             "APP_DIR=$out" | Add-Content $env:GITHUB_ENV
@@ -58,75 +59,16 @@ jobs:
           one --version
           one check --target windows
           one build --target windows
-      - name: Start the app and take a screenshot
+      - name: Start the app, drive it and take screenshots
         shell: pwsh
         working-directory: ${{ env.APP_DIR }}
-        run: |
-          $p = Start-Process -FilePath ".\.one\native\windows\one-windows-host.exe" -PassThru -RedirectStandardOutput "$env:GITHUB_WORKSPACE\windows-out.log" -RedirectStandardError "$env:GITHUB_WORKSPACE\windows-err.log"
-          Start-Sleep -Seconds 40
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $bmp.Save("$env:GITHUB_WORKSPACE\windows-screen.png")
-          "running: $(-not $p.HasExited)" | Tee-Object "$env:GITHUB_WORKSPACE\windows-status.txt"
-          [System.Windows.Forms.SendKeys]::SendWait("^s")
-          Start-Sleep -Seconds 8
-          $bmp2 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($bmp2).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $bmp2.Save("$env:GITHUB_WORKSPACE\windows-screen-after-save.png")
-          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rt, B; } [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int dx, int dy, int d, int e); [DllImport("user32.dll")] public static extern IntPtr FindWindow(string c, string t); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool r); public static void Fit(string title, int w, int hh) { IntPtr h = FindWindow(null, title); MoveWindow(h, 0, 0, w, hh, true); } public static void ClickAt(int x, int y) { SetCursorPos(x, y); mouse_event(2, 0, 0, 0, 0); mouse_event(4, 0, 0, 0, 0); } public static void ClickIn(string title, int dx, int dy) { IntPtr h = FindWindow(null, title); SetForegroundWindow(h); R r; GetWindowRect(h, out r); SetCursorPos(r.L + dx, r.T + dy); mouse_event(2, 0, 0, 0, 0); mouse_event(4, 0, 0, 0, 0); } }'
-          [Mouse]::Fit("screen2app editor", 1000, 700)
-          Start-Sleep -Seconds 4
-          function Shot($name) {
-            $x = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-            [System.Drawing.Graphics]::FromImage($x).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-            $x.Save("$env:GITHUB_WORKSPACE\$name.png")
-          }
-          Shot "windows-fitted"
-          function Click($x, $y) { [Mouse]::ClickAt($x, $y); Start-Sleep -Seconds 2 }
-          $n = 0
-          foreach ($kind in @("search bar", "time picker")) {
-            Click 392 622
-            $n++
-            Shot "windows-picker-$n"
-            [System.Windows.Forms.SendKeys]::SendWait($kind)
-            Start-Sleep -Seconds 1
-            [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
-            Start-Sleep -Seconds 3
-            Shot "windows-part-$n"
-          }
-          Shot "windows-screen-parts"
-          Click 166 53
-          Shot "windows-designs"
-          Click 668 398
-          Click 937 53
-          Shot "windows-export"
-          Shot "windows-export-dialog"
-          Click 665 452
-          Start-Sleep -Seconds 20
-          Shot "windows-export-done"
-          Get-ChildItem "$env:USERPROFILE\Documents\screen2app" -ErrorAction SilentlyContinue | Out-File "$env:GITHUB_WORKSPACE\windows-files.txt"
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        run: ${{ github.workspace }}\.github\windows\drive.ps1 -App ${{ inputs.app }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: editor-windows
           path: |
-            windows-screen.png
-            windows-screen-after-save.png
-            windows-screen-parts.png
-            windows-fitted.png
-            windows-picker-1.png
-            windows-picker-2.png
-            windows-part-1.png
-            windows-part-2.png
-            windows-designs.png
-            windows-export.png
-            windows-export-dialog.png
-            windows-export-done.png
-            windows-files.txt
-            windows-status.txt
-            windows-out.log
-            windows-err.log
+            windows-*.png
+            windows-*.txt
+            windows-*.log
           if-no-files-found: warn
