@@ -1,0 +1,15 @@
+name: Install One on Windows
+description: Installs the pinned One (from .one-version), after checking the installer script against its recorded hash.
+
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      run: |
+        $want = "dc0a2ea345e7cd8dca2bdd00aff0a17d334ca1ca02dd970a09e570b7498485c0"
+        Invoke-WebRequest https://onestack.dev/install.ps1 -OutFile install-one.ps1
+        $got = (Get-FileHash install-one.ps1 -Algorithm SHA256).Hash.ToLower()
+        if ($got -ne $want) { throw "refusing to run the One installer: sha256 $got, expected $want" }
+        $env:ONE_VERSION = (Get-Content .one-version -TotalCount 1).Trim()
+        ./install-one.ps1
+        Add-Content $env:GITHUB_PATH "$HOME\.local\bin"
