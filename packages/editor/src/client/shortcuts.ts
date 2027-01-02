@@ -3,7 +3,7 @@ import { useCommand } from "one";
 import type { Actions } from "./useEditor.ts";
 import type { State } from "./state.ts";
 
-type Ui = { insert: () => void; escape: () => void; tool: (t: "select" | "hand") => void; palette: () => void };
+type Ui = { insert: () => void; escape: () => void; tool: (t: "select" | "hand") => void; palette: () => void; project: (m: "new" | "rename") => void; projects: () => void; exportIt: () => void; settings: () => void };
 
 /** The same keys as the browser editor, as One commands (they are also the window's menu bar, see windowCommands.ts) */
 export function useShortcuts(s: State | null, act: Actions, ui: Ui) {
@@ -11,6 +11,11 @@ export function useShortcuts(s: State | null, act: Actions, ui: Ui) {
   const now = useRef({ s, act, ui });
   now.current = { s, act, ui };
   const run = (f: (s: State, a: Actions, u: Ui) => void) => () => { const n = now.current; if (n.s) f(n.s, n.act, n.ui); };
+  useCommand("file.new", () => now.current.ui.project("new"));
+  useCommand("file.open", () => now.current.ui.projects());
+  useCommand("file.rename", () => now.current.ui.project("rename"));
+  useCommand("file.export", () => now.current.ui.exportIt());
+  useCommand("file.settings", () => now.current.ui.settings());
   useCommand("file.save", () => void now.current.act.save());
   useCommand("edit.undo", run((_, a) => a.undo()));
   useCommand("edit.redo", run((_, a) => a.redo()));

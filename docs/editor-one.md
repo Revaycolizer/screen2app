@@ -58,14 +58,20 @@ with Bun, which does not know that rule, so `src/server/webSuffix.ts` applies it
 
 A window or a phone has no server, so `store.linux.ts` and `store.android.ts` keep designs in the app's own
 folder (`~/Documents/screen2app` on Linux, the app's Documents/designs on Android). The file name in the top
-bar opens a Designs dialog: open, create, or pick a file.
+bar opens the Projects list.
 
 Export creates a zip of the whole One project (the generator runs inside the app):
 
 - Linux: `~/Documents/screen2app/<name>.zip`.
 - Android: `Download/<name>.zip` (public Downloads). If Android refuses that write, the zip stays in the app's
-  `Documents/exports` and the share sheet opens instead. Checked on an emulator: the zip was pulled with adb
-  and `unzip -t` reported no errors (73 files).
+  `Documents/exports` and the share sheet opens instead. Checked on an emulator: `unzip -t` clean, 73 files.
+
+## Projects, settings and the window title
+
+File menu (and the command bar): New project (asks for a name, makes `<name>.json` with that title), Open project
+(the Projects list), Rename project, Project settings, Save, Export. The window title is the project's name, with a
+dot while there are unsaved changes. Project settings holds the name and the colour variables
+(see `docs/colors.md`). The browser editor keeps one file, so it has Project settings but no New project.
 
 ## Phone layout
 
@@ -86,7 +92,6 @@ Checked by hand (emulator and a Linux window, with screenshots):
   layout (the phone layout freezes One's Linux window, so `useCompact.linux.ts` is always false).
 
 Not working, and why:
-
 - **Ctrl+wheel zoom in the window.** One's wheel events carry no Ctrl state and the pinch recognizer's wheel
   option did nothing on Linux. Zoom with the buttons, Ctrl+= and Ctrl+-.
 - **Pinch zoom on the phone.** A two-finger gesture injected on the emulator did not change the zoom. Use

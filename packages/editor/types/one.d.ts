@@ -35,3 +35,7 @@ declare module "one/gestures" {
   export const Gestures: { pinch(o?: Opts): unknown; pan(o?: Opts): unknown };
   export function useGesture(plan: unknown): (target: unknown) => (() => void) | undefined;
 }
+
+declare module "one/desktop" {
+  export function useWindow(): { setTitle: (title: string) => void };
+}

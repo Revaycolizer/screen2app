@@ -1,0 +1,13 @@
+.colorfield { display: inline-flex; align-items: center; gap: 6px; }
+.colorfield input:not([type="color"]) { width: 84px; font-family: ui-monospace, monospace; }
+.colorfield input.bad { border-color: var(--error, #b3261e); }
+.colorfield input[type="color"] { width: 28px; height: 28px; padding: 0; border: 0; background: none; }
+.swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); flex: none; }
+.colorrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.colorrow .name { min-width: 0; }
+.colorrow .dark { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.settings-dialog { width: min(640px, 94vw); }
+.settings-dialog .list { max-height: 46vh; overflow: auto; margin: 8px 0; }
+.colorprop { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.settings-dialog .list { margin: 8px 12px; }
+.settings-dialog h3.field { font-size: 13px; margin-bottom: 0; }

@@ -12,7 +12,8 @@ export type ExportReply = { ok: boolean; text: string };
 export type Designs = {
   list(): Promise<string[]>;
   open(name: string): Promise<Loaded>;
-  create(): Promise<Loaded>;
+  /** a new design file named after the title (Untitled when none is given) */
+  create(title?: string): Promise<Loaded>;
   /** the system file picker; null when it is closed without a choice */
   pick(): Promise<Loaded | null>;
 };

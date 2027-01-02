@@ -61,7 +61,7 @@ export function commandsFor(s: State, m: Model | null | undefined, act: Actions,
     theme: ui.theme, preview: ui.mode === "preview", panel: ui.panel, tool: ui.tool,
     go: {
       save: act.save, undo: act.undo, redo: act.redo, duplicate: () => s.selected && act.duplicate(s.selected), remove: () => s.selected && act.remove(s.selected),
-      insert: () => ui.setInserting(true), ask: () => ui.setAsking(true), aiSettings: () => ui.setAiSettings(true), newScreen: () => act.addScreen(pitchOf(m)), addLarge: addLargeFor(s, m, act), removeLarge: removeLargeFor(s, m, act), layout: act.layout, size: act.size, exportDesign: () => ui.setExporting(true), fit,
+      insert: () => ui.setInserting(true), ask: () => ui.setAsking(true), aiSettings: () => ui.setAiSettings(true), settings: () => ui.setSettings(true), newScreen: () => act.addScreen(pitchOf(m)), addLarge: addLargeFor(s, m, act), removeLarge: removeLargeFor(s, m, act), layout: act.layout, size: act.size, exportDesign: () => ui.setExporting(true), fit,
       zoom: act.zoom, zoomBy: (d) => act.zoom(s.zoom + d), togglePanel: () => ui.setPanel(!ui.panel),
       togglePreview: () => ui.setMode(ui.mode === "preview" ? "design" : "preview"), flipTheme: ui.flip, showProblems: () => ui.setDrawer(true),
       tool: ui.setTool, goto: act.screen,

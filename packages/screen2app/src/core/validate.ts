@@ -1,7 +1,8 @@
 // Checks the shape the generator relies on (a subset of Canvas `isProject`) and the links.
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
-import { componentOf, customName, declProblems, setProblems } from "./components.ts";
+import { colorProblems } from "./colors.ts";
+import { componentOf, customName, declProblems, refProblems, setProblems } from "./components.ts";
 import { desktopProblems } from "./desktop.ts";
 import { renderProblems } from "./render.ts";
 import { dataProblems } from "./data.ts";
@@ -25,6 +26,7 @@ export type DesignDoc = {
   customPalette?: Record<string, string>;
   theme?: Record<string, unknown>;
   components?: Record<string, unknown>;
+  colors?: unknown;
   desktop?: unknown;
   renderMode?: unknown;
   data?: unknown;
@@ -51,7 +53,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
   if (problems.length) return { ok: false, problems };
   if (doc.frame !== undefined && doc.frame !== "phone") problems.push(`frame: "${String(doc.frame)}" is not "phone"; screens would be ignored`);
   if (doc.title !== undefined && typeof doc.title !== "string") problems.push("title: must be a string");
-  problems.push(...paletteProblems(doc.customPalette));
+  problems.push(...paletteProblems(doc.customPalette), ...colorProblems(doc.colors));
   const frameIds = new Set<string>();
   const ids = new Set<string>();
   const unique = (id: unknown, where: string) => {
@@ -84,7 +86,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       const cn = customName(it.kind);
       if (cn !== null) {
         if (!isObj(doc.components) || !isObj(doc.components[cn])) problems.push(`${at}: kind "${String(it.kind)}" names a component the design does not declare (components.${cn})`);
-        else problems.push(...setProblems(componentOf(doc.components[cn]), it.props).map((p) => `${at}: ${p}`));
+        else problems.push(...[...setProblems(componentOf(doc.components[cn]), it.props), ...refProblems(componentOf(doc.components[cn]), it.props, doc.colors)].map((p) => `${at}: ${p}`));
       } else if (!isKind(it.kind)) problems.push(`${at}: unknown kind "${String(it.kind)}"`);
       const sp = sourceProblem(it.kind, it.source, it);
       if (sp) problems.push(`${at}: ${sp}`);

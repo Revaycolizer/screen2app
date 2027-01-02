@@ -67,3 +67,5 @@ In the editor it is in the Insert menu under **Your components**, and its inspec
 ## Not done
 
 The editor draws a labelled box with the values you set, not the running component; the real one appears in the app. Props are declared by hand in the design file.
+
+Colour variables (named colours any component can use) are in [colors.md](colors.md).

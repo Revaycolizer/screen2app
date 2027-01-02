@@ -1,4 +1,5 @@
 import { blankDesign } from "../ops/blank.ts";
+import { cleanTitle, fileStem } from "../ops/project.ts";
 import { EXPORT_NAME, EXPORT_NAME_RULE } from "../ops/exportName.ts";
 import { isDesign } from "../ops/isDesign.ts";
 import { problems } from "../ops/problems.ts";
@@ -44,9 +45,10 @@ export function windowStore(io: Files, generate: Generate): Store {
     const taken = new Set(await io.list());
     for (let i = 1; ; i++) { const n = i === 1 ? `${stem}.json` : `${stem}-${i}.json`; if (!taken.has(n)) return n; }
   };
-  const create = async (): Promise<Loaded> => {
-    const name = await unused("untitled");
-    await io.write(name, json(blankDesign("Untitled")));
+  const create = async (title?: string): Promise<Loaded> => {
+    const t = cleanTitle(title ?? "") || "Untitled";
+    const name = await unused(fileStem(t));
+    await io.write(name, json(blankDesign(t)));
     return open(name);
   };
   return {

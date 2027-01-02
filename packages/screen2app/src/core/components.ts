@@ -1,5 +1,6 @@
 // Components of the designer's own: declared in the design (`components`), written as `components/<Name>.tsx` beside it.
 // A part of one has `kind: "custom:<Name>"` and `props` for the values. Neutral data: no target code here.
+import { colorRef, colorVar } from "./colors.ts";
 export type Value = string | number | boolean;
 export const PROP_TYPES = ["text", "number", "boolean", "choice", "color"] as const;
 export type PropDecl = { type: (typeof PROP_TYPES)[number]; label?: string; default?: Value; options?: string[] };
@@ -19,7 +20,7 @@ export function valueProblem(d: PropDecl, v: unknown): string | null {
     case "text": return typeof v === "string" && v.length <= 500 ? null : "must be text of at most 500 characters";
     case "number": return typeof v === "number" && Number.isFinite(v) ? null : "must be a number";
     case "boolean": return typeof v === "boolean" ? null : "must be true or false";
-    case "color": return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? null : "must be a colour like #1a73e8";
+    case "color": return typeof v === "string" && (/^#[0-9a-f]{6}$/i.test(v) || colorRef(v) !== null) ? null : "must be a colour like #1a73e8, or a colour variable like $brand";
     case "choice": return typeof v === "string" && (d.options ?? []).includes(v) ? null : `must be one of ${(d.options ?? []).join(", ")}`;
   }
 }
@@ -60,7 +61,8 @@ export function valuesOf(c: Component, set: unknown): Record<string, Value> {
   const out: Record<string, Value> = {};
   for (const [k, d] of Object.entries(c.props)) {
     const v = given[k] !== undefined ? given[k] : d.default;
-    if (v !== undefined) out[k] = v as Value;
+    const ref = d.type === "color" ? colorRef(v) : null;
+    if (v !== undefined) out[k] = ref ? colorVar(ref) : (v as Value);
   }
   return out;
 }
@@ -74,5 +76,15 @@ export function setProblems(c: Component, set: unknown): string[] {
     if (!d) return [`props.${k}: the component declares no prop "${k}"`];
     const p = valueProblem(d, v);
     return p ? [`props.${k} ${p}`] : [];
+  });
+}
+
+/** a colour prop that names a colour variable the design does not have */
+export function refProblems(c: Component, set: unknown, colors: unknown): string[] {
+  if (!isObj(set)) return [];
+  const have = isObj(colors) ? colors : {};
+  return Object.entries(set).flatMap(([k, v]) => {
+    const ref = c.props[k]?.type === "color" ? colorRef(v) : null;
+    return ref && !(ref in have) ? [`props.${k}: the design has no colour variable "${ref}" (colors.${ref})`] : [];
   });
 }

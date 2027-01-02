@@ -1,6 +1,7 @@
 // the editor's stylesheets in the order its own bundler joins them (sorted by name), so the cascade is the same
 import "../src/client/styles/ai.css";
 import "../src/client/styles/canvas.css";
+import "../src/client/styles/colors.css";
 import "../src/client/styles/compact.css";
 import "../src/client/styles/controls.css";
 import "../src/client/styles/data.css";

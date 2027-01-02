@@ -12,6 +12,7 @@ import type { Layout, Model, Node, Part, Screen } from "./model.ts";
 import { linkOf, partOf } from "./parts.ts";
 import { routesFor } from "./slug.ts";
 import { themeOf } from "./theme.ts";
+import { colorsOf } from "./colors.ts";
 import { validateDesign, type DesignDoc } from "./validate.ts";
 import { isLarge, LARGE_SIZE } from "./validate-layouts.ts";
 
@@ -90,5 +91,5 @@ export function parseDesign(input: unknown): Model {
     };
   });
   lists.push(...largeLists);
-  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(isRenderMode(doc.renderMode) ? { renderMode: doc.renderMode } : {}), ...(dataOf(doc.data) ? { data: dataOf(doc.data)! } : {}), ...(serverOf(doc.server) ? { server: serverOf(doc.server)! } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
+  return { title: doc.title ?? "App", brief: doc.brief ?? "", screens, lists, theme: themeOf(doc), ...(colorsOf(doc.colors) ? { colors: colorsOf(doc.colors)! } : {}), ...(opened.size ? { overlays: [...opened].sort() } : {}), ...(isRenderMode(doc.renderMode) ? { renderMode: doc.renderMode } : {}), ...(dataOf(doc.data) ? { data: dataOf(doc.data)! } : {}), ...(serverOf(doc.server) ? { server: serverOf(doc.server)! } : {}), ...(doc.desktop ? { desktop: desktopOf(doc.desktop)! } : {}), kinds: [...kinds].sort() };
 }
