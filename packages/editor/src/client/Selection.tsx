@@ -1,12 +1,14 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { Icon } from "./Icon.tsx";
 import { words } from "./kinds.ts";
+import { useSelDrag } from "./useSelDrag.ts";
 
 type Rect = { x: number; y: number; w: number; h: number };
-type Props = { wrap: RefObject<HTMLDivElement | null>; id: string | null; kind: string | null; /** the name of a container (it has no kind, and no duplicate or delete here) */ label?: string; tick: string; zoom: number; onDuplicate: (id: string) => void; onRemove: (id: string) => void };
+type Props = { wrap: RefObject<HTMLDivElement | null>; id: string | null; kind: string | null; /** the name of a container (it has no kind, and no duplicate or delete here) */ label?: string; tick: string; zoom: number; onDragStart: () => void; onDragBy: (dx: number, dy: number) => void; onDuplicate: (id: string) => void; onRemove: (id: string) => void };
 
 /** the outline of the selected part, measured from the real element so it can never drift from what is drawn */
-export function Selection({ wrap, id, kind, label, tick, zoom, onDuplicate, onRemove }: Props) {
+export function Selection({ wrap, id, kind, label, tick, zoom, onDragStart, onDragBy, onDuplicate, onRemove }: Props) {
+  const drag = useSelDrag(onDragStart, onDragBy);
   const [r, setR] = useState<Rect | null>(null);
   useLayoutEffect(() => {
     const root = wrap.current;
@@ -18,7 +20,7 @@ export function Selection({ wrap, id, kind, label, tick, zoom, onDuplicate, onRe
   }, [id, tick, wrap]);
   if (!r || !id) return null;
   return (
-    <div className="sel" style={{ left: r.x, top: r.y, width: r.w, height: r.h }}>
+    <div className="sel" ref={drag.ref} style={{ left: r.x, top: r.y, width: r.w, height: r.h, ...drag.style }}>
       {["tl", "tr", "bl", "br"].map((c) => <i key={c} className={"handle " + c} />)}
       <span className="sel-size">{Math.round(r.w / zoom)} × {Math.round(r.h / zoom)}</span>
       <div className={r.y < 56 ? "mini below" : "mini"} onClick={(e) => e.stopPropagation()}>

@@ -11,7 +11,10 @@ import { drawFlow } from "./drawFlow.tsx";
 import { SIZE_LABEL, viewPlan, type Spot } from "./sizes.ts";
 import { Selection } from "./Selection.tsx";
 import { useDrag } from "./useDrag.ts";
-import { usePan, useWheelZoom } from "./usePan.ts";
+import { usePan } from "./usePan.ts";
+import { useWheelZoom } from "./useWheelZoom.ts";
+import { INERT, NATIVE } from "./platform.ts";
+import { hitPart } from "./hitPart.ts";
 import { extent, TOP } from "./zoom.ts";
 
 type Props = {
@@ -37,10 +40,11 @@ const drawn = (model: Model, design: Design, size: Size): Drawn[] => {
 /** every screen at its stored position, drawn with the app's own components, scaled by the zoom */
 export function Canvas({ model, design, selected, screen, layout, size, zoom, onSelect, onMove, onDuplicate, onRemove, hand, onScreen, onZoom }: Props) {
   const press = useDrag(design, zoom, onSelect, onMove);
+  const base = useRef<{ gid: string; x: number; y: number } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const pan = usePan(scroller, hand);
-  useWheelZoom(scroller, zoom, onZoom);
+  const zoomRef = useWheelZoom(zoom, onZoom);
   const spots = new Map(design.frames.map((f) => [f.id, f]));
   const { w: W, h: H } = extent(model, design, size);
   const kind = selected ? locate(design, selected)?.item.kind ?? null : null;
@@ -51,8 +55,14 @@ export function Canvas({ model, design, selected, screen, layout, size, zoom, on
     if (f && scroller.current) scroller.current.scrollTo({ left: Math.max(0, (f.x - 40) * zoom), top: Math.max(0, (f.y - 40) * zoom), behavior: "smooth" });
   }, [screen, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const dragStart = () => {
+    const f = selected ? locate(design, selected) : null;
+    const flowed = selected && wrap.current?.querySelector(`[data-part=${JSON.stringify(selected)}]`)?.closest("[data-flowed]");
+    base.current = f && !flowed ? { gid: f.group.id, x: f.group.x, y: f.group.y } : null;
+  };
+  const dragBy = (dx: number, dy: number) => { const b = base.current; if (b) onMove(b.gid, b.x + dx / zoom, b.y + dy / zoom); };
   const pick = (e: MouseEvent) => {
-    const el = (e.target as Element).closest("[data-part], [data-box]");
+    const el = NATIVE ? hitPart(wrap.current, e.clientX, e.clientY) : (e.target as Element).closest("[data-part], [data-box]");
     e.preventDefault();
     e.stopPropagation();
     onSelect(el ? el.getAttribute("data-part") ?? el.getAttribute("data-box") : null);
@@ -61,17 +71,17 @@ export function Canvas({ model, design, selected, screen, layout, size, zoom, on
   };
 
   return (
-    <div className={hand ? "canvas hand" : "canvas"} ref={scroller} onPointerDown={pan} onClick={hand ? undefined : () => onSelect(null)}>
+    <div className={hand ? "canvas hand" : "canvas"} ref={(el) => { scroller.current = el; return zoomRef(el); }} onPointerDown={pan} onClick={hand ? undefined : () => onSelect(null)}>
       <div className="wrap" ref={wrap} style={{ width: W * zoom, height: H * zoom }}>
         <div className={zoom < 0.45 ? "stage far" : "stage"} style={{ width: W, height: H, transform: `scale(${zoom})`, "--z": zoom } as CSSProperties} onClickCapture={hand ? undefined : pick} onPointerDownCapture={hand ? undefined : press}>
           {drawn(model, design, size).map(({ s, l, f, large, spot }) => (
             <div key={f.id} data-frame={s.id} data-layout={large ? "large" : "phone"} data-flowed={s.flow ? "" : undefined} className={"frame" + (s.id === screen && large === (layout === "large") ? " current" : "")} style={{ left: spot.x + 40, top: spot.y + TOP, width: spot.w, height: spot.h }}>
               <div className="frame-name"><b>{s.name}</b><i>{large ? `Large · ${l.w} × ${l.h}` : s.flow ? `${SIZE_LABEL[size]} · ${spot.w} px` : s.large ? `Phone · ${s.route}` : s.route}</i></div>
-              <div className={s.flow && size !== "phone" ? "shot flow wide" : s.flow ? "shot flow" : "shot"}>{s.flow ? drawFlow(s, size, spot) : drawScreen(s, l)}</div>
+              <div className={s.flow && size !== "phone" ? "shot flow wide" : s.flow ? "shot flow" : "shot"} style={INERT}>{s.flow ? drawFlow(s, size, spot) : drawScreen(s, l)}</div>
             </div>
           ))}
         </div>
-        <Selection wrap={wrap} id={selected} kind={kind} label={box && isBox(box) ? String(box.box) : undefined} tick={JSON.stringify(design) + zoom + size} zoom={zoom} onDuplicate={onDuplicate} onRemove={onRemove} />
+        <Selection wrap={wrap} id={selected} kind={kind} label={box && isBox(box) ? String(box.box) : undefined} tick={JSON.stringify(design) + zoom + size} zoom={zoom} onDragStart={dragStart} onDragBy={dragBy} onDuplicate={onDuplicate} onRemove={onRemove} />
       </div>
     </div>
   );

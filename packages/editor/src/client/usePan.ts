@@ -28,20 +28,3 @@ export function usePan(ref: RefObject<HTMLDivElement | null>, hand: boolean) {
     window.addEventListener("pointerup", up.current, { once: true });
   };
 }
-
-/** Ctrl (or Cmd) + wheel zooms the canvas; a plain wheel scrolls it */
-export function useWheelZoom(ref: RefObject<HTMLDivElement | null>, zoom: number, onZoom: (z: number) => void) {
-  const live = useRef({ zoom, onZoom });
-  live.current = { zoom, onZoom };
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const on = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      live.current.onZoom(live.current.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
-    };
-    el.addEventListener("wheel", on, { passive: false });
-    return () => el.removeEventListener("wheel", on);
-  }, [ref]);
-}

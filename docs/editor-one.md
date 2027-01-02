@@ -74,16 +74,21 @@ switches between Layers, Canvas and Properties, and has Preview and Commands. Wi
 
 ## Checked, and not done
 
-Checked on the Android emulator: the phone layout, the Insert picker, adding a part, selecting by tapping,
-deselecting by tapping the canvas, the dark and light switch from the command palette (kept after a restart,
-and the drawn screens stay light), and the zip in Downloads. In the Linux window the icon font draws glyphs.
+Checked by hand (emulator and a Linux window, with screenshots):
 
-Not done or not confirmed:
+- Android: the phone layout; the Insert picker; adding a part; tapping a part selects it and tapping empty
+  canvas deselects it (the drawn screens take no touches themselves, so a tap on a Select does not open it);
+  dragging the selected part by its outline moves it and marks the design unsaved; the dark and light switch
+  from the command palette, kept after a restart, drawn screens stay light; Export writes the zip to Downloads
+  (pulled with adb, `unzip -t` clean, 73 files).
+- Linux window: icons draw as glyphs; the dark switch turns the chrome dark and leaves the drawn screens light;
+  a mouse drag of the add button moves it and marks the design unsaved; the window keeps the three-pane
+  layout (the phone layout freezes One's Linux window, so `useCompact.linux.ts` is always false).
 
-- **Touch on the canvas (Android).** Dragging a part does not move it, and pinch and two-finger pan are not
-  written. A tap on a drawn part also operates the part itself (a Select opens its list), because the drawn
-  screens are live components there.
-- **Linux window input.** A mouse drag of a part, the theme switch and Ctrl+wheel could not be confirmed:
-  the scripted keyboard and mouse stopped reaching the window in the last runs. Ctrl+= and Ctrl+- do zoom,
-  and Ctrl+Z, Ctrl+S and the Insert picker worked in earlier runs.
-- **Layers tree drag-reorder** is browser-only.
+Not working, and why:
+
+- **Ctrl+wheel zoom in the window.** One's wheel events carry no Ctrl state and the pinch recognizer's wheel
+  option did nothing on Linux. Zoom with the buttons, Ctrl+= and Ctrl+-.
+- **Pinch zoom on the phone.** A two-finger gesture injected on the emulator did not change the zoom. Use
+  Commands, then the zoom commands, or the fit button.
+- **Layers tree drag-reorder** is browser-only (`treeDnd` has no window version).

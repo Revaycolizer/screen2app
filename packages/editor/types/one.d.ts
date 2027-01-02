@@ -28,3 +28,10 @@ declare module "one/ui" {
   // the parts of Select that Pick.tsx uses; One's own types apply in packages/editor/one
   export const Select: Record<"Root" | "Trigger" | "Value" | "Popup" | "Item" | "ItemText", ComponentType<any>>;
 }
+
+declare module "one/gestures" {
+  type Ev = { x: number; y: number; scale: number; translation: { x: number; y: number } };
+  type Opts = { wheel?: boolean; onBegin?: (e: Ev) => void; onChange?: (e: Ev) => void; onEnd?: (e: Ev) => void };
+  export const Gestures: { pinch(o?: Opts): unknown; pan(o?: Opts): unknown };
+  export function useGesture(plan: unknown): (target: unknown) => (() => void) | undefined;
+}
