@@ -1,31 +1,28 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { basename, join } from "node:path";
 import { FileOpenPicker } from "one/windows/Windows.Storage.Pickers";
+import { env, listJson, readText, writeBytes } from "./bunFiles.ts";
 import { generate } from "./windowGenerator.ts";
 import { windowStore, type Files } from "./windowStore.ts";
 
 export type { Designs, ExportReply, Loaded, Store } from "./storeTypes.ts";
 
-/** Designs and exported zips live in Documents\screen2app. One has no FileSystem on Windows, but the app's JavaScript runs in Bun, which has node:fs. */
-const dir = join(homedir(), "Documents", "screen2app");
-const ready = () => void mkdirSync(dir, { recursive: true });
-const put = (name: string, bytes: Uint8Array) => { ready(); writeFileSync(join(dir, name), bytes); };
+/** Designs and exported zips live in Documents\screen2app. There is no One.FileSystem on Windows: see bunFiles.ts. */
+const dir = `${env("USERPROFILE") || "C:\\Users\\Public"}\\Documents\\screen2app`;
+const put = (name: string, bytes: Uint8Array | string) => writeBytes(`${dir}\\${name}`, bytes).then(() => undefined);
 
 const files: Files = {
   list: async () => {
-    ready();
-    return readdirSync(dir).filter((n) => n.endsWith(".json")).sort();
+    try { return listJson(dir); } catch { return []; }
   },
-  read: async (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : null),
-  write: async (name, body) => put(name, new TextEncoder().encode(body)),
+  read: (name) => readText(`${dir}\\${name}`),
+  write: (name, body) => put(name, body),
   pick: async () => {
     const picker = new FileOpenPicker();
     picker.fileTypeFilter.append(".json");
     const f = await picker.pickSingleFileAsync();
-    return f ? { name: basename(f.path), text: readFileSync(f.path, "utf8") } : null;
+    const text = f ? await readText(f.path) : null;
+    return f && text !== null ? { name: f.name, text } : null;
   },
-  deliver: async (name, bytes) => (put(name, bytes), `Saved ${join(dir, name)}`),
+  deliver: async (name, bytes) => (await put(name, bytes), `Saved ${dir}\\${name}`),
 };
 
 export const store = windowStore(files, generate);
