@@ -5,6 +5,11 @@
 param([string]$App = "editor")
 $ws = $env:GITHUB_WORKSPACE
 if ($App -eq "preview") {
+  Add-Type -Path "$PSScriptRoot\Mouse.cs"
+  # a CI machine has animations switched off, which apps read as prefers-reduced-motion: reduce; turn them on like a desktop has them
+  "animations before: $([Mouse]::Animations())" | Add-Content "$ws\windows-anim.txt"
+  if ($env:ANIMATIONS -ne "keep") { [Mouse]::AnimationsOn() }
+  "animations now: $([Mouse]::Animations())" | Add-Content "$ws\windows-anim.txt"
   $dir = "$env:USERPROFILE\Documents\screen2app"
   New-Item -ItemType Directory -Force $dir | Out-Null
   Copy-Item "$ws\examples\pantry\design.json" "$dir\pantry.json"
@@ -68,7 +73,6 @@ if ($App -eq "editor") {
   Get-ChildItem "$env:USERPROFILE\Documents\screen2app" -ErrorAction SilentlyContinue | Out-File "$ws\windows-files.txt"
 }
 if ($App -eq "preview") {
-  Add-Type -Path "$PSScriptRoot\Mouse.cs"
   [Mouse]::Fit("screen2app editor", 1000, 700)
   Start-Sleep -Seconds 4
   Shot "preview-0-design"
