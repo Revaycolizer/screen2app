@@ -13,7 +13,8 @@ export const initialTheme = (): Theme => {
 };
 
 export function applyTheme(t: Theme): void {
-  document.documentElement.dataset.theme = t;
+  const root = document.documentElement;
+  if (root) root.dataset.theme = t;
   try { localStorage.setItem(KEY, t); } catch { /* not saved */ }
 }
 

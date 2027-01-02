@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import type { Style } from "./styleVars.ts";
 import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import type { Model } from "../../../screen2app/src/core/model.ts";
 import type { Design } from "../ops/types.ts";
@@ -29,7 +30,7 @@ export function PreviewCanvas({ model, design, screen, layout, size }: Props) {
   return (
     <div className="pv" ref={box}>
       <div className="pv-slot" style={{ width: spot.w * zoom, height: spot.h * zoom }}>
-        <div className="stage" style={{ width: spot.w, height: spot.h, transform: `scale(${zoom})`, "--z": zoom } as CSSProperties}>
+        <div className="stage" style={{ width: spot.w, height: spot.h, transform: `scale(${zoom})`, "--z": zoom } as Style}>
           <div className="frame" data-frame={s.id} data-layout={large ? "large" : "phone"} style={{ left: 0, top: 0, width: spot.w, height: spot.h }}>
             <div className={s.flow && size !== "phone" ? "shot flow wide" : s.flow ? "shot flow" : "shot"}>{s.flow ? drawFlow(s, size, spot) : drawScreen(s, large ? s.large! : s)}</div>
           </div>

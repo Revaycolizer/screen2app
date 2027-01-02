@@ -1,12 +1,13 @@
-import type { CSSProperties, ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { Flow, Size } from "../../../screen2app/src/core/flow-model.ts";
 import type { Screen } from "../../../screen2app/src/core/model.ts";
 import { declFor, gridDecl } from "../../../screen2app/src/targets/one/flowcss.ts";
 import { FlowScreen } from "../../../screen2app/src/targets/one/runtime/ui/FlowScreen.tsx";
+import type { Style } from "./styleVars.ts";
 import { drawNode, drawPart, posOf, type View } from "./draw.tsx";
 
 /** CSS declarations as React style: the very rules the export writes for this size, so the canvas cannot drift from the app */
-const styleOf = (d: Record<string, string>): CSSProperties =>
+const styleOf = (d: Record<string, string>): Style =>
   Object.fromEntries(Object.entries(d).map(([k, v]) => [k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), v]));
 
 /** a screen of containers at one size: the same tree the export writes, with this size's rules applied */

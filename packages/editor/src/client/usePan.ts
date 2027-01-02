@@ -15,7 +15,7 @@ export function usePan(ref: RefObject<HTMLDivElement | null>, hand: boolean) {
   const up = useRef(() => {
     from.current = null;
     ref.current?.classList.remove("grabbing");
-    window.removeEventListener("pointermove", move.current);
+    window.removeEventListener("pointermove", move.current as EventListener);
   });
   useEffect(() => up.current, []);
   return (e: PointerEvent) => {
@@ -24,7 +24,7 @@ export function usePan(ref: RefObject<HTMLDivElement | null>, hand: boolean) {
     e.preventDefault();
     from.current = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop };
     el.classList.add("grabbing");
-    window.addEventListener("pointermove", move.current);
+    window.addEventListener("pointermove", move.current as EventListener);
     window.addEventListener("pointerup", up.current, { once: true });
   };
 }
