@@ -92,3 +92,7 @@ Not working:
 - **Ctrl+wheel zoom in the window:** One's wheel events carry no Ctrl state. Use the buttons or Ctrl+=, Ctrl+-.
 - **Pinch zoom on the phone:** the gesture never fired on the emulator. Use the zoom commands or fit.
 - **Layers tree drag-reorder** is browser-only.
+
+## Downloads
+
+Each release (tag `v*`) carries the editor as an Android APK and a Linux package, built by `.github/workflows/release-editor.yml`; run the workflow by hand to get both as artifacts. Locally: `bash scripts/build-editor-app.sh android|linux`. The Linux package runs directly with glibc 2.43 or newer, and otherwise in a Fedora 44 container (podman or docker). The APK is arm64 and unsigned: allow installs from unknown sources.
