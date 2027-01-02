@@ -88,6 +88,8 @@ if ($App -eq "preview") {
     Burst "preview-2-press" 24
     Start-Sleep -Seconds 2
     Shot "preview-3-after"
+    [Mouse]::ClickAt(937, 53)          # Export: the editor's own dialog animation
+    Burst "preview-4-export" 16
   }
 }
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
