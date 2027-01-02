@@ -41,7 +41,8 @@ It has a menu bar (File, Edit, View, Tools) listing every command with its key.
 
 ## Files that differ by platform
 
-One picks `name.web.ts` on the web and `name.ts` everywhere else. The browser editor bundles
+One picks `name.web.ts` on the web, `name.android.ts` on Android and `name.ts` otherwise, but only for an import with no
+extension (`from "./name"`); `from "./name.ts"` always gets `name.ts`. The browser editor bundles
 with Bun, which does not know that rule, so `src/server/webSuffix.ts` applies it there.
 
 | File | Web | Window |
@@ -53,6 +54,7 @@ with Bun, which does not know that rule, so `src/server/webSuffix.ts` applies it
 | `boot` | applies the stored theme before the first paint | nothing |
 | `shortcuts` | a key listener | One commands (`windowCommands.ts`, also the menu bar) |
 | `Pick` | the browser's `<select>` | One's `Select` |
+| `useWindowTitle` | the tab title | the window title (none on Android: `useWindow` needs a desktop window) |
 
 ## Files and export without the Bun server
 

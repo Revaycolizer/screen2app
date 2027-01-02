@@ -1,5 +1,6 @@
 // Design item -> neutral Part (every optional field normalised, links resolved to routes).
 import type { Link, Part, Tab } from "./model.ts";
+import { partColorsOf } from "./partcolors.ts";
 import { componentOf, customName, valuesOf, type Component } from "./components.ts";
 import { validateOf } from "./validate-types.ts";
 
@@ -63,6 +64,7 @@ export function partOf(it: Record<string, unknown>, routes: Routes, components: 
     actions,
     ...(it.source === "one" ? { source: "one" as const } : {}),
     ...(name && comp ? { custom: { name, props: valuesOf(comp, it.props) } } : {}),
+    ...(partColorsOf(it, String(it.kind), str(it.variant) ?? "filled", str(it.fill)) ? { colors: partColorsOf(it, String(it.kind), str(it.variant) ?? "filled", str(it.fill)) } : {}),
     ...(validate ? { validate } : {}),
   };
 }

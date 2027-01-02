@@ -4,7 +4,8 @@
 .colorfield input[type="color"] { width: 26px; height: 26px; padding: 0; border: 0; background: none; }
 .swatch { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--control); flex: none; }
 .colorprop { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.lefttabs { margin: 8px 8px 0; width: auto; }
+.lefttabs-wrap { padding: 8px 8px 0; }
+.lefttabs { margin: 0; }
 .vars { list-style: none; margin: 0; padding: 0 8px; }
 .var { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .var-h { display: flex; align-items: center; gap: 6px; }
@@ -16,3 +17,8 @@
 .var-v em { font-style: normal; font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; min-width: 40px; }
 .var-v .x { width: 18px; height: 18px; }
 .adddark { height: 26px; padding: 0 10px; font-size: 12px; }
+.prop > .colorchoice { color: var(--text); }
+.colorchoice { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.ccs { display: flex; flex-wrap: wrap; gap: 6px; }
+button.cc { height: 28px; padding: 0 10px; border-radius: 14px; font-size: 12px; font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+button.cc.on { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-text); }

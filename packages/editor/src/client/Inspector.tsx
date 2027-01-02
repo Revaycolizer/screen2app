@@ -6,6 +6,7 @@ import { FlowFields } from "./FlowFields.tsx";
 import { BoxInfo } from "./BoxInfo.tsx";
 import { GroupInfo } from "./GroupInfo.tsx";
 import { CustomProps } from "./CustomProps.tsx";
+import { PartColors } from "./PartColors.tsx";
 import { PartItems } from "./PartItems.tsx";
 import { PartLinks } from "./PartLinks.tsx";
 import type { Design } from "../ops/types.ts";
@@ -43,6 +44,7 @@ export function Inspector({ design, selected, screenId, act, onRemoveScreen, lc 
           : <Prop key={f.key} label={f.label}><Switch on={item[f.key] === true} label={f.label} onChange={put(f)} /></Prop>)}
       </div>}
       <CustomProps design={design} item={item} act={act} />
+      <PartColors design={design} item={item} act={act} />
       <PartItems item={item} act={act} />
       <PartLinks design={design} item={item} act={act} />
       {placed ? <><FlowFields key={item.id} id={item.id} node={placed.node} act={act} /><FlowActions id={item.id} node={placed.node} top={false} act={act} /></> : (

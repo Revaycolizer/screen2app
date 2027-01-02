@@ -1,4 +1,5 @@
 // The One (onestack.dev, v3) target: everything One-specific lives under this folder.
+import { tintVars } from "../../core/partcolors.ts";
 import type { Part } from "../../core/model.ts";
 import { customFiles, customWarnings } from "./custom.ts";
 import { partsOf } from "./flowtest.ts";
@@ -68,6 +69,7 @@ export const oneTarget: Target = {
     if (!model.overlays?.length) for (const f of ["ui/Overlay.tsx", "ui/overlay.ts"]) files.delete(f);
     const uses = (f: (p: Part) => boolean) => model.screens.some((x) => partsOf(x).some(f));
     for (const k of oneKinds) if (!uses((p) => p.source === "one" && p.kind === k)) files.delete(oneFile(k));
+    if (!uses((p) => tintVars(p.kind, p.variant, p.fill, p.colors) !== null)) files.delete("ui/Tint.tsx");
     if (!uses((p) => p.kind === "datePicker" || p.kind === "timePicker")) files.delete("ui/DateField.tsx");
     if (!hasServerLists(model)) for (const f of SERVER_UI) files.delete(f);
     add(customFiles(model, o.extra));

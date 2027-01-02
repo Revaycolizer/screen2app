@@ -18,6 +18,7 @@ import { hitPart } from "./hitPart.ts";
 import { extent, TOP } from "./zoom.ts";
 
 type Props = {
+  /** changes when a narrow window brings the canvas back into view, so the outline is measured again */ shown?: string;
   model: Model; design: Design; selected: string | null; screen: string | null; layout: "phone" | "large"; size: Size; zoom: number;
   onSelect: (id: string | null) => void; onMove: (gid: string, x: number, y: number) => void;
   onDuplicate: (id: string) => void; onRemove: (id: string) => void;
@@ -38,7 +39,7 @@ const drawn = (model: Model, design: Design, size: Size): Drawn[] => {
 };
 
 /** every screen at its stored position, drawn with the app's own components, scaled by the zoom */
-export function Canvas({ model, design, selected, screen, layout, size, zoom, onSelect, onMove, onDuplicate, onRemove, hand, onScreen, onZoom }: Props) {
+export function Canvas({ shown, model, design, selected, screen, layout, size, zoom, onSelect, onMove, onDuplicate, onRemove, hand, onScreen, onZoom }: Props) {
   const press = useDrag(design, zoom, onSelect, onMove);
   const base = useRef<{ gid: string; x: number; y: number } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -81,7 +82,7 @@ export function Canvas({ model, design, selected, screen, layout, size, zoom, on
             </div>
           ))}
         </div>
-        <Selection wrap={wrap} id={selected} kind={kind} label={box && isBox(box) ? String(box.box) : undefined} tick={JSON.stringify(design) + zoom + size} zoom={zoom} onDragStart={dragStart} onDragBy={dragBy} onDuplicate={onDuplicate} onRemove={onRemove} />
+        <Selection wrap={wrap} id={selected} kind={kind} label={box && isBox(box) ? String(box.box) : undefined} tick={JSON.stringify(design) + zoom + size + (shown ?? "")} zoom={zoom} onDragStart={dragStart} onDragBy={dragBy} onDuplicate={onDuplicate} onRemove={onRemove} />
       </div>
     </div>
   );

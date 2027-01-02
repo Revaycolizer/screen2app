@@ -2,6 +2,7 @@
 // `--color-<name>` (a light and an optional dark value). A colour prop of a component may be `$name` instead of #rrggbb.
 export type ColorVar = { light: string; dark?: string };
 export type Colors = Record<string, ColorVar>;
+export type PartColors = { fill?: string; ink?: string };
 
 export const COLOR_NAME = /^[a-z][a-z0-9-]{0,29}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
