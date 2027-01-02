@@ -17,7 +17,7 @@ A Linux window has no server of its own. It talks to the editor on this computer
 icon font (without one, icons are drawn as their names). Before building it:
 
 ```
-bun packages/editor/bin/prepare.ts        # writes one/icon-font.css (woff2), one/icon-font-ttf.css (the same font as TrueType: Android cannot read woff2) and the embedded generator files (none committed)
+bun packages/editor/bin/prepare.ts        # writes one/icon-font.css (the icon font as TrueType: Android cannot read woff2, Windows draws it as words) and the embedded generator files (not committed)
 bun run editor design.json --port 4860
 ```
 

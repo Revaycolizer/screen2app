@@ -36,7 +36,7 @@ test("every native build carries the bundled font, with no flag, and the layout 
   const f = gen({});
   const css = f.get("theme/icon-font.css")!;
   const font = bundledIconFont();
-  assert.equal(font.mime, "font/woff2");
+  assert.equal(font.mime, "font/ttf");
   assert.ok(font.base64.length > 100_000, "the whole font, not a stub");
   assert.ok(css.includes(`font-family: "${DEFAULT_ICON_FAMILY}"`) && css.includes(font.base64));
   const layout = f.get("routes/_layout.native.tsx")!;
