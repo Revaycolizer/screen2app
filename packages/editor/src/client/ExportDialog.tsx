@@ -28,7 +28,7 @@ export function ExportDialog({ title, act, onClose }: { title: string; act: Acti
           <label className="field"><span>App name</span><input value={appName} onChange={(e) => setAppName(e.target.value)} placeholder={title} /></label>
           <label className="field"><span>Android id</span><input value={androidId} onChange={(e) => setAndroidId(e.target.value)} placeholder="dev.screen2app.name" /></label>
         </>}
-        <p className="muted">{zip ? "Creates a zip of the whole One project: in a folder you choose on Android (pick Downloads), in Documents/screen2app on a computer. Unzip it, then run bun install and one dev." : "If the folder was made by this tool, your hand edits are kept and the design changes are merged in."}</p>
+        <p className="muted">{zip ? "Creates a zip of the whole One project: in Downloads on Android, in Documents/screen2app on a computer. Unzip it, then run bun install and one dev." : "If the folder was made by this tool, your hand edits are kept and the design changes are merged in."}</p>
         {reply && <pre className={reply.ok ? "result ok" : "result bad"}>{reply.text}</pre>}
         <div className="buttons"><button onClick={onClose}>Close</button><button className="primary" disabled={busy} onClick={run}>{busy ? "Exporting..." : "Export"}</button></div>
       </div>
