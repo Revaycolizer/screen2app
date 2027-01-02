@@ -1,0 +1,8 @@
+/* Preview: a screen change plays the link's transition (the motion table of packages/motion); the two screens are stacked while it runs. */
+.shot { position: relative; }
+.pv-move { position: absolute; inset: 0; overflow: hidden; background: inherit; animation: pv-move var(--ms) var(--ease) both; }
+@keyframes pv-move {
+  from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); opacity: var(--fo); }
+  to { transform: translate(var(--tx), var(--ty)) scale(var(--ts)); opacity: var(--to); }
+}
+@media (prefers-reduced-motion: reduce) { .pv-move { animation-duration: 1ms; } }

@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas } from "./Canvas.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Layers } from "./Layers.tsx";
-import { PreviewBar } from "./PreviewBar.tsx";
+import { Preview } from "./Preview.tsx";
 import { SizeSwitch } from "./SizeSwitch.tsx";
-import { PreviewCanvas } from "./PreviewCanvas.tsx";
 import { Popups } from "./Popups.tsx";
 import { Rail } from "./Rail.tsx";
 import { StatusBar } from "./StatusBar.tsx";
@@ -76,7 +75,7 @@ export function App() {
       <Rail panel={ui.panel} problems={problems.length} theme={ui.theme} onPanel={() => ui.setPanel(!ui.panel)} onInsert={() => ui.setInserting(true)} onCommand={() => ui.setPalette(true)} onProblems={toggleDrawer} onTheme={ui.flip} />
       <aside className="left"><div className="scroll"><LeftTabs tab={ui.tab} onTab={ui.setTab} count={colorList(d).length} />{ui.tab === "variables" ? <VariablesPanel design={d} act={act} /> : model && <Layers model={model} screen={s.screen} layout={layout} size={s.size} selected={s.selected} act={act} onAddScreen={newScreen} onAddFlow={() => act.addFlowScreen(pitchOf(model))} onLarge={() => (hasLarge ? act.layout("large") : lc.addLarge(true))} />}</div></aside>
       <main className="center" ref={center}>
-        {model && preview && <><PreviewCanvas model={model} design={d} screen={s.screen} layout={layout} size={s.size} /><PreviewBar model={model} screen={s.screen} size={s.size} layout={layout} act={act} /></>}
+        {model && preview && <Preview model={model} design={d} screen={s.screen} layout={layout} size={s.size} act={act} />}
         {model && !preview && <Canvas shown={compact ? ui.view : ""} model={model} design={d} selected={preview ? null : s.selected} screen={s.screen} layout={layout} size={s.size} zoom={s.zoom} hand={ui.tool === "hand" || space} onSelect={preview ? none : act.select} onMove={preview ? none : act.move} onScreen={act.screen} onZoom={act.zoom} onDuplicate={act.duplicate} onRemove={act.remove} />}
         {built.problems.length > 0 && <div className="banner">Showing the last valid version. Fix the problems to see your latest edit.</div>}
         {ui.drawer && <section className="drawer"><h2>Problems</h2>{problems.length ? <ul>{problems.map((p, i) => <li key={i}>{p}</li>)}</ul> : <p className="muted">Nothing to fix.</p>}</section>}
