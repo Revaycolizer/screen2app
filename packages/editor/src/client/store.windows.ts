@@ -1,5 +1,5 @@
 import { FileOpenPicker } from "one/windows/Windows.Storage.Pickers";
-import { env, listJson, readText, writeBytes } from "./bunFiles.ts";
+import { env, listJson, readText, sizeOf, writeBytes } from "./bunFiles.ts";
 import { generate } from "./windowGenerator.ts";
 import { windowStore, type Files } from "./windowStore.ts";
 
@@ -22,7 +22,11 @@ const files: Files = {
     const text = f ? await readText(f.path) : null;
     return f && text !== null ? { name: f.name, text } : null;
   },
-  deliver: async (name, bytes) => (await put(name, bytes), `Saved ${dir}\\${name}`),
+  deliver: async (name, bytes) => {
+    await put(name, bytes);
+    if ((await sizeOf(`${dir}\\${name}`)) !== bytes.length) throw new Error(`${name} was not written to ${dir}`);
+    return `Saved ${dir}\\${name}`;
+  },
 };
 
 export const store = windowStore(files, generate);
