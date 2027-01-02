@@ -14,8 +14,8 @@ export type Designs = {
   open(name: string): Promise<Loaded>;
   /** a new design file named after the title (Untitled when none is given) */
   create(title?: string): Promise<Loaded>;
-  /** the system file picker; null when it is closed without a choice */
-  pick(): Promise<Loaded | null>;
+  /** the system file picker (windows only); null when it is closed without a choice */
+  pick?(): Promise<Loaded | null>;
 };
 
 export type Store = {

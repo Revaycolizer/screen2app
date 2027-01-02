@@ -1,7 +1,9 @@
 import { apiUrl, post } from "./api.ts";
-import type { Store } from "./storeTypes.ts";
+import type { Loaded, Store } from "./storeTypes.ts";
 
 export type { Designs, ExportReply, Loaded, Store } from "./storeTypes.ts";
+
+const asLoaded = (r: { ok: boolean; body: any }): Loaded => (r.ok ? r.body : { error: r.body.error ?? "the editor could not be reached", fonts: {}, componentFiles: [], file: "" });
 
 /** The editor's own server (bun run editor): the design is a file beside it, and Export writes a folder next to that file. */
 export const serverStore: Store = {
@@ -17,6 +19,11 @@ export const serverStore: Store = {
     const b = r.body;
     if (!r.ok) return { ok: false, text: (b.problems ?? [b.error]).join("\n") };
     return { ok: true, text: `${b.mode === "merged" ? "Merged into" : "Created"} ${b.out} (${b.files} files)${b.conflicts.length ? `. Conflicts in: ${b.conflicts.join(", ")}` : ""}` };
+  },
+  designs: {
+    list: () => fetch(apiUrl("/api/designs")).then((r) => r.json()).then((j) => (Array.isArray(j.files) ? j.files : [])).catch(() => []),
+    open: async (name) => asLoaded(await post("/api/designs/open", "POST", { name })),
+    create: async (title) => asLoaded(await post("/api/designs", "POST", { title })),
   },
 };
 

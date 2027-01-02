@@ -77,13 +77,13 @@ test("a bad name or a bad design is refused with the reasons, and nothing is han
 test("a picked file is kept under a free name; a file that is not a design is reported, not opened", async () => {
   const ok = memory({ name: "My Design.json", text: JSON.stringify(pantry) });
   await ok.store.load();
-  const l = await ok.store.designs!.pick();
+  const l = await ok.store.designs!.pick!();
   assert.equal(l?.file, "My-Design.json");
   assert.equal(l?.design?.title, "Pantry");
   const bad = memory({ name: "x.json", text: "{\"hello\": 1}" });
   await bad.store.load();
-  const r = await bad.store.designs!.pick();
+  const r = await bad.store.designs!.pick!();
   assert.match(r?.error ?? "", /not a screen2app design/);
   assert.equal(memory().store.designs!.pick !== undefined, true);
-  assert.equal(await memory(null).store.designs!.pick(), null);
+  assert.equal(await memory(null).store.designs!.pick!(), null);
 });

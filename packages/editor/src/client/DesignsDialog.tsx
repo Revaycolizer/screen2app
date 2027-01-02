@@ -16,7 +16,7 @@ export function DesignsDialog({ file, act, onNew, onClose }: { file: string; act
           {names.map((n) => <button key={n} className={n === file ? "row on" : "row"} onClick={() => (n === file ? onClose() : go(() => designs.open(n)))}>{n}</button>)}
         </div>
         <div className="buttons">
-          <button onClick={() => go(() => designs.pick())}>Open a file...</button>
+          {designs.pick && <button onClick={() => go(() => designs.pick!())}>Open a file...</button>}
           <button className="primary" onClick={onNew}>New project...</button>
           <button onClick={onClose}>Close</button>
         </div>

@@ -17,7 +17,7 @@ export type Ctx = {
   /** what the selection is in a screen of containers: nothing, a part, or a container (`top` for a screen's first) */
   tree: "none" | "part" | "box" | "top"; convertible: boolean;
   go: {
-    save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void; ask: () => void; aiSettings: () => void; settings?: () => void;
+    save: () => void; undo: () => void; redo: () => void; duplicate: () => void; remove: () => void; insert: () => void; ask: () => void; aiSettings: () => void; variables?: () => void; newProject?: () => void; projects?: () => void; rename?: () => void;
     newScreen: () => void; newFlowScreen: () => void; convert: () => void; wrap: (k: "row" | "column" | "grid") => void; ungroup: () => void; reorder: (d: -1 | 1) => void; addLarge: (copy: boolean) => void; removeLarge: () => void; layout: (l: "phone" | "large") => void; size: (s: Size) => void; exportDesign: () => void; fit: () => void; zoom: (z: number) => void; zoomBy: (d: number) => void;
     togglePanel: () => void; togglePreview: () => void; flipTheme: () => void; showProblems: () => void; tool: (t: Tool) => void; goto: (id: string) => void;
   };
@@ -46,7 +46,8 @@ export function buildCommands(x: Ctx): Command[] {
     x.hasLarge && c("Edit", "rm-large", "Remove the large layout", "trash", g.removeLarge),
     ...SIZES.map((z) => x.flowed && z !== x.size && c("View", `size-${z}`, `Draw at ${SIZE_LABEL[z].toLowerCase()} size`, "frame", () => g.size(z))),
     c("AI", "ask", "Ask AI to change the design…", "sparkle", g.ask),
-    ...(g.settings ? [c("Project", "settings", "Project settings: name and color variables…", "design", g.settings)] : []),
+    ...(g.newProject ? [c("Project", "project-new", "New project…", "file", g.newProject), c("Project", "project-open", "Open project…", "file", g.projects!), c("Project", "project-rename", "Rename project…", "file", g.rename!)] : []),
+    ...(g.variables ? [c("Project", "variables", "Color variables", "design", g.variables)] : []),
     c("AI", "ai-set", "AI provider, key and model…", "design", g.aiSettings),
     x.selected && c("Edit", "dup", "Duplicate the selected part", "copy", g.duplicate, "Ctrl D"),
     x.selected && c("Edit", "del", "Delete the selected part", "trash", g.remove, "Del"),
