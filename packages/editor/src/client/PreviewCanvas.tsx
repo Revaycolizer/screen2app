@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import type { Style } from "./styleVars.ts";
 import type { Size } from "../../../screen2app/src/core/flow-model.ts";
 import type { Model, Screen } from "../../../screen2app/src/core/model.ts";
@@ -33,7 +33,7 @@ export function PreviewCanvas({ model, design, screen, layout, size, live, anim 
   const draw = (x: Screen): ReactElement => (x.flow ? drawFlow(x, size, spot, live) : drawScreen(x, large && x.large ? x.large : x, live));
   const from = anim ? model.screens.find((x) => x.id === anim.from) : undefined;
   const p = anim && from ? plan(anim.kind, anim.dir) : null;
-  const layer = (x: Screen, f: "enter" | "exit") => <div key={`${x.id}-${f}`} className="pv-move" style={cssVars(p![f], p!) as CSSProperties}>{draw(x)}</div>;
+  const layer = (x: Screen, f: "enter" | "exit") => <div key={`${x.id}-${f}`} className="pv-move" style={cssVars(p![f], p!) as unknown as Style}>{draw(x)}</div>;
   return (
     <div className="pv" ref={box}>
       <div className="pv-slot" style={{ width: spot.w * zoom, height: spot.h * zoom }}>
