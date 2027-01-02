@@ -39,3 +39,11 @@ declare module "one/gestures" {
 declare module "one/desktop" {
   export function useWindow(): { setTitle: (title: string) => void };
 }
+
+// the Windows file chooser a Windows window uses to open a design
+declare module "one/windows/Windows.Storage.Pickers" {
+  export class FileOpenPicker {
+    readonly fileTypeFilter: { append(value: string): void };
+    pickSingleFileAsync(): Promise<{ readonly name: string; readonly path: string } | null>;
+  }
+}
