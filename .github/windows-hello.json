@@ -1,0 +1,20 @@
+{
+  "title": "Hello",
+  "frame": "phone",
+  "platform": "web",
+  "paletteKey": "purple",
+  "theme": { "bothModes": true },
+  "frames": [{ "id": "home", "name": "Home", "x": 0, "y": 0, "note": "" }],
+  "groups": [
+    {
+      "id": "g",
+      "x": 20,
+      "y": 80,
+      "axis": "y",
+      "items": [
+        { "id": "t", "kind": "text", "label": "Hello from One", "icon": null, "variant": "filled" },
+        { "id": "b", "kind": "button", "label": "A button", "icon": null, "variant": "filled" }
+      ]
+    }
+  ]
+}

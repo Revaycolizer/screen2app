@@ -3,6 +3,12 @@ name: editor-windows
 # Builds the editor as a Windows app on a Windows runner, starts it, and keeps a screenshot. Run by hand.
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: "what to build: the editor, the Pantry example, or a one-button hello app"
+        type: choice
+        default: editor
+        options: [editor, pantry, hello]
 
 permissions:
   contents: read
@@ -29,10 +35,22 @@ jobs:
           $env:ONE_VERSION = (Get-Content .one-version -TotalCount 1).Trim()
           ./install-one.ps1
           Add-Content $env:GITHUB_PATH "$HOME\.local\bin"
-      - run: bun packages/editor/bin/prepare.ts
+      - name: Set up the app
+        shell: pwsh
+        run: |
+          $app = "${{ inputs.app }}"
+          if ($app -eq "editor") {
+            bun packages/editor/bin/prepare.ts
+            "APP_DIR=$env:GITHUB_WORKSPACE\packages\editor\one" | Add-Content $env:GITHUB_ENV
+          } else {
+            $design = if ($app -eq "pantry") { "examples/pantry/design.json" } else { ".github/windows-hello.json" }
+            $out = Join-Path $env:RUNNER_TEMP "app"
+            bun packages/screen2app/bin/screen2app.ts $design --out $out --target one --native android --app-name $app --android-id dev.screen2app.smoke
+            "APP_DIR=$out" | Add-Content $env:GITHUB_ENV
+          }
       - name: Check and build
         shell: pwsh
-        working-directory: packages/editor/one
+        working-directory: ${{ env.APP_DIR }}
         env:
           DO_NOT_TRACK: "1"
           ONE_TELEMETRY_DISABLED: "1"
@@ -42,7 +60,7 @@ jobs:
           one build --target windows
       - name: Start the app and take a screenshot
         shell: pwsh
-        working-directory: packages/editor/one
+        working-directory: ${{ env.APP_DIR }}
         run: |
           $p = Start-Process -FilePath ".\.one\native\windows\one-windows-host.exe" -PassThru
           Start-Sleep -Seconds 40
