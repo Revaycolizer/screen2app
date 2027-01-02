@@ -1,9 +1,7 @@
 // One layout of a screen (the Phone layout, or the Large layout) as JSX, plus the section files a long layout splits into.
 import type { Layout, Model, Node, Part, Screen } from "../../core/model.ts";
-import { emitPart } from "./parts.ts";
 import { element, header, lit, prop } from "./jsx.ts";
 import { listIdent } from "./lists.ts";
-import { overlaid } from "./overlaid.ts";
 import { isFixed, placeProps } from "./place.ts";
 import { uiDir, validatedForm } from "./screenvalid.ts";
 
@@ -19,17 +17,8 @@ function placeOpen(n: Node, frameW: number, w: number | undefined, axis: "x" | "
   return `      <Place ${Object.entries(p).map(([k, v]) => prop(k, v)).filter(Boolean).join(" ")}>`;
 }
 
-/** a run of parts as JSX lines: the part elements, with first/middle/last for connected runs */
-export function partLines(parts: Part[], s: View, labels: Record<string, string>, indent: string): { lines: string[]; ui: Set<string> } {
-  const ui = new Set<string>();
-  const lines = parts.map((p, i) => {
-    const pos = parts.length === 1 ? "single" : i === 0 ? "first" : i === parts.length - 1 ? "last" : "middle";
-    const e = emitPart(p, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
-    ui.add(e.file).add(p.overlay ? "Overlay" : e.file);
-    return overlaid(p, element(e.component, e.props, indent + (p.overlay ? "  " : "")), indent);
-  });
-  return { lines, ui };
-}
+import { partLines } from "./partlines.ts";
+export { partLines };
 
 export function blockOf(n: Node, s: View, labels: Record<string, string>): Block {
   const ui = new Set<string>(["layout"]);

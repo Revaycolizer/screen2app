@@ -10,12 +10,13 @@ const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v
 /** the design's colour variables, by name */
 export const colorList = (d: Design): [string, ColorVar][] => Object.entries((d.colors as Colors | undefined) ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
 
-/** every (part id, prop) that uses `$name`: only props a component declares as colours can hold a reference */
+/** every (part id, prop) that uses `$name`: a component's colour props, and a part's own fill and ink colours */
 export function colorUses(d: Design, name: string): { id: string; prop: string }[] {
   const comps = obj(d.components);
   return d.groups.flatMap((g) => g.items.flatMap((it) => {
     const cn = customName(it.kind), decl = cn ? obj(obj(comps[cn]).props) : {};
-    return Object.entries(obj(it.props)).filter(([k, v]) => obj(decl[k]).type === "color" && colorRef(v) === name).map(([k]) => ({ id: it.id, prop: k }));
+    const own = Object.entries(obj(it.colors)).filter(([, v]) => colorRef(v) === name).map(([k]) => ({ id: it.id, prop: k }));
+    return [...Object.entries(obj(it.props)).filter(([k, v]) => obj(decl[k]).type === "color" && colorRef(v) === name).map(([k]) => ({ id: it.id, prop: k })), ...own];
   }));
 }
 
@@ -43,9 +44,21 @@ export function renameColor(d: Design, from: string, to: string): Design | strin
   if (colorList(d).some(([n]) => n === to)) return `"${to}" is taken`;
   const uses = new Set(colorUses(d, from).map((u) => `${u.id}\u0000${u.prop}`));
   const moved = withColors(d, (c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k === from ? to : k, v])));
-  return { ...moved, groups: moved.groups.map((g) => ({ ...g, items: g.items.map((it) => {
-    const props = obj(it.props);
-    const hit = Object.keys(props).filter((k) => uses.has(`${it.id}\u0000${k}`));
-    return hit.length ? { ...it, props: { ...props, ...Object.fromEntries(hit.map((k) => [k, `$${to}`])) } } : it;
+  const follow = (id: string, bag: unknown, prefix: boolean) => Object.fromEntries(Object.entries(obj(bag)).map(([k, v]) => [k, uses.has(`${id}\u0000${k}`) && (prefix ? colorRef(v) === from : true) ? `$${to}` : v]));
+  return { ...moved, groups: moved.groups.map((g) => ({ ...g, items: g.items.map((it) => ({
+    ...it,
+    ...(it.props ? { props: follow(it.id, it.props, false) } : {}),
+    ...(it.colors ? { colors: follow(it.id, it.colors, true) } : {}),
+  })) })) };
+}
+
+/** set one of a part's colours (#rrggbb or $name), or clear it with null; an empty `colors` is dropped so the design stays as before */
+export function setItemColor(d: Design, id: string, slot: "fill" | "ink", value: string | null): Design {
+  return { ...d, groups: d.groups.map((g) => ({ ...g, items: g.items.map((it) => {
+    if (it.id !== id) return it;
+    const next = { ...obj(it.colors) };
+    if (value === null) delete next[slot]; else next[slot] = value;
+    const { colors: _old, ...rest } = it;
+    return (Object.keys(next).length ? { ...rest, colors: next } : rest) as typeof it;
   }) })) };
 }

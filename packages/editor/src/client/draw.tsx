@@ -4,6 +4,8 @@ import { emitPart } from "../../../screen2app/src/targets/one/parts.ts";
 import { isFixed, placeProps } from "../../../screen2app/src/targets/one/screen.ts";
 import labels from "../../../screen2app/labels/en.json";
 import { Place, Screen } from "../../../screen2app/src/targets/one/runtime/ui/layout.tsx";
+import { Tint } from "../../../screen2app/src/targets/one/runtime/ui/Tint.tsx";
+import { tintVars } from "../../../screen2app/src/core/partcolors.ts";
 import { CustomBox } from "./CustomBox.tsx";
 import { REGISTRY } from "./registry.ts";
 
@@ -23,7 +25,9 @@ export function drawPart(p: Part, s: View, pos: string): ReactElement {
   if (p.custom) return <CustomBox key={p.id} part={p.id} name={p.custom.name} values={p.custom.props} width={p.size ?? 380} height={p.size2 ?? 120} />;
   const e = emitPart({ ...p, validate: undefined }, { frameW: s.w, screenId: s.id, pos, submitId: s.form?.submit ?? null, labels });
   const C = REGISTRY[e.file] ?? REGISTRY.Unsupported;
-  return <C key={p.id} {...liveProps(e.props)} />;
+  const v = tintVars(p.kind, p.variant, p.fill, p.colors);
+  const el = <C key={p.id} {...liveProps(e.props)} />;
+  return v ? <Tint key={p.id} vars={v}>{el}</Tint> : el;
 }
 
 export function drawNode(n: Node, s: View): ReactElement {

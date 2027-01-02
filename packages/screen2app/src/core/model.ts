@@ -1,7 +1,7 @@
 // The neutral model: what a design means, with no framework in it. Targets read only this.
 import type { DesignBlocks } from "./blocks.ts";
 import type { ScreenFlow } from "./flow-model.ts";
-import type { Colors } from "./colors.ts";
+import type { Colors, PartColors } from "./colors.ts";
 import type { ThemeModel } from "./theme-model.ts";
 /** `to` is a screen id or "back"; `route` is that screen's route (null for back); `open` names a part to open instead */
 export type Link = { to: string; route: string | null; transition: string; open?: string };
@@ -28,7 +28,7 @@ export type Part = {
   noImage: boolean;
   trailingSwitch: boolean;
   overlay?: true; // hidden until a link opens it
-  custom?: { name: string; props: Record<string, string | number | boolean> }; // a component of the designer's own
+  custom?: { name: string; props: Record<string, string | number | boolean> }; colors?: PartColors; // custom: a component of the designer's own; colors: the part's own fill and ink
   /** drawn by One's own control (skinned from the theme); absent means our kit */
   source?: "one";
   radiusTop: number | null;

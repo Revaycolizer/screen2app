@@ -2,6 +2,7 @@
 // Returns readable problems instead of throwing deep inside the emitter.
 import { ROLES } from "../theme/scheme.ts";
 import { colorProblems } from "./colors.ts";
+import { partColorProblems } from "./partcolors.ts";
 import { componentOf, customName, declProblems, refProblems, setProblems } from "./components.ts";
 import { desktopProblems } from "./desktop.ts";
 import { renderProblems } from "./render.ts";
@@ -41,8 +42,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 function paletteProblems(p: unknown): string[] {
   if (p === undefined) return [];
   if (!isObj(p)) return ["customPalette: must be an object"];
-  return [...ROLES, "seed"].filter((k) => p[k] !== undefined && !(typeof p[k] === "string" && HEX.test(p[k] as string)))
-    .map((k) => `customPalette.${k}: must be #rrggbb`);
+  return [...ROLES, "seed"].filter((k) => p[k] !== undefined && !(typeof p[k] === "string" && HEX.test(p[k] as string))).map((k) => `customPalette.${k}: must be #rrggbb`);
 }
 
 export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { ok: false; problems: string[] } {
@@ -54,8 +54,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
   if (doc.frame !== undefined && doc.frame !== "phone") problems.push(`frame: "${String(doc.frame)}" is not "phone"; screens would be ignored`);
   if (doc.title !== undefined && typeof doc.title !== "string") problems.push("title: must be a string");
   problems.push(...paletteProblems(doc.customPalette), ...colorProblems(doc.colors));
-  const frameIds = new Set<string>();
-  const ids = new Set<string>();
+  const frameIds = new Set<string>(), ids = new Set<string>();
   const unique = (id: unknown, where: string) => {
     if (typeof id !== "string" || id === "") return problems.push(`${where}: id must be a non-empty string`);
     if (ids.has(id)) problems.push(`${where}: duplicate id "${id}"`);
@@ -83,6 +82,7 @@ export function validateDesign(doc: unknown): { ok: true; doc: DesignDoc } | { o
       const at = `groups[${gi}].items[${ii}]`;
       if (!isObj(it)) return problems.push(`${at}: not an object`);
       unique(it.id, at);
+      problems.push(...partColorProblems(it, doc.colors).map((p) => `${at}: ${p}`));
       const cn = customName(it.kind);
       if (cn !== null) {
         if (!isObj(doc.components) || !isObj(doc.components[cn])) problems.push(`${at}: kind "${String(it.kind)}" names a component the design does not declare (components.${cn})`);

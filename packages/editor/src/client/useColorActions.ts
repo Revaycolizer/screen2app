@@ -1,4 +1,4 @@
-import { dropColor, putColor, renameColor, type ColorVar } from "../ops/colors.ts";
+import { dropColor, putColor, renameColor, setItemColor, type ColorVar } from "../ops/colors.ts";
 import { setTitle } from "../ops/project.ts";
 import type { Design } from "../ops/types.ts";
 
@@ -6,6 +6,7 @@ import type { Design } from "../ops/types.ts";
 export function useColorActions(change: (f: (d: Design) => Design, key?: string) => void, current: () => Design | null) {
   const apply = (r: Design | string, key?: string): string | null => { if (typeof r === "string") return r; change(() => r, key); return null; };
   return {
+    setPartColor: (id: string, slot: "fill" | "ink", value: string | null) => change((d) => setItemColor(d, id, slot, value), `partcolor:${id}:${slot}`),
     setTitle: (title: string) => change((d) => setTitle(d, title), "project:title"),
     setColor: (name: string, v: ColorVar) => change((d) => putColor(d, name, v), `color:${name}`),
     renameColor: (from: string, to: string): string | null => { const d = current(); return d ? apply(renameColor(d, from, to), `color:${to}`) : null; },
