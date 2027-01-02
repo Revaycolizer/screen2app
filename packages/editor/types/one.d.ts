@@ -47,3 +47,20 @@ declare module "one/windows/Windows.Storage.Pickers" {
     pickSingleFileAsync(): Promise<{ readonly name: string; readonly path: string } | null>;
   }
 }
+
+// the Android SDK, as One exposes it: androidDownload.ts adds a file to Downloads (`one check --target android` holds the real types)
+declare module "one/android-runtime" {
+  export function activity(): { getContentResolver(): any };
+}
+declare module "one/android/android.content" {
+  export class ContentValues { put(key: string, value: string | number): void }
+}
+declare module "one/android/android.os" {
+  export const FileUtils: { copy(from: unknown, to: unknown): number };
+}
+declare module "one/android/android.provider" {
+  export const MediaStore_Downloads: { EXTERNAL_CONTENT_URI: unknown };
+}
+declare module "one/android/java.io" {
+  export class FileInputStream { constructor(path: string); close(): void }
+}
