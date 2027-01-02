@@ -103,6 +103,8 @@ jobs:
           Click 937 53
           Shot "windows-export"
           Shot "windows-export-dialog"
+          Click 665 452
+          Start-Sleep -Seconds 20
           Shot "windows-export-done"
           Get-ChildItem "$env:USERPROFILE\Documents\screen2app" -ErrorAction SilentlyContinue | Out-File "$env:GITHUB_WORKSPACE\windows-files.txt"
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
