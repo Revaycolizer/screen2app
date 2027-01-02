@@ -1,13 +1,18 @@
 .colorfield { display: inline-flex; align-items: center; gap: 6px; }
-.colorfield input:not([type="color"]) { width: 84px; font-family: ui-monospace, monospace; }
+.colorfield input:not([type="color"]) { width: 76px; font-family: ui-monospace, monospace; font-size: 12px; }
 .colorfield input.bad { border-color: var(--error, #b3261e); }
-.colorfield input[type="color"] { width: 28px; height: 28px; padding: 0; border: 0; background: none; }
-.swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); flex: none; }
-.colorrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
-.colorrow .name { min-width: 0; }
-.colorrow .dark { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.settings-dialog { width: min(640px, 94vw); }
-.settings-dialog .list { max-height: 46vh; overflow: auto; margin: 8px 0; }
+.colorfield input[type="color"] { width: 26px; height: 26px; padding: 0; border: 0; background: none; }
+.swatch { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--control); flex: none; }
 .colorprop { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.settings-dialog .list { margin: 8px 12px; }
-.settings-dialog h3.field { font-size: 13px; margin-bottom: 0; }
+.lefttabs { margin: 8px 8px 0; width: auto; }
+.vars { list-style: none; margin: 0; padding: 0 8px; }
+.var { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.var-h { display: flex; align-items: center; gap: 6px; }
+.var-name { flex: 1; min-width: 0; font-weight: 500; }
+.var-name.bad { border-color: var(--error); }
+.var-h small { color: var(--hint); font-size: 11px; }
+.var-v { display: grid; gap: 6px; margin-top: 6px; }
+.var-v span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.var-v em { font-style: normal; font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; min-width: 40px; }
+.var-v .x { width: 18px; height: 18px; }
+.adddark { height: 26px; padding: 0 10px; font-size: 12px; }

@@ -37,7 +37,7 @@ It has a menu bar (File, Edit, View, Tools) listing every command with its key.
   are the same. Hints in the editor still show the browser keys.
 - **Zoom.** Ctrl with the wheel does not reach the window: use Ctrl+=, Ctrl+- or the zoom buttons.
 - **Layers tree.** Dragging rows to reorder them is browser-only for now (`treeDnd` has no window version).
-- **Theme.** The window and the phone have the light and dark switch; the choice is kept with One.Storage.
+- **Theme.** The window and the phone keep the light or dark choice with One.Storage.
 
 ## Files that differ by platform
 
@@ -66,12 +66,13 @@ Export creates a zip of the whole One project (the generator runs inside the app
 - Android: `Download/<name>.zip` (public Downloads). If Android refuses that write, the zip stays in the app's
   `Documents/exports` and the share sheet opens instead. Checked on an emulator: `unzip -t` clean, 73 files.
 
-## Projects, settings and the window title
+## Projects and the window title
 
 File menu (and the command bar): New project (asks for a name, makes `<name>.json` with that title), Open project
-(the Projects list), Rename project, Project settings, Save, Export. The window title is the project's name, with a
-dot while there are unsaved changes. Project settings holds the name and the colour variables
-(see `docs/colors.md`). The browser editor keeps one file, so it has Project settings but no New project.
+(the Projects list), Rename project, Save, Export. The window title (the tab title in the browser) is the project's
+name, with a dot while there are unsaved changes. In the browser the server keeps one open file: a new project is
+a file beside it, and Save and Export follow the switch. The left panel's Variables tab holds the colour variables
+(`docs/colors.md`).
 
 ## Phone layout
 
@@ -80,20 +81,12 @@ switches between Layers, Canvas and Properties, and has Preview and Commands. Wi
 
 ## Checked, and not done
 
-Checked by hand (emulator and a Linux window, with screenshots):
+Checked by hand, with screenshots, on the Android emulator and in a Linux window: the phone layout, adding and
+selecting parts, dragging the selected part by its outline, the dark and light switch, the zip in Downloads
+(`unzip -t` clean), New project, Rename, the Variables tab, and a component colour prop bound to a variable.
 
-- Android: the phone layout; the Insert picker; adding a part; tapping a part selects it and tapping empty
-  canvas deselects it (the drawn screens take no touches themselves, so a tap on a Select does not open it);
-  dragging the selected part by its outline moves it and marks the design unsaved; the dark and light switch
-  from the command palette, kept after a restart, drawn screens stay light; Export writes the zip to Downloads
-  (pulled with adb, `unzip -t` clean, 73 files).
-- Linux window: icons draw as glyphs; the dark switch turns the chrome dark and leaves the drawn screens light;
-  a mouse drag of the add button moves it and marks the design unsaved; the window keeps the three-pane
-  layout (the phone layout freezes One's Linux window, so `useCompact.linux.ts` is always false).
+Not working:
 
-Not working, and why:
-- **Ctrl+wheel zoom in the window.** One's wheel events carry no Ctrl state and the pinch recognizer's wheel
-  option did nothing on Linux. Zoom with the buttons, Ctrl+= and Ctrl+-.
-- **Pinch zoom on the phone.** A two-finger gesture injected on the emulator did not change the zoom. Use
-  Commands, then the zoom commands, or the fit button.
-- **Layers tree drag-reorder** is browser-only (`treeDnd` has no window version).
+- **Ctrl+wheel zoom in the window:** One's wheel events carry no Ctrl state. Use the buttons or Ctrl+=, Ctrl+-.
+- **Pinch zoom on the phone:** the gesture never fired on the emulator. Use the zoom commands or fit.
+- **Layers tree drag-reorder** is browser-only.

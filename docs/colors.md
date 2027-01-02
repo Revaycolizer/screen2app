@@ -13,6 +13,6 @@ A design can name colours once and use them in any component. In the design file
   follows the variable. A prop that names a variable the design does not have is a problem.
 - A design with no `colors` generates the same files as before.
 
-In the editor: Project settings (File menu, or the command bar) lists the variables: add, rename (every use follows),
-set the light and dark values, delete (refused while a prop uses it). A component's colour prop has a picker that
-switches between its own colour and a variable.
+In the editor: the left panel has a Variables tab (also View > Color variables, or the command bar) listing them: add,
+rename in place (every use follows), set the light and dark values, delete (refused while a prop uses it). A
+component's colour prop has a picker that switches between its own colour and a variable.

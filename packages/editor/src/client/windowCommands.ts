@@ -6,7 +6,6 @@ export const COMMANDS = {
   "file.new": { label: "New project...", shortcut: "Mod+N" },
   "file.open": { label: "Open project...", shortcut: "Mod+O" },
   "file.rename": { label: "Rename project...", shortcut: "Mod+Shift+R" },
-  "file.settings": { label: "Project settings...", shortcut: "Mod+Shift+P" },
   "file.save": { label: "Save", shortcut: "Mod+S" },
   "file.export": { label: "Export...", shortcut: "Mod+E" },
   "edit.undo": { label: "Undo", shortcut: "Mod+Z" },
@@ -16,6 +15,7 @@ export const COMMANDS = {
   "edit.deselect": { label: "Deselect", shortcut: "Escape" },
   "view.zoomIn": { label: "Zoom in", shortcut: "Mod+=" },
   "view.zoomOut": { label: "Zoom out", shortcut: "Mod+-" },
+  "view.variables": { label: "Color variables", shortcut: "Mod+Shift+V" },
   "view.commands": { label: "Commands", shortcut: "Mod+K" },
   "tool.select": { label: "Select tool", shortcut: "Mod+1" },
   "tool.hand": { label: "Hand tool", shortcut: "Mod+2" },
@@ -23,8 +23,8 @@ export const COMMANDS = {
 } as const;
 
 export const MENU = [
-  { label: "File", items: ["file.new", "file.open", "file.rename", "file.settings", "file.save", "file.export"] },
+  { label: "File", items: ["file.new", "file.open", "file.rename", "file.save", "file.export"] },
   { label: "Edit", items: ["edit.undo", "edit.redo", "edit.duplicate", "edit.delete", "edit.deselect"] },
-  { label: "View", items: ["view.zoomIn", "view.zoomOut", "view.commands"] },
+  { label: "View", items: ["view.zoomIn", "view.zoomOut", "view.variables", "view.commands"] },
   { label: "Tools", items: ["tool.select", "tool.hand", "insert.part"] },
 ] as const;

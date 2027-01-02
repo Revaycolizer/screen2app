@@ -1,2 +1,6 @@
-/** the browser tab keeps the page title: there is no window to name */
-export function useWindowTitle(_title: string, _dirty: boolean) {}
+import { useEffect } from "react";
+
+/** the tab shows the project's name, with a dot while there are unsaved changes */
+export function useWindowTitle(title: string, dirty: boolean) {
+  useEffect(() => { document.title = (title || "Untitled") + (dirty ? " \u2022" : ""); }, [title, dirty]);
+}

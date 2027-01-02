@@ -4,7 +4,7 @@ import type { State } from "./state.ts";
 
 const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? "");
 
-type Ui = { insert: () => void; escape: () => void; tool: (t: "select" | "hand") => void; palette: () => void; project?: (m: "new" | "rename") => void; projects?: () => void; exportIt?: () => void; settings?: () => void };
+type Ui = { insert: () => void; escape: () => void; tool: (t: "select" | "hand") => void; palette: () => void; project?: (m: "new" | "rename") => void; projects?: () => void; exportIt?: () => void; variables?: () => void };
 
 /** I, V, H, Ctrl+K, Esc, Delete, Ctrl+Z / Ctrl+Shift+Z, Ctrl+D, Ctrl+S, Ctrl+= / Ctrl+-: keys never act while a field has focus, except Ctrl+S */
 export function useShortcuts(s: State | null, act: Actions, ui: Ui) {
