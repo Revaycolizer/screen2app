@@ -1,0 +1,46 @@
+name: windows-package
+
+# Builds the editor for Windows x64 and uploads it as a zip (the folder One writes: the host and everything it needs).
+# Called by release-editor.yml; can also be run by hand.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/install-one-windows
+      - run: bun packages/editor/bin/prepare.ts
+      - name: Build
+        shell: pwsh
+        working-directory: packages/editor/one
+        env:
+          DO_NOT_TRACK: "1"
+          ONE_TELEMETRY_DISABLED: "1"
+        run: |
+          one check --target windows
+          one build --target windows
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item packages\editor\one\.one\native\windows "dist\screen2app-editor-windows" -Recurse
+          "Run one-windows-host.exe. Designs are saved in Documents\screen2app." | Set-Content dist\screen2app-editor-windows\README.txt
+          Compress-Archive -Path dist\screen2app-editor-windows -DestinationPath dist\screen2app-editor-windows-x64.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editor-windows-package
+          path: dist/screen2app-editor-windows-x64.zip
+          if-no-files-found: error

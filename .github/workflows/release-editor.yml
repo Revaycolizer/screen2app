@@ -1,7 +1,7 @@
 name: release-editor
 
-# Builds the editor as an Android APK and a Linux package. Run it by hand to get both as artifacts,
-# or push a tag like v0.1.0 to also attach them to a GitHub release.
+# Builds the editor as an Android APK, a Linux package and a Windows zip. Run it by hand to get them as artifacts,
+# or push a tag like v0.1.1 to publish them as a pre-release, with the notes in .github/release-notes/<tag>.md.
 on:
   workflow_dispatch:
   push:
@@ -53,23 +53,29 @@ jobs:
           path: dist/screen2app-editor-linux-x86_64.tar.gz
           if-no-files-found: error
 
+  windows:
+    uses: ./.github/workflows/windows-package.yml
+
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android]
+    needs: [android, linux, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: editor-android
           path: dist
-      - name: Attach to the release
+          merge-multiple: true
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
           sha256sum * > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --prerelease --title "$GITHUB_REF_NAME" \
-            --notes "Early alpha of the screen2app editor. Install the Android APK (allow installs from unknown sources). A Linux build is not part of this release: One's Linux host needs glibc 2.43 or newer." \
-            screen2app-editor-android-arm64.apk SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --prerelease --title "screen2app editor $GITHUB_REF_NAME" \
+            --notes-file "../.github/release-notes/$GITHUB_REF_NAME.md" \
+            screen2app-editor-android-arm64.apk screen2app-editor-linux-x86_64.tar.gz screen2app-editor-windows-x64.zip SHA256SUMS
