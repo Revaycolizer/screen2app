@@ -36,8 +36,8 @@ It has a menu bar (File, Edit, View, Tools) listing every command with its key.
   Ctrl+2, and Delete is Ctrl+Shift+X. Escape, Ctrl+Z, Ctrl+Shift+Z, Ctrl+D, Ctrl+S, Ctrl+K, Ctrl+= and Ctrl+-
   are the same. Hints in the editor still show the browser keys.
 - **Zoom.** Ctrl with the wheel does not reach the window: use Ctrl+=, Ctrl+- or the zoom buttons.
-- **Layers tree.** Dragging rows to reorder them is browser-only for now.
-- **Theme.** The window is light only.
+- **Layers tree.** Dragging rows to reorder them is browser-only for now (`treeDnd` has no window version).
+- **Theme.** The window and the phone have the light and dark switch; the choice is kept with One.Storage.
 
 ## Files that differ by platform
 
@@ -54,6 +54,28 @@ with Bun, which does not know that rule, so `src/server/webSuffix.ts` applies it
 | `shortcuts` | a key listener | One commands (`windowCommands.ts`, also the menu bar) |
 | `Pick` | the browser's `<select>` | One's `Select` |
 
+## Files and export without the Bun server
+
+A window or a phone has no server, so `store.linux.ts` and `store.android.ts` keep designs in the app's own
+folder (`~/Documents/screen2app` on Linux, the app's Documents/designs on Android). The file name in the top
+bar opens a Designs dialog: open, create, or pick a file.
+
+Export creates a zip of the whole One project (the generator runs inside the app):
+
+- Linux: `~/Documents/screen2app/<name>.zip`.
+- Android: `Documents/exports/<name>.zip` in the app's storage, then the share sheet opens so the zip can be
+  saved to Downloads, Drive or sent. The share sheet only takes files from the app cache, so a copy goes there.
+
+## Phone layout
+
+Under 760 px wide (a phone, or a narrow browser) the editor shows one pane at a time: a bar along the bottom
+switches between Layers, Canvas and Properties, and has Preview and Commands. Wider windows are unchanged.
+
 ## Not done yet
 
-Android and touch input (issue 51). Saving and export without the Bun server.
+- Touch gestures on the canvas (pinch zoom, two-finger pan) and drag-reorder in the layers tree.
+- Android export writes the zip to the app's own storage and opens the share sheet; choose "Save to
+  Downloads" there. It has no fixed public folder.
+- Seen working on the phone emulator: the compact layout, the Insert picker, adding a part, and the
+  share sheet with the zip. Not re-checked by hand on Linux or the phone: the theme switch, a mouse drag
+  of a part in the Linux window, and the icon font in the Linux window (run `one build --target linux` and look).

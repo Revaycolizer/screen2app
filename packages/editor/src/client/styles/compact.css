@@ -1,0 +1,19 @@
+/* A narrow window (useCompact) shows one pane at a time, with a bar along the bottom to choose which. */
+.compact-bar { display: none; }
+.app.compact, .app.compact.preview, .app.compact.no-left { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px minmax(0, 1fr) 54px 26px; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.app.compact > .rail { display: none; }
+.app.compact > .left, .app.compact > .center, .app.compact > .right { grid-column: 1; grid-row: 2; border: 0; }
+.app.compact.view-canvas > .left, .app.compact.view-canvas > .right, .app.compact.view-layers > .center, .app.compact.view-layers > .right, .app.compact.view-props > .left, .app.compact.view-props > .center { display: none; }
+.app.compact.preview > .left, .app.compact.preview > .right { display: none; }
+.app.compact.preview > .center { display: block; }
+.app.compact .tools { left: 8px; right: 8px; transform: none; justify-content: center; overflow-x: auto; }
+.app.compact .tools .sep { display: none; }
+.app.compact .tools .go, .app.compact .tools .wide { padding: 0 8px; gap: 4px; }
+.app.compact > .status { grid-row: 4; }
+.app.compact .compact-bar { display: flex; grid-column: 1; grid-row: 3; align-items: stretch; background: var(--panel); border-top: 1px solid var(--border); }
+.compact-bar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: auto; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 11px; color: var(--muted); }
+.compact-bar button.on { color: var(--accent-text); background: var(--accent-weak); }
+.app.compact .top { gap: 4px; padding: 0 8px; overflow: hidden; }
+.app.compact .top .brand, .app.compact .top .modes, .app.compact .top .sep, .app.compact .top .zoom, .app.compact .top .sizeswitch, .app.compact .top .cmdbtn, .app.compact .top .crumb .state, .app.compact .top > button.state { display: none; }
+.app.compact .top .crumb { flex: 1; min-width: 0; overflow: hidden; }
+.app.compact .dialog { width: 92vw; }

@@ -9,7 +9,7 @@
   --frame-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
   --scrim: rgba(30, 25, 20, 0.3);
 }
-[data-theme="dark"] {
+[data-theme="dark"], .theme-dark {
   color-scheme: dark;
   --shell: #141517; --panel: #1a1b1e; --side: #1a1b1e; --subtle: #1f2024; --canvas: #101113; --dot: rgba(255, 255, 255, 0.1);
   --field: #232529; --border: #2a2c31; --control: #383b41; --strong: #6b6f77; --hover: rgba(255, 255, 255, 0.06);

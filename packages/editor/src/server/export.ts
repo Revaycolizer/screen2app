@@ -6,6 +6,7 @@ import { applyTree } from "../../../screen2app/src/merge/apply.ts";
 import { readTree } from "../../../screen2app/src/merge/index.ts";
 import { nativeExtra } from "../../../screen2app/bin/nativeflags.ts";
 import type { Flags } from "../../../screen2app/bin/flags.ts";
+import { EXPORT_NAME, EXPORT_NAME_RULE } from "../ops/exportName.ts";
 
 export type ExportOptions = {
   name: string;
@@ -17,8 +18,6 @@ export type ExportOptions = {
 };
 export type ExportResult = { mode: "created" | "merged"; out: string; files: number; conflicts: string[]; warnings: string[] };
 
-const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/;
-
 /** the same flags the CLI would parse, so the editor and `--native android` share one validator */
 const flagsFor = (n: ExportOptions["native"]): Flags => ({
   val: n ? { native: "android", ...(n.appName ? { "app-name": n.appName } : {}), ...(n.androidId ? { "android-id": n.androidId } : {}) } : {},
@@ -29,7 +28,7 @@ const flagsFor = (n: ExportOptions["native"]): Flags => ({
 /** Generate the One app into `<root>/<name>`, byte-for-byte what the CLI writes for the same design and options.
  *  Over a folder this tool made, merge instead of replacing: hand edits stay, the design's changes arrive. */
 export function exportDesign(design: unknown, root: string, o: ExportOptions, designFile?: string): ExportResult {
-  if (!NAME.test(o.name)) throw new Error("the folder name may use letters, digits, dot, dash and underscore");
+  if (!EXPORT_NAME.test(o.name)) throw new Error(EXPORT_NAME_RULE);
   const out = join(resolve(root), o.name);
   const g = generate(design, {
     target: "one", pageSize: o.pageSize, fontCss: o.fontCss, iconFontCss: o.iconFontCss, iconFontFamily: o.iconFontFamily,

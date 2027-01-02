@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { readComponentFiles } from "../../../screen2app/src/components-dir.ts";
 import { writeAtomic } from "../../../screen2app/src/merge/apply.ts";
+import { isDesign } from "../ops/isDesign.ts";
 import type { Design } from "../ops/types.ts";
 
-/** the file must at least look like a design: the generator does the real validation */
-export const isDesign = (v: unknown): v is Design =>
-  !!v && typeof v === "object" && Array.isArray((v as Design).frames) && Array.isArray((v as Design).groups);
+export { isDesign };
 
 export function readDesign(path: string): { design?: Design; error?: string } {
   let json: unknown;

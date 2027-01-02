@@ -2,6 +2,25 @@
 // `one check` in packages/editor/one uses One's own types instead (this folder is not part of that project).
 declare module "one" {
   export function useCommand(id: string, handler: () => void): void;
+  // device services (FileSystem, DocumentPicker, Share): loosely typed here, `one check` holds the real types
+  export const One: any;
+  export function useWindowValues(): { width: { get(): number }; height: { get(): number } };
+}
+
+declare module "one/values" {
+  export function useDerive<T>(f: () => T, deps: unknown[]): unknown;
+  export function useCurrent<T>(v: unknown): T;
+}
+
+// the GNOME libraries a Linux window uses to read and write files
+declare module "one/linux/Gio" {
+  export const File: any;
+  export const FileCreateFlags: any;
+  export const FileQueryInfoFlags: any;
+}
+declare module "one/linux/GLib" {
+  export function get_home_dir(): string;
+  export function mkdir_with_parents(path: string, mode: number): number;
 }
 
 declare module "one/ui" {

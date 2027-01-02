@@ -1,7 +1,7 @@
 export const send = (body: string, type: string, status = 200) =>
   new Response(body, { status, headers: { "content-type": type + "; charset=utf-8", "cache-control": "no-store" } });
 export const json = (body: unknown, status = 200) => send(JSON.stringify(body), "application/json", status);
-export const problems = (e: unknown) => String(e instanceof Error ? e.message : e).replace(/^invalid design:\n\s*- /, "").split(/\n\s*- /);
+export { problems } from "../ops/problems.ts";
 const MAX = 4_000_000;
 
 export async function body(req: Request): Promise<Record<string, unknown>> {
