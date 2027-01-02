@@ -10,7 +10,7 @@ const root = resolve(import.meta.dirname, "..");
 const json = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
 // build output is not ours to police: One writes .one/ and dist/ next to an app (check-loc skips them too)
 const SKIP = new Set(["node_modules", ".cache", "out", "scratch", ".git", ".one", "dist"]);
-const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?)$/;
+const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf)$/;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -25,7 +25,7 @@ function walk(dir: string, out: string[] = []): string[] {
 const files = walk(root).filter((f) => !/(^|\/)(package-lock\.json|bun\.lock)$/.test(f) && !/\.generated\.ts$/.test(f));
 const rel = (f: string) => f.slice(root.length + 1);
 // the generated icon font is base64: a name can turn up in it by chance
-const hits = (re: RegExp, skipContent = /(\.sha256|icon-font(-android|-ttf)?\.css)$/) =>
+const hits = (re: RegExp, skipContent = /(\.sha256|icon-font\.css)$/) =>
   files.filter((f) => re.test(rel(f)) || (!skipContent.test(f) && re.test(readFileSync(f, "utf8"))));
 
 test("root manifest: workspaces, author, engines, one pin", () => {

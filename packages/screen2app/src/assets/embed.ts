@@ -8,7 +8,7 @@ const packages = fileURLToPath(new URL("../../../", import.meta.url));
 const SHIP = /\.(ts|tsx)$/;
 const TEXT_FOLDERS = ["screen2app/src/targets/one/runtime", "resilience", "pagination", "motion", "validation"];
 const TEXT_FILES = ["screen2app/labels/en.json"];
-const BINARY_FILES = ["screen2app/assets/MaterialSymbolsOutlined.woff2"];
+const BINARY_FILES = ["screen2app/assets/MaterialSymbolsOutlined.ttf"];
 
 const walk = (rel: string): string[] =>
   readdirSync(packages + rel).sort().flatMap((n) => {

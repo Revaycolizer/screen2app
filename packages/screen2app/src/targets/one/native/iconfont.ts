@@ -27,7 +27,7 @@ let bundled: IconFont | undefined;
 /** the font shipped with the generator (Material Symbols Outlined), read once */
 export function bundledIconFont(): IconFont {
   if (!bundled) {
-    const r = checkIconFont(assets.bytes(pkg("screen2app/assets/MaterialSymbolsOutlined.woff2")));
+    const r = checkIconFont(assets.bytes(pkg("screen2app/assets/MaterialSymbolsOutlined.ttf")));
     if ("error" in r) throw new Error(`the bundled icon font is unusable: ${r.error}`);
     bundled = r;
   }
