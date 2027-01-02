@@ -37,7 +37,7 @@ cp examples/pantry/design.json my-design.json && bun run editor my-design.json
 ```
 Open the address it prints (`http://127.0.0.1:<port>/`). It draws every screen with the app's own UI kit and lets you
 edit, make screens responsive (Phone, Tablet, Desktop), preview at each size and export the One app. Needs Bun; Save
-writes the file in place, so use a copy. Fonts, flags and keys: [packages/editor/README.md](packages/editor/README.md).
+writes the file in place, so use a copy. Fonts, flags and keys: [packages/editor/README.md](packages/editor/README.md). Early alpha builds for Android and Linux come with each release; see [docs/editor-one.md](docs/editor-one.md).
 
 ## Security
 
